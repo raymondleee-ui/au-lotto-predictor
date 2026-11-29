@@ -9,8 +9,8 @@ import java.net.URL
 import java.time.LocalDate
 
 /**
- * Fetches incremental weekly Powerball and Oz Lotto results directly over HTTPS
- * from Lottolyzer (with powerball.net fallback for Powerball).
+ * Fetches incremental weekly and daily draw results over HTTPS
+ * and downloads nightly cloud sweep JSON updates.
  */
 class LottoLiveService {
 
@@ -28,23 +28,33 @@ class LottoLiveService {
         private val PB_NET_NUM_REGEX = Regex(">(\\d{1,2})<")
     }
 
-    fun fetchNewDraws(game: GameType, knownMaxDraw: Int, maxPages: Int = 5): List<DrawRecord> {
+    fun fetchNewDraws(
+        game: GameType,
+        knownMaxDraw: Int,
+        knownMaxDateIso: String = "",
+        maxPages: Int = 5
+    ): List<DrawRecord> {
         val collected = mutableListOf<DrawRecord>()
+        var anyLottolyzerPageFetched = false
         for (page in 1..maxPages) {
             val url = "https://en.lottolyzer.com/history/australia/${game.slug}/page/$page/per-page/50/summary-view"
             val html = runCatching { httpGet(url) }.getOrNull() ?: break
             val pageRows = parseLottolyzerPage(html, game)
             if (pageRows.isEmpty()) break
-            val newer = pageRows.filter { it.drawNumber > knownMaxDraw }
+            anyLottolyzerPageFetched = true
+            val newer = pageRows.filter {
+                it.drawNumber > knownMaxDraw && (knownMaxDateIso.isEmpty() || it.drawDate > knownMaxDateIso)
+            }
             collected.addAll(newer)
             val pageMin = pageRows.minOf { it.drawNumber }
             if (pageMin <= knownMaxDraw) break
         }
-        if (collected.isEmpty() && game == GameType.POWERBALL) {
-            val fallback = fetchPowerballNetRecent(knownMaxDraw)
+        // Only fall back to secondary archive if Lottolyzer is unreachable (never when up to date)
+        if (!anyLottolyzerPageFetched && game == GameType.POWERBALL && knownMaxDateIso.isNotEmpty()) {
+            val fallback = fetchPowerballNetRecent(knownMaxDraw, knownMaxDateIso)
             collected.addAll(fallback)
         }
-        return collected.distinctBy { it.drawNumber }.sortedBy { it.drawNumber }
+        return collected.distinctBy { it.drawNumber }.distinctBy { it.drawDate }.sortedBy { it.drawNumber }
     }
 
     fun fetchCloudFeedJson(feedUrl: String): String? {
@@ -83,26 +93,39 @@ class LottoLiveService {
         return out
     }
 
-    private fun fetchPowerballNetRecent(knownMaxDraw: Int): List<DrawRecord> {
-        val year = LocalDate.now().year
-        val url = "https://www.powerball.net/australia/archive/$year"
-        val html = runCatching { httpGet(url) }.getOrNull() ?: return emptyList()
-        val parsed = mutableListOf<DrawRecord>()
+    fun parsePowerballNetArchive(
+        html: String,
+        knownMaxDraw: Int,
+        knownMaxDateIso: String
+    ): List<DrawRecord> {
+        if (knownMaxDateIso.isBlank()) return emptyList()
+        val parsed = linkedMapOf<String, DrawRecord>()
+        val candidates = PB_NET_BLOCK_REGEX.findAll(html).toList()
+            .filter { it.groupValues[1] > knownMaxDateIso }
+            .sortedBy { it.groupValues[1] }
+
         var syntheticDraw = knownMaxDraw
-        val matches = PB_NET_BLOCK_REGEX.findAll(html).toList().reversed()
-        for (m in matches) {
+        for (m in candidates) {
             val dateStr = m.groupValues[1]
+            if (parsed.containsKey(dateStr)) continue
             val nums = PB_NET_NUM_REGEX.findAll(m.groupValues[2]).mapNotNull { it.groupValues[1].toIntOrNull() }.toList()
             if (nums.size >= 8) {
                 val main = nums.take(7).sorted()
                 val pb = nums[7]
                 if (main.toSet().size == 7 && main.all { it in 1..35 } && pb in 1..20) {
                     syntheticDraw += 1
-                    parsed.add(DrawRecord(syntheticDraw, dateStr, main, emptyList(), pb))
+                    parsed[dateStr] = DrawRecord(syntheticDraw, dateStr, main, emptyList(), pb)
                 }
             }
         }
-        return parsed
+        return parsed.values.toList()
+    }
+
+    private fun fetchPowerballNetRecent(knownMaxDraw: Int, knownMaxDateIso: String): List<DrawRecord> {
+        val year = LocalDate.now().year
+        val url = "https://www.powerball.net/australia/archive/$year"
+        val html = runCatching { httpGet(url) }.getOrNull() ?: return emptyList()
+        return parsePowerballNetArchive(html, knownMaxDraw, knownMaxDateIso)
     }
 
     private fun httpGet(urlStr: String): String {

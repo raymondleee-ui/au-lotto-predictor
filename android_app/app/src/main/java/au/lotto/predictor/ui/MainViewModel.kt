@@ -113,7 +113,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }.onSuccess { (state, added) ->
                 val msg = when {
                     added > 0 -> "Updated $added new draw result(s) and refreshed upcoming picks."
-                    !silent -> "All 5 lotteries are up to date with the latest official draws."
+                    !silent -> "All 5 lotteries are up to date with the latest draw results."
                     else -> null
                 }
                 _uiState.update {

@@ -106,7 +106,10 @@ fun LuckyHeroHeader(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(3.dp)
+            ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -115,16 +118,19 @@ fun LuckyHeroHeader(
                         text = "AU Lotto Lucky Picks",
                         color = TextPrimary,
                         fontWeight = FontWeight.ExtraBold,
-                        fontSize = 19.sp
+                        fontSize = 19.sp,
+                        maxLines = 1
                     )
                 }
                 Text(
-                    text = "Smart Numbers for All 5 Official Draws",
+                    text = "Smart Numbers for All 5 Australian Draws",
                     color = GoldAccent,
                     fontSize = 11.sp,
-                    fontWeight = FontWeight.Medium
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1
                 )
             }
+            Spacer(Modifier.width(8.dp))
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Surface(

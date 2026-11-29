@@ -58,6 +58,20 @@ class LottoRepository(
             // Allow clean shorthand like "username/au-lotto-predictor"
             return "https://raw.githubusercontent.com/$trimmed/main/outputs/cloud_predictions.json"
         }
+
+        fun sanitizeExtraDraws(seedList: List<DrawRecord>, extraList: List<DrawRecord>): List<DrawRecord> {
+            if (extraList.isEmpty()) return seedList.sortedBy { it.drawNumber }
+            val maxSeedNum = seedList.maxOfOrNull { it.drawNumber } ?: 0
+            val maxSeedDate = seedList.maxOfOrNull { it.drawDate } ?: ""
+            val cleanExtra = extraList
+                .filter { it.drawNumber > maxSeedNum && (maxSeedDate.isEmpty() || it.drawDate > maxSeedDate) }
+                .distinctBy { it.drawDate }
+                .distinctBy { it.drawNumber }
+            return (seedList + cleanExtra)
+                .distinctBy { it.drawNumber }
+                .distinctBy { it.drawDate }
+                .sortedBy { it.drawNumber }
+        }
     }
 
     fun getCloudFeedUrl(): String =
@@ -131,15 +145,20 @@ class LottoRepository(
             }
         }
 
-        // 2. Direct live Lottolyzer check across all 5 AU lotteries
+        // 2. Direct live archive check across all 5 AU lotteries
         for (game in GameType.entries) {
             val existing = drawsByGame[game] ?: emptyList()
             val maxKnown = existing.maxOfOrNull { it.drawNumber } ?: 0
-            val fetched = runCatching { liveService.fetchNewDraws(game, maxKnown, maxPages = 3) }.getOrElse { emptyList() }
+            val maxKnownDate = existing.maxOfOrNull { it.drawDate } ?: ""
+            val fetched = runCatching {
+                liveService.fetchNewDraws(game, maxKnown, maxKnownDate, maxPages = 3)
+            }.getOrElse { emptyList() }
             if (fetched.isNotEmpty()) {
-                val merged = (existing + fetched).distinctBy { it.drawNumber }.sortedBy { it.drawNumber }
-                drawsByGame[game] = merged
-                newlyAdded += fetched.size
+                val merged = sanitizeExtraDraws(existing, fetched)
+                if (merged.size > existing.size) {
+                    drawsByGame[game] = merged
+                    newlyAdded += (merged.size - existing.size)
+                }
             }
         }
 
@@ -343,10 +362,22 @@ class LottoRepository(
 
         val map = mutableMapOf<GameType, List<DrawRecord>>()
         val cached = readJsonFile(cacheDrawsFile)
+        var droppedStaleRows = false
         for (game in GameType.entries) {
             val seedList = seedJson.optJSONArray(game.key)?.let { parseDrawArray(it, game) } ?: emptyList()
             val extraList = cached.optJSONArray(game.key)?.let { parseDrawArray(it, game) } ?: emptyList()
-            map[game] = (seedList + extraList).distinctBy { it.drawNumber }.sortedBy { it.drawNumber }
+            val naiveCount = (seedList + extraList).distinctBy { it.drawNumber }.size
+            val sanitized = sanitizeExtraDraws(seedList, extraList)
+            if (naiveCount > sanitized.size) {
+                droppedStaleRows = true
+            }
+            map[game] = sanitized
+        }
+        if (droppedStaleRows) {
+            persistMergedDraws(legacyCounts, legacyDraws, map)
+            if (computedCacheFile.exists()) {
+                computedCacheFile.delete()
+            }
         }
         return Triple(legacyCounts, legacyDraws, map)
     }
@@ -393,13 +424,8 @@ class LottoRepository(
 
     private fun buildCloudLabel(root: JSONObject): String {
         val gen = root.optString("generated_at_utc", "")
-        val datePart = if (gen.length >= 10) gen.substring(0, 10) else "Bundled"
-        val feedConfigured = getCloudFeedUrl().isNotEmpty()
-        return if (feedConfigured) {
-            "GitHub Cloud Sync ($datePart)"
-        } else {
-            "Cloud 100% Sweep ($datePart)"
-        }
+        val datePart = if (gen.length >= 10) gen.substring(0, 10) else "Latest"
+        return "100% Cloud Scan ($datePart)"
     }
 
     private fun readJsonFile(file: File): JSONObject {

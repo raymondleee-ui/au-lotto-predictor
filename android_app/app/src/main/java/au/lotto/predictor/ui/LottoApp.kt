@@ -127,25 +127,25 @@ fun LottoAppRoot(viewModel: MainViewModel) {
                     selected = navIndex == 0,
                     onClick = { navIndex = 0 },
                     icon = { Icon(Icons.Default.AutoAwesome, contentDescription = null) },
-                    label = { Text("Lucky Picks", fontSize = 11.sp) }
+                    label = { Text("Lucky Picks", fontSize = 11.sp, maxLines = 1, softWrap = false) }
                 )
                 NavigationBarItem(
                     selected = navIndex == 1,
                     onClick = { navIndex = 1 },
                     icon = { Icon(Icons.Default.ConfirmationNumber, contentDescription = null) },
-                    label = { Text("My Tickets", fontSize = 11.sp) }
+                    label = { Text("My Tickets", fontSize = 11.sp, maxLines = 1, softWrap = false) }
                 )
                 NavigationBarItem(
                     selected = navIndex == 2,
                     onClick = { navIndex = 2 },
                     icon = { Icon(Icons.Default.Analytics, contentDescription = null) },
-                    label = { Text("Hot & Rare", fontSize = 11.sp) }
+                    label = { Text("Hot & Rare", fontSize = 11.sp, maxLines = 1, softWrap = false) }
                 )
                 NavigationBarItem(
                     selected = navIndex == 3,
                     onClick = { navIndex = 3 },
                     icon = { Icon(Icons.Default.CloudSync, contentDescription = null) },
-                    label = { Text("Auto-Update", fontSize = 11.sp) }
+                    label = { Text("Updates", fontSize = 11.sp, maxLines = 1, softWrap = false) }
                 )
             }
         }
@@ -213,8 +213,7 @@ fun LottoAppRoot(viewModel: MainViewModel) {
                     }
                     3 -> AutoUpdateScreen(
                         state = state,
-                        onSyncNow = { viewModel.syncLatestDraws(silent = false, forceRecompute = true) },
-                        onSaveCloudRepo = viewModel::updateCloudFeed
+                        onSyncNow = { viewModel.syncLatestDraws(silent = false, forceRecompute = true) }
                     )
                 }
             }
@@ -329,12 +328,16 @@ private fun LuckyPicksScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.Top
                     ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
                             Text(
                                 text = "NEXT DRAW #${bundle.targetDrawNumber} · ${friendlyDate(bundle.targetDrawDate).uppercase(Locale.ENGLISH)}",
                                 fontSize = 11.sp,
                                 color = GoldAccent,
-                                fontWeight = FontWeight.ExtraBold
+                                fontWeight = FontWeight.ExtraBold,
+                                maxLines = 1
                             )
                             Text(
                                 text = bundle.game.displayName,
@@ -348,15 +351,18 @@ private fun LuckyPicksScreen(
                                 color = Color(0xFFA7F3D0)
                             )
                         }
+                        Spacer(Modifier.width(10.dp))
                         Surface(
                             color = if (bundle.isCloudExhaustive) EmeraldAccent.copy(alpha = 0.20f) else GoldAccent.copy(alpha = 0.16f),
                             shape = RoundedCornerShape(10.dp),
                             border = BorderStroke(1.dp, if (bundle.isCloudExhaustive) EmeraldAccent else GoldAccent)
                         ) {
                             Text(
-                                text = if (bundle.isCloudExhaustive) "100% Cloud Scan" else "Phone Smart AI",
-                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+                                text = if (bundle.isCloudExhaustive) "100% Cloud" else "Smart AI",
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                                 fontSize = 11.sp,
+                                maxLines = 1,
+                                softWrap = false,
                                 fontWeight = FontWeight.Bold,
                                 color = if (bundle.isCloudExhaustive) Color(0xFF6EE7B7) else GoldAccent
                             )
@@ -530,7 +536,7 @@ private fun LuckyPicksScreen(
                         color = GoldAccent
                     )
                     Text(
-                        text = "Buying a System entry on The Lott? Pick one of these lucky pools so your combinations avoid popular birthday numbers:",
+                        text = "Playing a System ticket? Pick one of these lucky number pools to cover every combination inside them while avoiding popular birthdays:",
                         fontSize = 12.sp,
                         color = TextSecondary,
                         lineHeight = 16.sp
@@ -661,7 +667,7 @@ private fun MyTicketsAndResultsScreen(
         item {
             Spacer(Modifier.height(6.dp))
             Text(
-                text = "Latest Official ${game.displayName} Results",
+                text = "Recent ${game.displayName} Draw Results",
                 fontWeight = FontWeight.Bold,
                 fontSize = 16.sp,
                 color = TextPrimary
@@ -829,11 +835,8 @@ private fun HotAndRareStatsScreen(
 @Composable
 private fun AutoUpdateScreen(
     state: LottoUiState,
-    onSyncNow: () -> Unit,
-    onSaveCloudRepo: (String) -> Unit
+    onSyncNow: () -> Unit
 ) {
-    var repoInput by remember(state.cloudFeedUrl) { mutableStateOf(state.cloudFeedUrl) }
-
     LazyColumn(
         contentPadding = PaddingValues(14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -846,19 +849,19 @@ private fun AutoUpdateScreen(
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Automatic Daily & Weekly Updates", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = TextPrimary)
                     Text(
-                        text = "Every 6 hours (and whenever you open the app), your phone checks live results for Powerball, Oz Lotto, Saturday Lotto, Weekday Windfall, and Set for Life, grades your saved tickets, and builds fresh picks.",
+                        text = "Every 6 hours (and whenever you open the app), your phone syncs fresh draw results for Powerball, Oz Lotto, Saturday Lotto, Weekday Windfall, and Set for Life, grades your saved tickets, and updates picks for the next draw.",
                         fontSize = 12.sp,
                         color = TextSecondary,
                         lineHeight = 17.sp
                     )
                     Text(
-                        text = "Cloud Snapshot: ${state.cloudLabel}",
+                        text = "Cloud Status: ${state.cloudLabel}",
                         fontSize = 12.sp,
                         color = EmeraldAccent,
                         fontWeight = FontWeight.SemiBold
                     )
                     Text(
-                        text = "Last Check: ${state.lastSyncIso ?: "Ready offline with full bundled history"}",
+                        text = "Last Check: ${state.lastSyncIso ?: "Ready offline with full history"}",
                         fontSize = 11.sp,
                         fontFamily = FontFamily.Monospace,
                         color = TextSecondary
@@ -881,39 +884,22 @@ private fun AutoUpdateScreen(
         item {
             Card(
                 colors = CardDefaults.cardColors(containerColor = CardSlate),
-                border = BorderStroke(1.dp, BorderSubtle)
+                border = BorderStroke(1.dp, GoldAccent.copy(alpha = 0.35f))
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Nightly GitHub Cloud Feed (Optional)", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = GoldAccent)
+                    Text("100% Cloud Scan Active", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = GoldAccent)
                     Text(
-                        text = "Once your GitHub Actions workflow is pushed, enter your GitHub repository (for example: username/au-lotto-predictor) or raw JSON URL. Every user will pull 100% exhaustive cloud sweeps automatically every night — no Colab needed.",
+                        text = "About 1 hour after each evening draw closes, our automated cloud engine scans every possible combination across all 5 Australian lotteries and updates your app automatically.",
                         fontSize = 12.sp,
                         color = TextSecondary,
                         lineHeight = 16.sp
                     )
-                    OutlinedTextField(
-                        value = repoInput,
-                        onValueChange = { repoInput = it },
-                        label = { Text("GitHub repo (username/repo) or URL") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
+                    Text(
+                        text = "Independent statistical and entertainment companion tool. Does not sell lottery tickets, accept wagers, or guarantee wins, and is not affiliated with any lottery operator.",
+                        fontSize = 11.sp,
+                        color = TextSecondary.copy(alpha = 0.85f),
+                        lineHeight = 15.sp
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(
-                            onClick = { onSaveCloudRepo(repoInput) },
-                            colors = ButtonDefaults.buttonColors(containerColor = GoldAccent)
-                        ) {
-                            Text("Save & Sync", fontWeight = FontWeight.Bold, color = Color(0xFF1C1917))
-                        }
-                        if (state.cloudFeedUrl.isNotEmpty()) {
-                            OutlinedButton(onClick = {
-                                repoInput = ""
-                                onSaveCloudRepo("")
-                            }) {
-                                Text("Disconnect")
-                            }
-                        }
-                    }
                 }
             }
         }
