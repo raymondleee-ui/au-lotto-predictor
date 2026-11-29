@@ -1,0 +1,921 @@
+package au.lotto.predictor.ui
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Analytics
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.BookmarkAdd
+import androidx.compose.material.icons.filled.Casino
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.CloudSync
+import androidx.compose.material.icons.filled.ConfirmationNumber
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import au.lotto.predictor.data.GameSnapshot
+import au.lotto.predictor.domain.BallStats
+import au.lotto.predictor.domain.DrawRecord
+import au.lotto.predictor.domain.GameType
+import au.lotto.predictor.domain.PortfolioBundle
+import au.lotto.predictor.domain.SavedTicket
+import au.lotto.predictor.domain.TicketPick
+import au.lotto.predictor.domain.evaluatePrizeDivision
+import au.lotto.predictor.ui.theme.BorderSubtle
+import au.lotto.predictor.ui.theme.CardSlate
+import au.lotto.predictor.ui.theme.DeepNavy
+import au.lotto.predictor.ui.theme.ElevatedSlate
+import au.lotto.predictor.ui.theme.EmeraldAccent
+import au.lotto.predictor.ui.theme.GoldAccent
+import au.lotto.predictor.ui.theme.SkyBlueBall
+import au.lotto.predictor.ui.theme.TextPrimary
+import au.lotto.predictor.ui.theme.TextSecondary
+import java.text.NumberFormat
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+private fun friendlyDate(iso: String): String {
+    return runCatching {
+        LocalDate.parse(iso).format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.ENGLISH))
+    }.getOrElse { iso }
+}
+
+@Composable
+fun LottoAppRoot(viewModel: MainViewModel) {
+    val state by viewModel.uiState.collectAsState()
+    var navIndex by remember { mutableIntStateOf(0) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    var showCustomDialog by remember { mutableStateOf(false) }
+    var showGuideDialog by remember { mutableStateOf(false) }
+
+    LaunchedEffect(state.statusBanner) {
+        val msg = state.statusBanner
+        if (msg != null) {
+            snackbarHostState.showSnackbar(msg)
+            viewModel.clearBanner()
+        }
+    }
+
+    Scaffold(
+        containerColor = DeepNavy,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        bottomBar = {
+            NavigationBar(containerColor = CardSlate) {
+                NavigationBarItem(
+                    selected = navIndex == 0,
+                    onClick = { navIndex = 0 },
+                    icon = { Icon(Icons.Default.AutoAwesome, contentDescription = null) },
+                    label = { Text("Lucky Picks", fontSize = 11.sp) }
+                )
+                NavigationBarItem(
+                    selected = navIndex == 1,
+                    onClick = { navIndex = 1 },
+                    icon = { Icon(Icons.Default.ConfirmationNumber, contentDescription = null) },
+                    label = { Text("My Tickets", fontSize = 11.sp) }
+                )
+                NavigationBarItem(
+                    selected = navIndex == 2,
+                    onClick = { navIndex = 2 },
+                    icon = { Icon(Icons.Default.Analytics, contentDescription = null) },
+                    label = { Text("Hot & Rare", fontSize = 11.sp) }
+                )
+                NavigationBarItem(
+                    selected = navIndex == 3,
+                    onClick = { navIndex = 3 },
+                    icon = { Icon(Icons.Default.CloudSync, contentDescription = null) },
+                    label = { Text("Auto-Update", fontSize = 11.sp) }
+                )
+            }
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(bottom = innerPadding.calculateBottomPadding())
+        ) {
+            LuckyHeroHeader(
+                isSyncing = state.isSyncing,
+                onRefresh = { viewModel.syncLatestDraws(silent = false) },
+                onOpenGuide = { showGuideDialog = true }
+            )
+
+            if (state.isLoading) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        CircularProgressIndicator(color = GoldAccent)
+                        Spacer(Modifier.height(12.dp))
+                        Text("Preparing lucky picks across all 5 AU lotteries...", color = TextSecondary, fontSize = 13.sp)
+                    }
+                }
+            } else {
+                val game = state.selectedGame
+                val snap = state.snapshots[game]
+                val activeBundle = state.customOverrides[game] ?: snap?.portfolio
+
+                GameCarouselRow(
+                    selected = game,
+                    snapshots = state.snapshots,
+                    onSelect = viewModel::selectGame
+                )
+
+                when (navIndex) {
+                    0 -> if (activeBundle != null) {
+                        LuckyPicksScreen(
+                            bundle = activeBundle,
+                            hasCustomOverride = state.customOverrides.containsKey(game),
+                            selectedTab = state.selectedPortfolioTab,
+                            isGenerating = state.isGeneratingCustom,
+                            onSelectTab = viewModel::selectPortfolioTab,
+                            onSavePick = { pick -> viewModel.saveTicket(pick, state.selectedPortfolioTab.shortTitle) },
+                            onOpenCustom = { showCustomDialog = true },
+                            onRevert = viewModel::revertToPrimaryPortfolio
+                        )
+                    }
+                    1 -> if (snap != null) {
+                        MyTicketsAndResultsScreen(
+                            game = game,
+                            draws = snap.draws,
+                            savedTickets = state.savedTickets.filter { it.game == game },
+                            onDeleteSaved = viewModel::deleteSavedTicket
+                        )
+                    }
+                    2 -> if (snap != null) {
+                        HotAndRareStatsScreen(
+                            snap = snap,
+                            sortMode = state.ballSortMode,
+                            onSelectSort = viewModel::selectBallSort
+                        )
+                    }
+                    3 -> AutoUpdateScreen(
+                        state = state,
+                        onSyncNow = { viewModel.syncLatestDraws(silent = false, forceRecompute = true) },
+                        onSaveCloudRepo = viewModel::updateCloudFeed
+                    )
+                }
+            }
+        }
+    }
+
+    if (showGuideDialog) {
+        LuckyHowItWorksDialog(onDismiss = { showGuideDialog = false })
+    }
+
+    if (showCustomDialog) {
+        val styleName = when {
+            state.antiCrowdStrength <= 0.4f -> "Classic Smooth Mix"
+            state.antiCrowdStrength >= 2.7f -> "Maximum Rare Numbers (32+)"
+            else -> "Smart Jackpot Balance (Recommended)"
+        }
+        AlertDialog(
+            onDismissRequest = { showCustomDialog = false },
+            containerColor = CardSlate,
+            title = { Text("Spin Fresh Lucky Numbers", fontWeight = FontWeight.Bold, color = GoldAccent) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = "Generates brand-new combinations right on your phone for ${state.selectedGame.displayName}.",
+                        fontSize = 13.sp,
+                        color = TextSecondary
+                    )
+                    Text(
+                        text = "Style: $styleName",
+                        fontWeight = FontWeight.Bold,
+                        color = EmeraldAccent,
+                        fontSize = 13.sp
+                    )
+                    Slider(
+                        value = state.antiCrowdStrength,
+                        onValueChange = viewModel::setAntiCrowdStrength,
+                        valueRange = 0.0f..3.5f,
+                        colors = SliderDefaults.colors(thumbColor = GoldAccent, activeTrackColor = EmeraldAccent)
+                    )
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("Classic Mix", fontSize = 11.sp, color = TextSecondary)
+                        Text("Balanced", fontSize = 11.sp, color = EmeraldAccent)
+                        Text("Max Rare 32+", fontSize = 11.sp, color = GoldAccent)
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showCustomDialog = false
+                        viewModel.generateCustomPicks()
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldAccent)
+                ) {
+                    Text("Spin Now", fontWeight = FontWeight.Bold, color = Color(0xFF052E16))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showCustomDialog = false }) { Text("Cancel") }
+            }
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LuckyPicksScreen(
+    bundle: PortfolioBundle,
+    hasCustomOverride: Boolean,
+    selectedTab: PortfolioTab,
+    isGenerating: Boolean,
+    onSelectTab: (PortfolioTab) -> Unit,
+    onSavePick: (TicketPick) -> Unit,
+    onOpenCustom: () -> Unit,
+    onRevert: () -> Unit
+) {
+    val numFmt = remember { NumberFormat.getIntegerInstance(Locale.US) }
+    val clipboard = LocalClipboardManager.current
+
+    val activeList = when (selectedTab) {
+        PortfolioTab.SMART_JACKPOT -> bundle.smartJackpotTop5
+        PortfolioTab.CLASSIC_MIX -> bundle.balancedPosteriorTop5
+        PortfolioTab.WIDE_NET -> bundle.wideWheel8
+    }
+
+    LazyColumn(
+        contentPadding = PaddingValues(14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        // Hero Next Draw Summary Card
+        item {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                border = BorderStroke(
+                    1.dp,
+                    if (bundle.isCloudExhaustive) GoldAccent.copy(alpha = 0.55f) else BorderSubtle
+                )
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            Brush.linearGradient(
+                                listOf(Color(0xFF0F2B30), CardSlate)
+                            )
+                        )
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = "NEXT DRAW #${bundle.targetDrawNumber} · ${friendlyDate(bundle.targetDrawDate).uppercase(Locale.ENGLISH)}",
+                                fontSize = 11.sp,
+                                color = GoldAccent,
+                                fontWeight = FontWeight.ExtraBold
+                            )
+                            Text(
+                                text = bundle.game.displayName,
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = TextPrimary
+                            )
+                            Text(
+                                text = bundle.game.jackpotTag,
+                                fontSize = 12.sp,
+                                color = Color(0xFFA7F3D0)
+                            )
+                        }
+                        Surface(
+                            color = if (bundle.isCloudExhaustive) EmeraldAccent.copy(alpha = 0.20f) else GoldAccent.copy(alpha = 0.16f),
+                            shape = RoundedCornerShape(10.dp),
+                            border = BorderStroke(1.dp, if (bundle.isCloudExhaustive) EmeraldAccent else GoldAccent)
+                        ) {
+                            Text(
+                                text = if (bundle.isCloudExhaustive) "100% Cloud Scan" else "Phone Smart AI",
+                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = if (bundle.isCloudExhaustive) Color(0xFF6EE7B7) else GoldAccent
+                            )
+                        }
+                    }
+
+                    Text(
+                        text = "Checked ${numFmt.format(bundle.combinationsEvaluated)} possible combinations · Last result (#${bundle.latestDraw.drawNumber}): ${bundle.latestDraw.mainNumbers.joinToString(", ")}" +
+                            (bundle.latestDraw.powerball?.let { " + PB $it" }
+                                ?: if (bundle.latestDraw.suppNumbers.isNotEmpty()) " + Bonus ${bundle.latestDraw.suppNumbers.joinToString(", ")}" else ""),
+                        fontSize = 11.sp,
+                        color = TextSecondary,
+                        lineHeight = 16.sp
+                    )
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        OutlinedButton(
+                            onClick = onOpenCustom,
+                            enabled = !isGenerating,
+                            border = BorderStroke(1.dp, GoldAccent.copy(alpha = 0.7f)),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                        ) {
+                            if (isGenerating) {
+                                CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp, color = GoldAccent)
+                            } else {
+                                Icon(Icons.Default.Casino, contentDescription = null, modifier = Modifier.size(16.dp), tint = GoldAccent)
+                            }
+                            Spacer(Modifier.width(6.dp))
+                            Text("Fresh Lucky Spin", fontSize = 12.sp, color = GoldAccent, fontWeight = FontWeight.SemiBold)
+                        }
+                        if (hasCustomOverride) {
+                            TextButton(onClick = onRevert) {
+                                Text("Back to Cloud Picks", fontSize = 12.sp, color = EmeraldAccent)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Plain-English Strategy Picker
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    PortfolioTab.entries.forEach { tab ->
+                        val active = selectedTab == tab
+                        Surface(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable { onSelectTab(tab) },
+                            color = if (active) EmeraldAccent.copy(alpha = 0.22f) else CardSlate,
+                            border = BorderStroke(1.dp, if (active) EmeraldAccent else BorderSubtle),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Text(
+                                    text = tab.shortTitle,
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (active) TextPrimary else TextSecondary
+                                )
+                                Surface(
+                                    color = if (tab == PortfolioTab.SMART_JACKPOT) GoldAccent else ElevatedSlate,
+                                    shape = RoundedCornerShape(6.dp)
+                                ) {
+                                    Text(
+                                        text = tab.badgeText,
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                        fontSize = 9.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = if (tab == PortfolioTab.SMART_JACKPOT) Color(0xFF1C1917) else TextSecondary
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+                Text(
+                    text = selectedTab.plainDescription,
+                    fontSize = 12.sp,
+                    color = TextSecondary,
+                    lineHeight = 16.sp,
+                    modifier = Modifier.padding(horizontal = 2.dp)
+                )
+            }
+        }
+
+        // Ticket Line Cards with 3D Glossy Balls
+        itemsIndexed(activeList) { index, pick ->
+            Card(
+                colors = CardDefaults.cardColors(containerColor = CardSlate),
+                border = BorderStroke(1.dp, BorderSubtle)
+            ) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Lucky Line ${index + 1}",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 14.sp,
+                            color = TextPrimary
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            PrizeEdgeBadge(edgePercent = pick.prizeEdgePercent)
+                            IconButton(
+                                onClick = { clipboard.setText(AnnotatedString(pick.formatLine())) },
+                                modifier = Modifier.size(32.dp)
+                            ) {
+                                Icon(Icons.Default.ContentCopy, contentDescription = "Copy Numbers", modifier = Modifier.size(16.dp), tint = TextSecondary)
+                            }
+                            IconButton(
+                                onClick = { onSavePick(pick) },
+                                modifier = Modifier.size(32.dp)
+                            ) {
+                                Icon(Icons.Default.BookmarkAdd, contentDescription = "Save Ticket", modifier = Modifier.size(19.dp), tint = GoldAccent)
+                            }
+                        }
+                    }
+
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(7.dp),
+                        verticalArrangement = Arrangement.spacedBy(7.dp)
+                    ) {
+                        pick.mainNumbers.forEach { n ->
+                            GlossyLottoBall(number = n, isPowerball = false)
+                        }
+                        if (pick.powerball != null) {
+                            GlossyLottoBall(number = pick.powerball, isPowerball = true)
+                        }
+                    }
+
+                    val rareNote = when {
+                        pick.rareHighCount >= 3 -> "${pick.rareHighCount} rare high balls (32+) · Low crowd overlap"
+                        pick.rareHighCount >= 1 -> "${pick.rareHighCount} rare high ball(s) (32+) · Balanced mix"
+                        else -> "Mostly classic birthday numbers (1–31)"
+                    }
+                    Text(
+                        text = rareNote,
+                        fontSize = 11.sp,
+                        color = if (pick.rareHighCount >= 2) Color(0xFF6EE7B7) else TextSecondary
+                    )
+                }
+            }
+        }
+
+        // Plain-English System Entry Helper
+        item {
+            val sysALabel = "System ${bundle.game.mainCount + 1}"
+            val sysBLabel = "System ${bundle.game.mainCount + 2}"
+            Card(
+                colors = CardDefaults.cardColors(containerColor = CardSlate),
+                border = BorderStroke(1.dp, GoldAccent.copy(alpha = 0.35f))
+            ) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = "System Ticket Helper",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 15.sp,
+                        color = GoldAccent
+                    )
+                    Text(
+                        text = "Buying a System entry on The Lott? Pick one of these lucky pools so your combinations avoid popular birthday numbers:",
+                        fontSize = 12.sp,
+                        color = TextSecondary,
+                        lineHeight = 16.sp
+                    )
+                    SystemPoolRow(
+                        title = sysALabel,
+                        numbers = bundle.systemPoolA,
+                        onCopy = { clipboard.setText(AnnotatedString(bundle.systemPoolA.joinToString(", "))) }
+                    )
+                    SystemPoolRow(
+                        title = sysBLabel,
+                        numbers = bundle.systemPoolB,
+                        onCopy = { clipboard.setText(AnnotatedString(bundle.systemPoolB.joinToString(", "))) }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SystemPoolRow(title: String, numbers: List<Int>, onCopy: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(text = "$title Pool", fontWeight = FontWeight.SemiBold, fontSize = 12.sp, color = TextPrimary)
+            TextButton(onClick = onCopy, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
+                Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(13.dp), tint = EmeraldAccent)
+                Spacer(Modifier.width(4.dp))
+                Text("Copy", fontSize = 11.sp, color = EmeraldAccent)
+            }
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            numbers.forEach { n -> GlossyLottoBall(number = n, size = 32.dp) }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun MyTicketsAndResultsScreen(
+    game: GameType,
+    draws: List<DrawRecord>,
+    savedTickets: List<SavedTicket>,
+    onDeleteSaved: (String) -> Unit
+) {
+    val drawsByNum = remember(draws) { draws.associateBy { it.drawNumber } }
+    val drawsByDate = remember(draws) { draws.associateBy { it.drawDate } }
+    val recentDraws = remember(draws) { draws.asReversed().take(25) }
+
+    LazyColumn(
+        contentPadding = PaddingValues(14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        item {
+            Text(
+                text = "Saved Lucky Tickets (${savedTickets.size})",
+                fontWeight = FontWeight.Bold,
+                fontSize = 16.sp,
+                color = TextPrimary
+            )
+        }
+        if (savedTickets.isEmpty()) {
+            item {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = CardSlate),
+                    border = BorderStroke(1.dp, BorderSubtle)
+                ) {
+                    Text(
+                        text = "Tap the gold bookmark icon on any Lucky Pick to save it here. Once the draw finishes, your matches and prize division appear automatically.",
+                        modifier = Modifier.padding(14.dp),
+                        fontSize = 12.sp,
+                        color = TextSecondary,
+                        lineHeight = 17.sp
+                    )
+                }
+            }
+        } else {
+            items(savedTickets, key = { it.id }) { ticket ->
+                val matchedDraw = drawsByNum[ticket.targetDrawNumber] ?: drawsByDate[ticket.targetDrawDate]
+                val grade = matchedDraw?.let { evaluatePrizeDivision(ticket.mainNumbers, ticket.powerball, it, game) }
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = CardSlate),
+                    border = BorderStroke(1.dp, if (grade?.division != null) EmeraldAccent else BorderSubtle)
+                ) {
+                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column {
+                                Text(
+                                    text = "Draw #${ticket.targetDrawNumber} (${friendlyDate(ticket.targetDrawDate)}) · ${ticket.portfolioLabel}",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = TextPrimary
+                                )
+                                Text(
+                                    text = grade?.label ?: "Waiting for draw results",
+                                    fontSize = 12.sp,
+                                    color = if (grade?.division != null) EmeraldAccent else GoldAccent,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                            IconButton(onClick = { onDeleteSaved(ticket.id) }, modifier = Modifier.size(28.dp)) {
+                                Icon(Icons.Default.Delete, contentDescription = "Delete", tint = TextSecondary, modifier = Modifier.size(17.dp))
+                            }
+                        }
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            ticket.mainNumbers.forEach { n ->
+                                val hit = grade != null && (n in grade.mainMatches || n in grade.suppMatches)
+                                GlossyLottoBall(number = n, highlightedHit = hit, size = 35.dp)
+                            }
+                            if (ticket.powerball != null) {
+                                GlossyLottoBall(number = ticket.powerball, isPowerball = true, highlightedHit = grade?.pbMatched == true, size = 35.dp)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        item {
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = "Latest Official ${game.displayName} Results",
+                fontWeight = FontWeight.Bold,
+                fontSize = 16.sp,
+                color = TextPrimary
+            )
+        }
+        items(recentDraws, key = { it.drawNumber }) { d ->
+            Card(
+                colors = CardDefaults.cardColors(containerColor = CardSlate),
+                border = BorderStroke(1.dp, BorderSubtle)
+            ) {
+                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Text(
+                        text = "Draw #${d.drawNumber} · ${friendlyDate(d.drawDate)}",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = TextSecondary
+                    )
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        d.mainNumbers.forEach { GlossyLottoBall(number = it, size = 34.dp) }
+                        d.suppNumbers.forEach { GlossyLottoBall(number = it, isSupp = true, size = 34.dp) }
+                        if (d.powerball != null) GlossyLottoBall(number = d.powerball, isPowerball = true, size = 34.dp)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HotAndRareStatsScreen(
+    snap: GameSnapshot,
+    sortMode: BallSortMode,
+    onSelectSort: (BallSortMode) -> Unit
+) {
+    var showPbBarrel by remember(snap.analytics.game) { mutableStateOf(false) }
+    val rawList = if (showPbBarrel && snap.analytics.pbBalls.isNotEmpty()) snap.analytics.pbBalls else snap.analytics.balls
+    val sorted = remember(rawList, sortMode) {
+        when (sortMode) {
+            BallSortMode.PRIZE_EDGE -> rawList.sortedByDescending { it.evScore }
+            BallSortMode.CHANCE -> rawList.sortedByDescending { it.posteriorProb }
+            BallSortMode.OVERDUE -> rawList.sortedByDescending { it.currentDrought }
+            BallSortMode.MOST_DRAWN -> rawList.sortedByDescending { it.count }
+            BallSortMode.NUMBER -> rawList.sortedBy { it.ball }
+        }
+    }
+    val fairPassed = snap.analytics.approxPValue >= 0.05
+
+    LazyColumn(
+        contentPadding = PaddingValues(14.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        item {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = CardSlate),
+                border = BorderStroke(1.dp, EmeraldAccent.copy(alpha = 0.45f))
+            ) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Icon(Icons.Default.CheckCircle, contentDescription = null, tint = EmeraldAccent, modifier = Modifier.size(16.dp))
+                        Text(
+                            text = if (fairPassed) {
+                                "${snap.analytics.game.displayName}: Fair Drum Verified (${snap.analytics.nDraws} draws)"
+                            } else {
+                                "${snap.analytics.game.displayName} Audit (${snap.analytics.nDraws} draws)"
+                            },
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 14.sp,
+                            color = EmeraldAccent
+                        )
+                    }
+                    Text(
+                        text = "Every ball drops fairly over time. Balls 32 and higher are picked ~40% less by human players, giving them the strongest jackpot prize edge.",
+                        fontSize = 12.sp,
+                        color = TextSecondary,
+                        lineHeight = 16.sp
+                    )
+                }
+            }
+        }
+
+        if (snap.analytics.pbBalls.isNotEmpty()) {
+            item {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(selected = !showPbBarrel, onClick = { showPbBarrel = false }, label = { Text("Main Numbers (1–35)", fontSize = 12.sp) })
+                    FilterChip(selected = showPbBarrel, onClick = { showPbBarrel = true }, label = { Text("Powerball (1–20)", fontSize = 12.sp) })
+                }
+            }
+        }
+
+        item {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                BallSortMode.entries.forEach { m ->
+                    FilterChip(selected = sortMode == m, onClick = { onSelectSort(m) }, label = { Text(m.label, fontSize = 11.sp) })
+                }
+            }
+        }
+
+        items(sorted, key = { "${showPbBarrel}_${it.ball}" }) { row: BallStats ->
+            val poolLabel = when {
+                showPbBarrel -> if (row.crowdWeight < 1.0) "Rare Powerball" else "Popular Powerball"
+                row.ball >= 32 -> "Rare High Pool (32+)"
+                else -> "Popular Birthday Pool (1–31)"
+            }
+            val poolColor = if (row.crowdWeight < 1.0) EmeraldAccent else SkyBlueBall
+            val gapText = if (row.currentDrought == 0) "Drawn last draw" else "Missed last ${row.currentDrought} draws"
+
+            Card(
+                colors = CardDefaults.cardColors(containerColor = CardSlate),
+                border = BorderStroke(1.dp, BorderSubtle)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        GlossyLottoBall(number = row.ball, isPowerball = showPbBarrel, size = 38.dp)
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(text = poolLabel, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = poolColor)
+                            Text(
+                                text = "Drawn ${row.count}× (avg ${String.format(Locale.US, "%.0f", row.expected)}) · $gapText",
+                                fontSize = 11.sp,
+                                color = TextSecondary
+                            )
+                        }
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Surface(
+                            color = if (row.crowdWeight < 1.0) EmeraldAccent.copy(alpha = 0.16f) else ElevatedSlate,
+                            shape = RoundedCornerShape(8.dp)
+                        ) {
+                            Text(
+                                text = if (row.crowdWeight < 1.0) "Great Edge" else "Crowded",
+                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = if (row.crowdWeight < 1.0) Color(0xFF6EE7B7) else TextSecondary
+                            )
+                        }
+                        Text(
+                            text = "${String.format(Locale.US, "%.1f", row.posteriorProb * 100)}% chance",
+                            fontSize = 11.sp,
+                            fontFamily = FontFamily.Monospace,
+                            color = TextSecondary
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AutoUpdateScreen(
+    state: LottoUiState,
+    onSyncNow: () -> Unit,
+    onSaveCloudRepo: (String) -> Unit
+) {
+    var repoInput by remember(state.cloudFeedUrl) { mutableStateOf(state.cloudFeedUrl) }
+
+    LazyColumn(
+        contentPadding = PaddingValues(14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = CardSlate),
+                border = BorderStroke(1.dp, EmeraldAccent.copy(alpha = 0.45f))
+            ) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Automatic Daily & Weekly Updates", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = TextPrimary)
+                    Text(
+                        text = "Every 6 hours (and whenever you open the app), your phone checks live results for Powerball, Oz Lotto, Saturday Lotto, Weekday Windfall, and Set for Life, grades your saved tickets, and builds fresh picks.",
+                        fontSize = 12.sp,
+                        color = TextSecondary,
+                        lineHeight = 17.sp
+                    )
+                    Text(
+                        text = "Cloud Snapshot: ${state.cloudLabel}",
+                        fontSize = 12.sp,
+                        color = EmeraldAccent,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        text = "Last Check: ${state.lastSyncIso ?: "Ready offline with full bundled history"}",
+                        fontSize = 11.sp,
+                        fontFamily = FontFamily.Monospace,
+                        color = TextSecondary
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Button(
+                        onClick = onSyncNow,
+                        enabled = !state.isSyncing,
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldAccent)
+                    ) {
+                        Icon(Icons.Default.Refresh, contentDescription = null, tint = Color(0xFF052E16))
+                        Spacer(Modifier.width(8.dp))
+                        Text("Check Latest Draws Now", fontWeight = FontWeight.Bold, color = Color(0xFF052E16))
+                    }
+                }
+            }
+        }
+
+        item {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = CardSlate),
+                border = BorderStroke(1.dp, BorderSubtle)
+            ) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Nightly GitHub Cloud Feed (Optional)", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = GoldAccent)
+                    Text(
+                        text = "Once your GitHub Actions workflow is pushed, enter your GitHub repository (for example: username/au-lotto-predictor) or raw JSON URL. Every user will pull 100% exhaustive cloud sweeps automatically every night — no Colab needed.",
+                        fontSize = 12.sp,
+                        color = TextSecondary,
+                        lineHeight = 16.sp
+                    )
+                    OutlinedTextField(
+                        value = repoInput,
+                        onValueChange = { repoInput = it },
+                        label = { Text("GitHub repo (username/repo) or URL") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = { onSaveCloudRepo(repoInput) },
+                            colors = ButtonDefaults.buttonColors(containerColor = GoldAccent)
+                        ) {
+                            Text("Save & Sync", fontWeight = FontWeight.Bold, color = Color(0xFF1C1917))
+                        }
+                        if (state.cloudFeedUrl.isNotEmpty()) {
+                            OutlinedButton(onClick = {
+                                repoInput = ""
+                                onSaveCloudRepo("")
+                            }) {
+                                Text("Disconnect")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

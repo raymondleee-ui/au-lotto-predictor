@@ -1,0 +1,390 @@
+{
+  "source_colab_url": "https://colab.research.google.com/drive/1igvnWAXnmjAUGcAWSCbTe6sPY-Jkj9Zz",
+  "hardware": {
+    "gpuType": "G4",
+    "machine_shape": "hm",
+    "device": "cuda",
+    "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "vram_gb": 102.0,
+    "bf16_supported": true
+  },
+  "benchmarks": {
+    "powerball_main": {
+      "test_draws": 63,
+      "device": "cuda",
+      "stack_weights": {
+        "UniformBaseline": 0.2,
+        "DirichletEB": 0.2,
+        "RegLogistic": 0.2,
+        "GBDT": 0.2,
+        "DeepSetTransformerGPU": 0.2
+      },
+      "metrics": [
+        {
+          "model": "UniformBaseline",
+          "test_log_loss": 0.500402,
+          "loss_diff_vs_uniform": 0.0,
+          "loss_diff_ci95": [0.0, 0.0],
+          "test_brier": 0.16
+        },
+        {
+          "model": "DirichletEB",
+          "test_log_loss": 0.500358,
+          "loss_diff_vs_uniform": -4.5e-05,
+          "loss_diff_ci95": [-0.000179, 7.6e-05],
+          "test_brier": 0.159986
+        },
+        {
+          "model": "RegLogistic",
+          "test_log_loss": 0.500561,
+          "loss_diff_vs_uniform": 0.000159,
+          "loss_diff_ci95": [-0.000435, 0.000661],
+          "test_brier": 0.16005
+        },
+        {
+          "model": "GBDT",
+          "test_log_loss": 0.500391,
+          "loss_diff_vs_uniform": -1.2e-05,
+          "loss_diff_ci95": [-0.000233, 0.000191],
+          "test_brier": 0.159996
+        },
+        {
+          "model": "DeepSetTransformerGPU",
+          "test_log_loss": 0.500572,
+          "loss_diff_vs_uniform": 0.000169,
+          "loss_diff_ci95": [-0.000196, 0.000501],
+          "test_brier": 0.160055
+        },
+        {
+          "model": "StackEnsemble",
+          "test_log_loss": 0.500437,
+          "loss_diff_vs_uniform": 3.4e-05,
+          "loss_diff_ci95": [-0.000111, 0.000175],
+          "test_brier": 0.160011
+        }
+      ]
+    },
+    "powerball_bonus": {
+      "test_draws": 63,
+      "device": "cuda",
+      "stack_weights": {
+        "UniformBaseline": 0.0,
+        "DirichletEB": 0.0,
+        "RegLogistic": 0.0734,
+        "GBDT": 0.0,
+        "DeepSetTransformerGPU": 0.9266
+      },
+      "metrics": [
+        {
+          "model": "UniformBaseline",
+          "test_log_loss": 2.995732,
+          "loss_diff_vs_uniform": 0.0,
+          "loss_diff_ci95": [0.0, 0.0],
+          "test_brier": 0.0475
+        },
+        {
+          "model": "DirichletEB",
+          "test_log_loss": 3.053436,
+          "loss_diff_vs_uniform": 0.057704,
+          "loss_diff_ci95": [0.016486, 0.100056],
+          "test_brier": 0.047792
+        },
+        {
+          "model": "RegLogistic",
+          "test_log_loss": 3.026836,
+          "loss_diff_vs_uniform": 0.031104,
+          "loss_diff_ci95": [-0.013719, 0.079692],
+          "test_brier": 0.047626
+        },
+        {
+          "model": "GBDT",
+          "test_log_loss": 3.00492,
+          "loss_diff_vs_uniform": 0.009188,
+          "loss_diff_ci95": [-0.004147, 0.02184],
+          "test_brier": 0.047549
+        },
+        {
+          "model": "DeepSetTransformerGPU",
+          "test_log_loss": 3.093092,
+          "loss_diff_vs_uniform": 0.097359,
+          "loss_diff_ci95": [0.038527, 0.15578],
+          "test_brier": 0.047975
+        },
+        {
+          "model": "StackEnsemble",
+          "test_log_loss": 3.084743,
+          "loss_diff_vs_uniform": 0.089011,
+          "loss_diff_ci95": [0.03681, 0.141093],
+          "test_brier": 0.047938
+        }
+      ]
+    },
+    "oz_lotto_main": {
+      "test_draws": 32,
+      "device": "cuda",
+      "stack_weights": {
+        "UniformBaseline": 0.0,
+        "DirichletEB": 0.0,
+        "RegLogistic": 0.7312,
+        "GBDT": 0.2688,
+        "DeepSetTransformerGPU": 0.0
+      },
+      "metrics": [
+        {
+          "model": "UniformBaseline",
+          "test_log_loss": 0.420859,
+          "loss_diff_vs_uniform": 0.0,
+          "loss_diff_ci95": [0.0, 0.0],
+          "test_brier": 0.126754
+        },
+        {
+          "model": "DirichletEB",
+          "test_log_loss": 0.420775,
+          "loss_diff_vs_uniform": -8.5e-05,
+          "loss_diff_ci95": [-0.000231, 7.6e-05],
+          "test_brier": 0.126733
+        },
+        {
+          "model": "RegLogistic",
+          "test_log_loss": 0.421501,
+          "loss_diff_vs_uniform": 0.000642,
+          "loss_diff_ci95": [-0.001472, 0.002889],
+          "test_brier": 0.126903
+        },
+        {
+          "model": "GBDT",
+          "test_log_loss": 0.421238,
+          "loss_diff_vs_uniform": 0.000379,
+          "loss_diff_ci95": [0.0, 0.000777],
+          "test_brier": 0.126851
+        },
+        {
+          "model": "DeepSetTransformerGPU",
+          "test_log_loss": 0.420859,
+          "loss_diff_vs_uniform": -0.0,
+          "loss_diff_ci95": [-4e-06, 3e-06],
+          "test_brier": 0.126754
+        },
+        {
+          "model": "StackEnsemble",
+          "test_log_loss": 0.421292,
+          "loss_diff_vs_uniform": 0.000433,
+          "loss_diff_ci95": [-0.001168, 0.002124],
+          "test_brier": 0.126857
+        }
+      ]
+    }
+  },
+  "exhaustive_sweeps": {
+    "oz_lotto": {
+      "target_draw": 1711,
+      "target_date": "2026-12-01",
+      "total_combinations_evaluated": 62891499,
+      "full_tickets_evaluated": 62891499,
+      "structurally_valid_combinations": 34619340,
+      "sweep_seconds": 0.8,
+      "sum_gate_q15_q85": [133, 203],
+      "portfolios": {
+        "calibrated_posterior_top5": [
+          {
+            "main_numbers": [1, 5, 16, 21, 28, 35, 37],
+            "powerball": null,
+            "sum": 143,
+            "span": 36,
+            "odd_count": 5,
+            "crowd_relative_popularity": 0.754,
+            "unshared_ev_index": 1.053
+          },
+          {
+            "main_numbers": [6, 7, 13, 21, 26, 28, 35],
+            "powerball": null,
+            "sum": 136,
+            "span": 29,
+            "odd_count": 4,
+            "crowd_relative_popularity": 1.596,
+            "unshared_ev_index": 0.886
+          },
+          {
+            "main_numbers": [1, 7, 14, 18, 28, 35, 41],
+            "powerball": null,
+            "sum": 144,
+            "span": 40,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.746,
+            "unshared_ev_index": 1.055
+          },
+          {
+            "main_numbers": [5, 13, 14, 16, 26, 35, 41],
+            "powerball": null,
+            "sum": 150,
+            "span": 36,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.67,
+            "unshared_ev_index": 1.072
+          },
+          {
+            "main_numbers": [1, 13, 14, 21, 35, 36, 40],
+            "powerball": null,
+            "sum": 160,
+            "span": 39,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.471,
+            "unshared_ev_index": 1.119
+          }
+        ],
+        "research_anticrowd_ev_top5": [
+          {
+            "main_numbers": [5, 21, 28, 34, 35, 37, 41],
+            "powerball": null,
+            "sum": 201,
+            "span": 36,
+            "odd_count": 5,
+            "crowd_relative_popularity": 0.245,
+            "unshared_ev_index": 1.176
+          },
+          {
+            "main_numbers": [1, 16, 28, 35, 37, 40, 46],
+            "powerball": null,
+            "sum": 203,
+            "span": 45,
+            "odd_count": 3,
+            "crowd_relative_popularity": 0.199,
+            "unshared_ev_index": 1.188
+          },
+          {
+            "main_numbers": [7, 13, 21, 35, 37, 40, 42],
+            "powerball": null,
+            "sum": 195,
+            "span": 35,
+            "odd_count": 5,
+            "crowd_relative_popularity": 0.238,
+            "unshared_ev_index": 1.178
+          },
+          {
+            "main_numbers": [1, 13, 21, 35, 36, 41, 46],
+            "powerball": null,
+            "sum": 193,
+            "span": 45,
+            "odd_count": 5,
+            "crowd_relative_popularity": 0.245,
+            "unshared_ev_index": 1.176
+          },
+          {
+            "main_numbers": [7, 16, 26, 35, 37, 39, 41],
+            "powerball": null,
+            "sum": 201,
+            "span": 34,
+            "odd_count": 5,
+            "crowd_relative_popularity": 0.216,
+            "unshared_ev_index": 1.183
+          }
+        ]
+      }
+    },
+    "powerball": {
+      "target_draw": 1594,
+      "target_date": "2026-12-03",
+      "total_combinations_evaluated": 6724520,
+      "full_tickets_evaluated": 134490400,
+      "structurally_valid_combinations": 3382536,
+      "sweep_seconds": 0.02,
+      "sum_gate_q15_q85": [100, 152],
+      "portfolios": {
+        "calibrated_posterior_top5": [
+          {
+            "main_numbers": [7, 8, 11, 17, 22, 24, 34],
+            "powerball": 4,
+            "sum": 123,
+            "span": 27,
+            "odd_count": 3,
+            "crowd_relative_popularity": 0.876,
+            "unshared_ev_index": 1.026
+          },
+          {
+            "main_numbers": [1, 8, 11, 14, 17, 18, 32],
+            "powerball": 6,
+            "sum": 101,
+            "span": 31,
+            "odd_count": 3,
+            "crowd_relative_popularity": 0.804,
+            "unshared_ev_index": 1.042
+          },
+          {
+            "main_numbers": [1, 11, 14, 19, 22, 30, 34],
+            "powerball": 13,
+            "sum": 131,
+            "span": 33,
+            "odd_count": 3,
+            "crowd_relative_popularity": 0.691,
+            "unshared_ev_index": 1.067
+          },
+          {
+            "main_numbers": [1, 2, 7, 8, 18, 30, 34],
+            "powerball": 2,
+            "sum": 100,
+            "span": 33,
+            "odd_count": 2,
+            "crowd_relative_popularity": 1.018,
+            "unshared_ev_index": 0.996
+          },
+          {
+            "main_numbers": [7, 8, 11, 19, 26, 30, 32],
+            "powerball": 14,
+            "sum": 133,
+            "span": 25,
+            "odd_count": 3,
+            "crowd_relative_popularity": 0.965,
+            "unshared_ev_index": 1.007
+          }
+        ],
+        "research_anticrowd_ev_top5": [
+          {
+            "main_numbers": [1, 8, 17, 22, 32, 34, 35],
+            "powerball": 4,
+            "sum": 149,
+            "span": 34,
+            "odd_count": 3,
+            "crowd_relative_popularity": 0.214,
+            "unshared_ev_index": 1.184
+          },
+          {
+            "main_numbers": [2, 13, 15, 20, 32, 34, 35],
+            "powerball": 6,
+            "sum": 151,
+            "span": 33,
+            "odd_count": 3,
+            "crowd_relative_popularity": 0.187,
+            "unshared_ev_index": 1.191
+          },
+          {
+            "main_numbers": [2, 8, 14, 24, 32, 33, 35],
+            "powerball": 13,
+            "sum": 148,
+            "span": 33,
+            "odd_count": 2,
+            "crowd_relative_popularity": 0.214,
+            "unshared_ev_index": 1.184
+          },
+          {
+            "main_numbers": [3, 11, 14, 23, 32, 34, 35],
+            "powerball": 14,
+            "sum": 152,
+            "span": 32,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.233,
+            "unshared_ev_index": 1.179
+          },
+          {
+            "main_numbers": [3, 13, 17, 18, 32, 33, 35],
+            "powerball": 2,
+            "sum": 151,
+            "span": 32,
+            "odd_count": 5,
+            "crowd_relative_popularity": 0.207,
+            "unshared_ev_index": 1.186
+          }
+        ]
+      }
+    }
+  }
+}

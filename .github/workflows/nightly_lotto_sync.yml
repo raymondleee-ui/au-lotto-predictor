@@ -1,0 +1,56 @@
+name: Nightly AU Lotto Cloud Sweep
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Runs at ~9:35 PM AEST, ~10:35 PM AEDT, ~11:30 PM AEDT, and ~12:30 AM AEDT daily (UTC+10/+11 -> UTC)
+    - cron: '35 10 * * *'
+    - cron: '35 11 * * *'
+    - cron: '30 12 * * *'
+    - cron: '30 13 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nightly-lotto-sweep
+  cancel-in-progress: false
+
+jobs:
+  cloud-sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies (CPU PyTorch + ML stack)
+        run: |
+          python -m pip install --upgrade pip
+          pip install --extra-index-url https://download.pytorch.org/whl/cpu numpy scipy pandas scikit-learn torch pytest
+
+      - name: Run 5-game 100% exhaustive cloud sweep
+        run: |
+          python scripts/run_nightly_cloud_sweep.py --refresh
+
+      - name: Run verification suite
+        run: |
+          pytest -v tests/test_lotto_system.py
+
+      - name: Commit updated predictions and history
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add outputs/cloud_predictions.json android_app/app/src/main/assets/cloud_predictions.json android_app/app/src/main/assets/seed_history.json data/raw data/processed
+          if git diff --cached --quiet; then
+            echo "No new draw updates to commit."
+          else
+            git commit -m "chore(cloud-sweep): update 5-game predictions [skip ci]"
+            git push
+          fi

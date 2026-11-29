@@ -1,0 +1,4126 @@
+{
+  "audits": {
+    "powerball": {
+      "game_key": "powerball",
+      "game_name": "Australian Powerball",
+      "total_rows_fetched": 717,
+      "full_draw_range": [
+        877,
+        1593
+      ],
+      "full_date_range": [
+        "2013-03-07",
+        "2026-11-26"
+      ],
+      "modern_regime": "7_35_pb20",
+      "modern_rows": 450,
+      "modern_draw_range": [
+        1144,
+        1593
+      ],
+      "modern_date_range": [
+        "2018-04-19",
+        "2026-11-26"
+      ],
+      "null_counts_full": {
+        "draw_number": 0,
+        "draw_date": 0,
+        "main_numbers": 0,
+        "supp_numbers": 0,
+        "powerball": 0,
+        "regime": 0
+      },
+      "malformed_modern_draws": [],
+      "missing_draw_numbers_in_modern": 0,
+      "latest_draw": {
+        "draw_number": 1593,
+        "draw_date": "2026-11-26",
+        "main_numbers": [
+          18,
+          19,
+          24,
+          25,
+          31,
+          32,
+          34
+        ],
+        "supp_numbers": [],
+        "powerball": 8
+      },
+      "upcoming_target": {
+        "draw_number": 1594,
+        "draw_date": "2026-12-03"
+      }
+    },
+    "oz_lotto": {
+      "game_key": "oz_lotto",
+      "game_name": "Oz Lotto",
+      "total_rows_fetched": 987,
+      "full_draw_range": [
+        724,
+        1710
+      ],
+      "full_date_range": [
+        "2008-01-01",
+        "2026-11-24"
+      ],
+      "modern_regime": "7_47_supp3",
+      "modern_rows": 237,
+      "modern_draw_range": [
+        1474,
+        1710
+      ],
+      "modern_date_range": [
+        "2022-05-17",
+        "2026-11-24"
+      ],
+      "null_counts_full": {
+        "draw_number": 0,
+        "draw_date": 0,
+        "main_numbers": 0,
+        "supp_numbers": 0,
+        "powerball": 987,
+        "regime": 0
+      },
+      "malformed_modern_draws": [],
+      "missing_draw_numbers_in_modern": 0,
+      "latest_draw": {
+        "draw_number": 1710,
+        "draw_date": "2026-11-24",
+        "main_numbers": [
+          5,
+          7,
+          19,
+          24,
+          29,
+          35,
+          36
+        ],
+        "supp_numbers": [
+          1,
+          4,
+          33
+        ],
+        "powerball": null
+      },
+      "upcoming_target": {
+        "draw_number": 1711,
+        "draw_date": "2026-12-01"
+      }
+    }
+  },
+  "statistics": {
+    "powerball": {
+      "uniformity": {
+        "main_uniformity": {
+          "n_draws": 450,
+          "pool_max": 35,
+          "draw_k": 7,
+          "expected_count": 90.0,
+          "expected_prob": 0.2,
+          "chi2_raw": 22.778,
+          "chi2_fpc_adjusted": 27.659,
+          "df": 34,
+          "p_value": 0.7705,
+          "min_fdr_q": 0.83887,
+          "fdr_significant_count": 0,
+          "min_observed": 73,
+          "max_observed": 105,
+          "per_ball": [
+            {
+              "ball": 1,
+              "count": 87,
+              "expected": 90.0,
+              "freq": 0.19333,
+              "z_score": -0.354,
+              "p_value": 0.76835,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 2,
+              "count": 91,
+              "expected": 90.0,
+              "freq": 0.20222,
+              "z_score": 0.118,
+              "p_value": 0.90619,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 3,
+              "count": 96,
+              "expected": 90.0,
+              "freq": 0.21333,
+              "z_score": 0.707,
+              "p_value": 0.47953,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 4,
+              "count": 89,
+              "expected": 90.0,
+              "freq": 0.19778,
+              "z_score": -0.118,
+              "p_value": 0.95303,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 5,
+              "count": 84,
+              "expected": 90.0,
+              "freq": 0.18667,
+              "z_score": -0.707,
+              "p_value": 0.51692,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 6,
+              "count": 89,
+              "expected": 90.0,
+              "freq": 0.19778,
+              "z_score": -0.118,
+              "p_value": 0.95303,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 7,
+              "count": 103,
+              "expected": 90.0,
+              "freq": 0.22889,
+              "z_score": 1.532,
+              "p_value": 0.12569,
+              "fdr_q": 0.83887
+            },
+            {
+              "ball": 8,
+              "count": 77,
+              "expected": 90.0,
+              "freq": 0.17111,
+              "z_score": -1.532,
+              "p_value": 0.14042,
+              "fdr_q": 0.83887
+            },
+            {
+              "ball": 9,
+              "count": 105,
+              "expected": 90.0,
+              "freq": 0.23333,
+              "z_score": 1.768,
+              "p_value": 0.08717,
+              "fdr_q": 0.83887
+            },
+            {
+              "ball": 10,
+              "count": 86,
+              "expected": 90.0,
+              "freq": 0.19111,
+              "z_score": -0.471,
+              "p_value": 0.68007,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 11,
+              "count": 102,
+              "expected": 90.0,
+              "freq": 0.22667,
+              "z_score": 1.414,
+              "p_value": 0.15745,
+              "fdr_q": 0.83887
+            },
+            {
+              "ball": 12,
+              "count": 93,
+              "expected": 90.0,
+              "freq": 0.20667,
+              "z_score": 0.354,
+              "p_value": 0.72369,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 13,
+              "count": 80,
+              "expected": 90.0,
+              "freq": 0.17778,
+              "z_score": -1.179,
+              "p_value": 0.26273,
+              "fdr_q": 0.91955
+            },
+            {
+              "ball": 14,
+              "count": 96,
+              "expected": 90.0,
+              "freq": 0.21333,
+              "z_score": 0.707,
+              "p_value": 0.47953,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 15,
+              "count": 87,
+              "expected": 90.0,
+              "freq": 0.19333,
+              "z_score": -0.354,
+              "p_value": 0.76835,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 16,
+              "count": 92,
+              "expected": 90.0,
+              "freq": 0.20444,
+              "z_score": 0.236,
+              "p_value": 0.81367,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 17,
+              "count": 103,
+              "expected": 90.0,
+              "freq": 0.22889,
+              "z_score": 1.532,
+              "p_value": 0.12569,
+              "fdr_q": 0.83887
+            },
+            {
+              "ball": 18,
+              "count": 96,
+              "expected": 90.0,
+              "freq": 0.21333,
+              "z_score": 0.707,
+              "p_value": 0.47953,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 19,
+              "count": 95,
+              "expected": 90.0,
+              "freq": 0.21111,
+              "z_score": 0.589,
+              "p_value": 0.55571,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 20,
+              "count": 93,
+              "expected": 90.0,
+              "freq": 0.20667,
+              "z_score": 0.354,
+              "p_value": 0.72369,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 21,
+              "count": 86,
+              "expected": 90.0,
+              "freq": 0.19111,
+              "z_score": -0.471,
+              "p_value": 0.68007,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 22,
+              "count": 94,
+              "expected": 90.0,
+              "freq": 0.20889,
+              "z_score": 0.471,
+              "p_value": 0.63737,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 23,
+              "count": 93,
+              "expected": 90.0,
+              "freq": 0.20667,
+              "z_score": 0.354,
+              "p_value": 0.72369,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 24,
+              "count": 88,
+              "expected": 90.0,
+              "freq": 0.19556,
+              "z_score": -0.236,
+              "p_value": 0.85974,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 25,
+              "count": 91,
+              "expected": 90.0,
+              "freq": 0.20222,
+              "z_score": 0.118,
+              "p_value": 0.90619,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 26,
+              "count": 79,
+              "expected": 90.0,
+              "freq": 0.17556,
+              "z_score": -1.296,
+              "p_value": 0.21571,
+              "fdr_q": 0.83887
+            },
+            {
+              "ball": 27,
+              "count": 90,
+              "expected": 90.0,
+              "freq": 0.2,
+              "z_score": 0.0,
+              "p_value": 1.0,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 28,
+              "count": 88,
+              "expected": 90.0,
+              "freq": 0.19556,
+              "z_score": -0.236,
+              "p_value": 0.85974,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 29,
+              "count": 78,
+              "expected": 90.0,
+              "freq": 0.17333,
+              "z_score": -1.414,
+              "p_value": 0.17506,
+              "fdr_q": 0.83887
+            },
+            {
+              "ball": 30,
+              "count": 96,
+              "expected": 90.0,
+              "freq": 0.21333,
+              "z_score": 0.707,
+              "p_value": 0.47953,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 31,
+              "count": 73,
+              "expected": 90.0,
+              "freq": 0.16222,
+              "z_score": -2.003,
+              "p_value": 0.04509,
+              "fdr_q": 0.83887
+            },
+            {
+              "ball": 32,
+              "count": 97,
+              "expected": 90.0,
+              "freq": 0.21556,
+              "z_score": 0.825,
+              "p_value": 0.40944,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 33,
+              "count": 79,
+              "expected": 90.0,
+              "freq": 0.17556,
+              "z_score": -1.296,
+              "p_value": 0.21571,
+              "fdr_q": 0.83887
+            },
+            {
+              "ball": 34,
+              "count": 90,
+              "expected": 90.0,
+              "freq": 0.2,
+              "z_score": 0.0,
+              "p_value": 1.0,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 35,
+              "count": 84,
+              "expected": 90.0,
+              "freq": 0.18667,
+              "z_score": -0.707,
+              "p_value": 0.51692,
+              "fdr_q": 1.0
+            }
+          ]
+        },
+        "pb_modern_uniformity": {
+          "n_draws": 450,
+          "pool_max": 20,
+          "draw_k": 1,
+          "expected_count": 22.5,
+          "expected_prob": 0.05,
+          "chi2_raw": 21.467,
+          "chi2_fpc_adjusted": 21.467,
+          "df": 19,
+          "p_value": 0.3116,
+          "min_fdr_q": 0.50309,
+          "fdr_significant_count": 0,
+          "min_observed": 13,
+          "max_observed": 32,
+          "per_ball": [
+            {
+              "ball": 1,
+              "count": 16,
+              "expected": 22.5,
+              "freq": 0.03556,
+              "z_score": -1.406,
+              "p_value": 0.1929,
+              "fdr_q": 0.73116
+            },
+            {
+              "ball": 2,
+              "count": 32,
+              "expected": 22.5,
+              "freq": 0.07111,
+              "z_score": 2.055,
+              "p_value": 0.05031,
+              "fdr_q": 0.50309
+            },
+            {
+              "ball": 3,
+              "count": 25,
+              "expected": 22.5,
+              "freq": 0.05556,
+              "z_score": 0.541,
+              "p_value": 0.58757,
+              "fdr_q": 0.83939
+            },
+            {
+              "ball": 4,
+              "count": 27,
+              "expected": 22.5,
+              "freq": 0.06,
+              "z_score": 0.973,
+              "p_value": 0.32902,
+              "fdr_q": 0.73116
+            },
+            {
+              "ball": 5,
+              "count": 15,
+              "expected": 22.5,
+              "freq": 0.03333,
+              "z_score": -1.622,
+              "p_value": 0.12832,
+              "fdr_q": 0.64158
+            },
+            {
+              "ball": 6,
+              "count": 27,
+              "expected": 22.5,
+              "freq": 0.06,
+              "z_score": 0.973,
+              "p_value": 0.32902,
+              "fdr_q": 0.73116
+            },
+            {
+              "ball": 7,
+              "count": 23,
+              "expected": 22.5,
+              "freq": 0.05111,
+              "z_score": 0.108,
+              "p_value": 0.91363,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 8,
+              "count": 15,
+              "expected": 22.5,
+              "freq": 0.03333,
+              "z_score": -1.622,
+              "p_value": 0.12832,
+              "fdr_q": 0.64158
+            },
+            {
+              "ball": 9,
+              "count": 22,
+              "expected": 22.5,
+              "freq": 0.04889,
+              "z_score": -0.108,
+              "p_value": 1.0,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 10,
+              "count": 27,
+              "expected": 22.5,
+              "freq": 0.06,
+              "z_score": 0.973,
+              "p_value": 0.32902,
+              "fdr_q": 0.73116
+            },
+            {
+              "ball": 11,
+              "count": 26,
+              "expected": 22.5,
+              "freq": 0.05778,
+              "z_score": 0.757,
+              "p_value": 0.44768,
+              "fdr_q": 0.74613
+            },
+            {
+              "ball": 12,
+              "count": 13,
+              "expected": 22.5,
+              "freq": 0.02889,
+              "z_score": -2.055,
+              "p_value": 0.03914,
+              "fdr_q": 0.50309
+            },
+            {
+              "ball": 13,
+              "count": 23,
+              "expected": 22.5,
+              "freq": 0.05111,
+              "z_score": 0.108,
+              "p_value": 0.91363,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 14,
+              "count": 17,
+              "expected": 22.5,
+              "freq": 0.03778,
+              "z_score": -1.19,
+              "p_value": 0.27851,
+              "fdr_q": 0.73116
+            },
+            {
+              "ball": 15,
+              "count": 23,
+              "expected": 22.5,
+              "freq": 0.05111,
+              "z_score": 0.108,
+              "p_value": 0.91363,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 16,
+              "count": 20,
+              "expected": 22.5,
+              "freq": 0.04444,
+              "z_score": -0.541,
+              "p_value": 0.66566,
+              "fdr_q": 0.88755
+            },
+            {
+              "ball": 17,
+              "count": 22,
+              "expected": 22.5,
+              "freq": 0.04889,
+              "z_score": -0.108,
+              "p_value": 1.0,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 18,
+              "count": 26,
+              "expected": 22.5,
+              "freq": 0.05778,
+              "z_score": 0.757,
+              "p_value": 0.44768,
+              "fdr_q": 0.74613
+            },
+            {
+              "ball": 19,
+              "count": 25,
+              "expected": 22.5,
+              "freq": 0.05556,
+              "z_score": 0.541,
+              "p_value": 0.58757,
+              "fdr_q": 0.83939
+            },
+            {
+              "ball": 20,
+              "count": 26,
+              "expected": 22.5,
+              "freq": 0.05778,
+              "z_score": 0.757,
+              "p_value": 0.44768,
+              "fdr_q": 0.74613
+            }
+          ]
+        },
+        "pb_pooled_uniformity": {
+          "n_draws": 717,
+          "pool_max": 20,
+          "draw_k": 1,
+          "expected_count": 35.85,
+          "expected_prob": 0.05,
+          "chi2_raw": 20.211,
+          "chi2_fpc_adjusted": 20.211,
+          "df": 19,
+          "p_value": 0.38201,
+          "min_fdr_q": 0.39637,
+          "fdr_significant_count": 0,
+          "min_observed": 24,
+          "max_observed": 49,
+          "per_ball": [
+            {
+              "ball": 1,
+              "count": 27,
+              "expected": 35.85,
+              "freq": 0.03766,
+              "z_score": -1.516,
+              "p_value": 0.14458,
+              "fdr_q": 0.75695
+            },
+            {
+              "ball": 2,
+              "count": 49,
+              "expected": 35.85,
+              "freq": 0.06834,
+              "z_score": 2.253,
+              "p_value": 0.03154,
+              "fdr_q": 0.39637
+            },
+            {
+              "ball": 3,
+              "count": 37,
+              "expected": 35.85,
+              "freq": 0.0516,
+              "z_score": 0.197,
+              "p_value": 0.79727,
+              "fdr_q": 0.9808
+            },
+            {
+              "ball": 4,
+              "count": 36,
+              "expected": 35.85,
+              "freq": 0.05021,
+              "z_score": 0.026,
+              "p_value": 0.93176,
+              "fdr_q": 0.9808
+            },
+            {
+              "ball": 5,
+              "count": 35,
+              "expected": 35.85,
+              "freq": 0.04881,
+              "z_score": -0.146,
+              "p_value": 1.0,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 6,
+              "count": 39,
+              "expected": 35.85,
+              "freq": 0.05439,
+              "z_score": 0.54,
+              "p_value": 0.54907,
+              "fdr_q": 0.91512
+            },
+            {
+              "ball": 7,
+              "count": 37,
+              "expected": 35.85,
+              "freq": 0.0516,
+              "z_score": 0.197,
+              "p_value": 0.79727,
+              "fdr_q": 0.9808
+            },
+            {
+              "ball": 8,
+              "count": 28,
+              "expected": 35.85,
+              "freq": 0.03905,
+              "z_score": -1.345,
+              "p_value": 0.19839,
+              "fdr_q": 0.75695
+            },
+            {
+              "ball": 9,
+              "count": 36,
+              "expected": 35.85,
+              "freq": 0.05021,
+              "z_score": 0.026,
+              "p_value": 0.93176,
+              "fdr_q": 0.9808
+            },
+            {
+              "ball": 10,
+              "count": 42,
+              "expected": 35.85,
+              "freq": 0.05858,
+              "z_score": 1.054,
+              "p_value": 0.30278,
+              "fdr_q": 0.75695
+            },
+            {
+              "ball": 11,
+              "count": 42,
+              "expected": 35.85,
+              "freq": 0.05858,
+              "z_score": 1.054,
+              "p_value": 0.30278,
+              "fdr_q": 0.75695
+            },
+            {
+              "ball": 12,
+              "count": 30,
+              "expected": 35.85,
+              "freq": 0.04184,
+              "z_score": -1.002,
+              "p_value": 0.34643,
+              "fdr_q": 0.76984
+            },
+            {
+              "ball": 13,
+              "count": 34,
+              "expected": 35.85,
+              "freq": 0.04742,
+              "z_score": -0.317,
+              "p_value": 0.86371,
+              "fdr_q": 0.9808
+            },
+            {
+              "ball": 14,
+              "count": 24,
+              "expected": 35.85,
+              "freq": 0.03347,
+              "z_score": -2.031,
+              "p_value": 0.03964,
+              "fdr_q": 0.39637
+            },
+            {
+              "ball": 15,
+              "count": 39,
+              "expected": 35.85,
+              "freq": 0.05439,
+              "z_score": 0.54,
+              "p_value": 0.54907,
+              "fdr_q": 0.91512
+            },
+            {
+              "ball": 16,
+              "count": 28,
+              "expected": 35.85,
+              "freq": 0.03905,
+              "z_score": -1.345,
+              "p_value": 0.19839,
+              "fdr_q": 0.75695
+            },
+            {
+              "ball": 17,
+              "count": 34,
+              "expected": 35.85,
+              "freq": 0.04742,
+              "z_score": -0.317,
+              "p_value": 0.86371,
+              "fdr_q": 0.9808
+            },
+            {
+              "ball": 18,
+              "count": 43,
+              "expected": 35.85,
+              "freq": 0.05997,
+              "z_score": 1.225,
+              "p_value": 0.22926,
+              "fdr_q": 0.75695
+            },
+            {
+              "ball": 19,
+              "count": 40,
+              "expected": 35.85,
+              "freq": 0.05579,
+              "z_score": 0.711,
+              "p_value": 0.44128,
+              "fdr_q": 0.88256
+            },
+            {
+              "ball": 20,
+              "count": 37,
+              "expected": 35.85,
+              "freq": 0.0516,
+              "z_score": 0.197,
+              "p_value": 0.79727,
+              "fdr_q": 0.9808
+            }
+          ]
+        },
+        "pb_regime_homogeneity": {
+          "legacy_draws": 267,
+          "modern_draws": 450,
+          "chi2": 18.743,
+          "df": 19,
+          "p_value": 0.47346
+        }
+      },
+      "temporal": {
+        "sum_runs_test": {
+          "n_eff": 450,
+          "runs": 222,
+          "expected_runs": 226.0,
+          "z": -0.3775,
+          "p_value": 0.70577
+        },
+        "sum_ljung_box": {
+          "lags": [
+            0.082,
+            0.0788,
+            -0.0632,
+            -0.0036,
+            -0.0261
+          ],
+          "q_stat": 8.0045,
+          "df": 5,
+          "p_value": 0.15599
+        },
+        "odd_ljung_box": {
+          "lags": [
+            -0.0391,
+            -0.0089,
+            -0.0146,
+            0.0232,
+            0.0607
+          ],
+          "q_stat": 2.7551,
+          "df": 5,
+          "p_value": 0.73768
+        },
+        "repeat_from_last": {
+          "n_transitions": 449,
+          "empirical_mean": 1.4343,
+          "theoretical_mean": 1.4,
+          "observed_bins": [
+            79,
+            159,
+            160,
+            40,
+            10
+          ],
+          "expected_bins": [
+            79.06,
+            176.09,
+            137.81,
+            47.85,
+            7.66
+          ],
+          "chi2": 7.4767,
+          "df": 4,
+          "p_value": 0.11274
+        },
+        "pb_ljung_box": {
+          "lags": [
+            -0.0168,
+            0.044,
+            0.0061,
+            -0.0029,
+            0.0303
+          ],
+          "q_stat": 1.4469,
+          "df": 5,
+          "p_value": 0.91912
+        },
+        "pb_consecutive_repeats": {
+          "observed": 14,
+          "expected": 22.45
+        }
+      },
+      "gap_survival": {
+        "completed_gaps_count": 3115,
+        "mean_gap_observed": 4.953,
+        "mean_gap_theoretical": 5.0,
+        "geometric_chi2": 7.199,
+        "geometric_df": 11,
+        "geometric_p_value": 0.78275,
+        "gamblers_fallacy_test": {
+          "drought_q75_threshold": 7,
+          "high_drought_hit_rate": 0.19892,
+          "other_hit_rate": 0.20038,
+          "odds_ratio": 0.9909,
+          "fisher_p_value": 0.85192
+        },
+        "current_ball_state": [
+          {
+            "ball": 1,
+            "current_drought": 9,
+            "ewma_temp": 0.12168
+          },
+          {
+            "ball": 2,
+            "current_drought": 2,
+            "ewma_temp": 0.21332
+          },
+          {
+            "ball": 3,
+            "current_drought": 1,
+            "ewma_temp": 0.36934
+          },
+          {
+            "ball": 4,
+            "current_drought": 1,
+            "ewma_temp": 0.19737
+          },
+          {
+            "ball": 5,
+            "current_drought": 4,
+            "ewma_temp": 0.10476
+          },
+          {
+            "ball": 6,
+            "current_drought": 8,
+            "ewma_temp": 0.07833
+          },
+          {
+            "ball": 7,
+            "current_drought": 2,
+            "ewma_temp": 0.27796
+          },
+          {
+            "ball": 8,
+            "current_drought": 7,
+            "ewma_temp": 0.08917
+          },
+          {
+            "ball": 9,
+            "current_drought": 1,
+            "ewma_temp": 0.23475
+          },
+          {
+            "ball": 10,
+            "current_drought": 7,
+            "ewma_temp": 0.12284
+          },
+          {
+            "ball": 11,
+            "current_drought": 2,
+            "ewma_temp": 0.25056
+          },
+          {
+            "ball": 12,
+            "current_drought": 7,
+            "ewma_temp": 0.08188
+          },
+          {
+            "ball": 13,
+            "current_drought": 2,
+            "ewma_temp": 0.23497
+          },
+          {
+            "ball": 14,
+            "current_drought": 4,
+            "ewma_temp": 0.19804
+          },
+          {
+            "ball": 15,
+            "current_drought": 6,
+            "ewma_temp": 0.20445
+          },
+          {
+            "ball": 16,
+            "current_drought": 1,
+            "ewma_temp": 0.20541
+          },
+          {
+            "ball": 17,
+            "current_drought": 3,
+            "ewma_temp": 0.18543
+          },
+          {
+            "ball": 18,
+            "current_drought": 0,
+            "ewma_temp": 0.19616
+          },
+          {
+            "ball": 19,
+            "current_drought": 0,
+            "ewma_temp": 0.23471
+          },
+          {
+            "ball": 20,
+            "current_drought": 5,
+            "ewma_temp": 0.13897
+          },
+          {
+            "ball": 21,
+            "current_drought": 1,
+            "ewma_temp": 0.13867
+          },
+          {
+            "ball": 22,
+            "current_drought": 3,
+            "ewma_temp": 0.28649
+          },
+          {
+            "ball": 23,
+            "current_drought": 13,
+            "ewma_temp": 0.03619
+          },
+          {
+            "ball": 24,
+            "current_drought": 0,
+            "ewma_temp": 0.34856
+          },
+          {
+            "ball": 25,
+            "current_drought": 0,
+            "ewma_temp": 0.23469
+          },
+          {
+            "ball": 26,
+            "current_drought": 5,
+            "ewma_temp": 0.13173
+          },
+          {
+            "ball": 27,
+            "current_drought": 2,
+            "ewma_temp": 0.27496
+          },
+          {
+            "ball": 28,
+            "current_drought": 11,
+            "ewma_temp": 0.07686
+          },
+          {
+            "ball": 29,
+            "current_drought": 11,
+            "ewma_temp": 0.06994
+          },
+          {
+            "ball": 30,
+            "current_drought": 3,
+            "ewma_temp": 0.18665
+          },
+          {
+            "ball": 31,
+            "current_drought": 0,
+            "ewma_temp": 0.30176
+          },
+          {
+            "ball": 32,
+            "current_drought": 0,
+            "ewma_temp": 0.39527
+          },
+          {
+            "ball": 33,
+            "current_drought": 3,
+            "ewma_temp": 0.15279
+          },
+          {
+            "ball": 34,
+            "current_drought": 0,
+            "ewma_temp": 0.38547
+          },
+          {
+            "ball": 35,
+            "current_drought": 1,
+            "ewma_temp": 0.23988
+          }
+        ],
+        "current_pb_state": [
+          {
+            "ball": 1,
+            "current_drought": 4,
+            "ewma_temp": 0.07212
+          },
+          {
+            "ball": 2,
+            "current_drought": 2,
+            "ewma_temp": 0.13454
+          },
+          {
+            "ball": 3,
+            "current_drought": 31,
+            "ewma_temp": 0.00259
+          },
+          {
+            "ball": 4,
+            "current_drought": 69,
+            "ewma_temp": 2e-05
+          },
+          {
+            "ball": 5,
+            "current_drought": 39,
+            "ewma_temp": 0.00129
+          },
+          {
+            "ball": 6,
+            "current_drought": 27,
+            "ewma_temp": 0.00433
+          },
+          {
+            "ball": 7,
+            "current_drought": 7,
+            "ewma_temp": 0.0652
+          },
+          {
+            "ball": 8,
+            "current_drought": 0,
+            "ewma_temp": 0.1206
+          },
+          {
+            "ball": 9,
+            "current_drought": 40,
+            "ewma_temp": 0.00111
+          },
+          {
+            "ball": 10,
+            "current_drought": 25,
+            "ewma_temp": 0.00516
+          },
+          {
+            "ball": 11,
+            "current_drought": 12,
+            "ewma_temp": 0.07063
+          },
+          {
+            "ball": 12,
+            "current_drought": 9,
+            "ewma_temp": 0.03803
+          },
+          {
+            "ball": 13,
+            "current_drought": 3,
+            "ewma_temp": 0.18532
+          },
+          {
+            "ball": 14,
+            "current_drought": 8,
+            "ewma_temp": 0.04504
+          },
+          {
+            "ball": 15,
+            "current_drought": 36,
+            "ewma_temp": 0.00121
+          },
+          {
+            "ball": 16,
+            "current_drought": 1,
+            "ewma_temp": 0.18071
+          },
+          {
+            "ball": 17,
+            "current_drought": 30,
+            "ewma_temp": 0.00392
+          },
+          {
+            "ball": 18,
+            "current_drought": 17,
+            "ewma_temp": 0.03841
+          },
+          {
+            "ball": 19,
+            "current_drought": 23,
+            "ewma_temp": 0.00636
+          },
+          {
+            "ball": 20,
+            "current_drought": 14,
+            "ewma_temp": 0.0234
+          }
+        ]
+      },
+      "pairs": {
+        "n_pairs": 595,
+        "expected_pair_count": 15.882,
+        "pair_sd": 3.914,
+        "obs_max_abs_z": 3.862,
+        "mc_fwer_95_threshold": 4.118,
+        "mc_fwer_p_value": 0.204,
+        "pairs_exceeding_fwer_95": 0,
+        "top_pairs": [
+          {
+            "pair": [
+              9,
+              22
+            ],
+            "count": 31,
+            "expected": 15.88,
+            "z_score": 3.862
+          },
+          {
+            "pair": [
+              7,
+              25
+            ],
+            "count": 28,
+            "expected": 15.88,
+            "z_score": 3.096
+          },
+          {
+            "pair": [
+              17,
+              20
+            ],
+            "count": 28,
+            "expected": 15.88,
+            "z_score": 3.096
+          },
+          {
+            "pair": [
+              2,
+              25
+            ],
+            "count": 27,
+            "expected": 15.88,
+            "z_score": 2.84
+          },
+          {
+            "pair": [
+              11,
+              17
+            ],
+            "count": 26,
+            "expected": 15.88,
+            "z_score": 2.585
+          },
+          {
+            "pair": [
+              12,
+              18
+            ],
+            "count": 26,
+            "expected": 15.88,
+            "z_score": 2.585
+          },
+          {
+            "pair": [
+              9,
+              32
+            ],
+            "count": 26,
+            "expected": 15.88,
+            "z_score": 2.585
+          },
+          {
+            "pair": [
+              3,
+              14
+            ],
+            "count": 26,
+            "expected": 15.88,
+            "z_score": 2.585
+          },
+          {
+            "pair": [
+              27,
+              30
+            ],
+            "count": 26,
+            "expected": 15.88,
+            "z_score": 2.585
+          },
+          {
+            "pair": [
+              3,
+              32
+            ],
+            "count": 25,
+            "expected": 15.88,
+            "z_score": 2.329
+          }
+        ],
+        "lowest_pairs": [
+          {
+            "pair": [
+              12,
+              31
+            ],
+            "count": 3,
+            "expected": 15.88,
+            "z_score": -3.291
+          },
+          {
+            "pair": [
+              29,
+              31
+            ],
+            "count": 5,
+            "expected": 15.88,
+            "z_score": -2.78
+          },
+          {
+            "pair": [
+              8,
+              13
+            ],
+            "count": 5,
+            "expected": 15.88,
+            "z_score": -2.78
+          },
+          {
+            "pair": [
+              24,
+              29
+            ],
+            "count": 6,
+            "expected": 15.88,
+            "z_score": -2.525
+          },
+          {
+            "pair": [
+              21,
+              29
+            ],
+            "count": 6,
+            "expected": 15.88,
+            "z_score": -2.525
+          }
+        ]
+      },
+      "structure": {
+        "sum_distribution": {
+          "theoretical_mean": 126.0,
+          "theoretical_sd": 24.249,
+          "empirical_mean": 124.48,
+          "empirical_sd": 25.651,
+          "mean_ttest_p_value": 0.20939,
+          "theoretical_q10_q90": [
+            95,
+            157
+          ],
+          "theoretical_q15_q85": [
+            100,
+            152
+          ],
+          "empirical_pct_in_q10_q90": 0.7444
+        },
+        "clustering": {
+          "silhouette_sweep": [
+            {
+              "k": 2,
+              "silhouette": 0.2074
+            },
+            {
+              "k": 3,
+              "silhouette": 0.1999
+            },
+            {
+              "k": 4,
+              "silhouette": 0.1665
+            },
+            {
+              "k": 5,
+              "silhouette": 0.1504
+            },
+            {
+              "k": 6,
+              "silhouette": 0.1528
+            },
+            {
+              "k": 7,
+              "silhouette": 0.1496
+            }
+          ],
+          "optimal_k": 2,
+          "best_silhouette": 0.2074,
+          "pca_explained_variance_ratio": [
+            0.3377,
+            0.2488
+          ],
+          "cluster_profiles": [
+            {
+              "cluster": 0,
+              "count": 283,
+              "share": 0.6289,
+              "mean_sum": 139.2,
+              "mean_span": 27.8,
+              "mean_odd": 3.68,
+              "mean_low_half": 2.84,
+              "mean_consecutive": 1.03
+            },
+            {
+              "cluster": 1,
+              "count": 167,
+              "share": 0.3711,
+              "mean_sum": 99.6,
+              "mean_span": 24.6,
+              "mean_odd": 3.44,
+              "mean_low_half": 4.53,
+              "mean_consecutive": 1.47
+            }
+          ]
+        }
+      }
+    },
+    "oz_lotto": {
+      "uniformity": {
+        "main_uniformity": {
+          "n_draws": 237,
+          "pool_max": 47,
+          "draw_k": 7,
+          "expected_count": 35.298,
+          "expected_prob": 0.148936,
+          "chi2_raw": 37.675,
+          "chi2_fpc_adjusted": 43.326,
+          "df": 46,
+          "p_value": 0.58492,
+          "min_fdr_q": 0.16099,
+          "fdr_significant_count": 0,
+          "min_observed": 25,
+          "max_observed": 52,
+          "per_ball": [
+            {
+              "ball": 1,
+              "count": 34,
+              "expected": 35.3,
+              "freq": 0.14346,
+              "z_score": -0.237,
+              "p_value": 0.92724,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 2,
+              "count": 38,
+              "expected": 35.3,
+              "freq": 0.16034,
+              "z_score": 0.493,
+              "p_value": 0.58514,
+              "fdr_q": 0.96129
+            },
+            {
+              "ball": 3,
+              "count": 39,
+              "expected": 35.3,
+              "freq": 0.16456,
+              "z_score": 0.675,
+              "p_value": 0.52258,
+              "fdr_q": 0.96129
+            },
+            {
+              "ball": 4,
+              "count": 41,
+              "expected": 35.3,
+              "freq": 0.173,
+              "z_score": 1.04,
+              "p_value": 0.31489,
+              "fdr_q": 0.96129
+            },
+            {
+              "ball": 5,
+              "count": 35,
+              "expected": 35.3,
+              "freq": 0.14768,
+              "z_score": -0.054,
+              "p_value": 1.0,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 6,
+              "count": 35,
+              "expected": 35.3,
+              "freq": 0.14768,
+              "z_score": -0.054,
+              "p_value": 1.0,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 7,
+              "count": 34,
+              "expected": 35.3,
+              "freq": 0.14346,
+              "z_score": -0.237,
+              "p_value": 0.92724,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 8,
+              "count": 33,
+              "expected": 35.3,
+              "freq": 0.13924,
+              "z_score": -0.419,
+              "p_value": 0.78412,
+              "fdr_q": 0.96983
+            },
+            {
+              "ball": 9,
+              "count": 36,
+              "expected": 35.3,
+              "freq": 0.1519,
+              "z_score": 0.128,
+              "p_value": 0.85556,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 10,
+              "count": 29,
+              "expected": 35.3,
+              "freq": 0.12236,
+              "z_score": -1.149,
+              "p_value": 0.2742,
+              "fdr_q": 0.96129
+            },
+            {
+              "ball": 11,
+              "count": 25,
+              "expected": 35.3,
+              "freq": 0.10549,
+              "z_score": -1.879,
+              "p_value": 0.06738,
+              "fdr_q": 0.94014
+            },
+            {
+              "ball": 12,
+              "count": 35,
+              "expected": 35.3,
+              "freq": 0.14768,
+              "z_score": -0.054,
+              "p_value": 1.0,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 13,
+              "count": 32,
+              "expected": 35.3,
+              "freq": 0.13502,
+              "z_score": -0.602,
+              "p_value": 0.64793,
+              "fdr_q": 0.96129
+            },
+            {
+              "ball": 14,
+              "count": 33,
+              "expected": 35.3,
+              "freq": 0.13924,
+              "z_score": -0.419,
+              "p_value": 0.78412,
+              "fdr_q": 0.96983
+            },
+            {
+              "ball": 15,
+              "count": 25,
+              "expected": 35.3,
+              "freq": 0.10549,
+              "z_score": -1.879,
+              "p_value": 0.06738,
+              "fdr_q": 0.94014
+            },
+            {
+              "ball": 16,
+              "count": 26,
+              "expected": 35.3,
+              "freq": 0.1097,
+              "z_score": -1.696,
+              "p_value": 0.10002,
+              "fdr_q": 0.94014
+            },
+            {
+              "ball": 17,
+              "count": 42,
+              "expected": 35.3,
+              "freq": 0.17722,
+              "z_score": 1.223,
+              "p_value": 0.23488,
+              "fdr_q": 0.96129
+            },
+            {
+              "ball": 18,
+              "count": 37,
+              "expected": 35.3,
+              "freq": 0.15612,
+              "z_score": 0.311,
+              "p_value": 0.71585,
+              "fdr_q": 0.96129
+            },
+            {
+              "ball": 19,
+              "count": 41,
+              "expected": 35.3,
+              "freq": 0.173,
+              "z_score": 1.04,
+              "p_value": 0.31489,
+              "fdr_q": 0.96129
+            },
+            {
+              "ball": 20,
+              "count": 28,
+              "expected": 35.3,
+              "freq": 0.11814,
+              "z_score": -1.331,
+              "p_value": 0.20166,
+              "fdr_q": 0.96129
+            },
+            {
+              "ball": 21,
+              "count": 52,
+              "expected": 35.3,
+              "freq": 0.21941,
+              "z_score": 3.047,
+              "p_value": 0.00343,
+              "fdr_q": 0.16099
+            },
+            {
+              "ball": 22,
+              "count": 39,
+              "expected": 35.3,
+              "freq": 0.16456,
+              "z_score": 0.675,
+              "p_value": 0.52258,
+              "fdr_q": 0.96129
+            },
+            {
+              "ball": 23,
+              "count": 28,
+              "expected": 35.3,
+              "freq": 0.11814,
+              "z_score": -1.331,
+              "p_value": 0.20166,
+              "fdr_q": 0.96129
+            },
+            {
+              "ball": 24,
+              "count": 39,
+              "expected": 35.3,
+              "freq": 0.16456,
+              "z_score": 0.675,
+              "p_value": 0.52258,
+              "fdr_q": 0.96129
+            },
+            {
+              "ball": 25,
+              "count": 31,
+              "expected": 35.3,
+              "freq": 0.1308,
+              "z_score": -0.784,
+              "p_value": 0.46672,
+              "fdr_q": 0.96129
+            },
+            {
+              "ball": 26,
+              "count": 30,
+              "expected": 35.3,
+              "freq": 0.12658,
+              "z_score": -0.967,
+              "p_value": 0.36259,
+              "fdr_q": 0.96129
+            },
+            {
+              "ball": 27,
+              "count": 40,
+              "expected": 35.3,
+              "freq": 0.16878,
+              "z_score": 0.858,
+              "p_value": 0.41098,
+              "fdr_q": 0.96129
+            },
+            {
+              "ball": 28,
+              "count": 39,
+              "expected": 35.3,
+              "freq": 0.16456,
+              "z_score": 0.675,
+              "p_value": 0.52258,
+              "fdr_q": 0.96129
+            },
+            {
+              "ball": 29,
+              "count": 37,
+              "expected": 35.3,
+              "freq": 0.15612,
+              "z_score": 0.311,
+              "p_value": 0.71585,
+              "fdr_q": 0.96129
+            },
+            {
+              "ball": 30,
+              "count": 45,
+              "expected": 35.3,
+              "freq": 0.18987,
+              "z_score": 1.77,
+              "p_value": 0.08265,
+              "fdr_q": 0.94014
+            },
+            {
+              "ball": 31,
+              "count": 31,
+              "expected": 35.3,
+              "freq": 0.1308,
+              "z_score": -0.784,
+              "p_value": 0.46672,
+              "fdr_q": 0.96129
+            },
+            {
+              "ball": 32,
+              "count": 38,
+              "expected": 35.3,
+              "freq": 0.16034,
+              "z_score": 0.493,
+              "p_value": 0.58514,
+              "fdr_q": 0.96129
+            },
+            {
+              "ball": 33,
+              "count": 39,
+              "expected": 35.3,
+              "freq": 0.16456,
+              "z_score": 0.675,
+              "p_value": 0.52258,
+              "fdr_q": 0.96129
+            },
+            {
+              "ball": 34,
+              "count": 32,
+              "expected": 35.3,
+              "freq": 0.13502,
+              "z_score": -0.602,
+              "p_value": 0.64793,
+              "fdr_q": 0.96129
+            },
+            {
+              "ball": 35,
+              "count": 35,
+              "expected": 35.3,
+              "freq": 0.14768,
+              "z_score": -0.054,
+              "p_value": 1.0,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 36,
+              "count": 34,
+              "expected": 35.3,
+              "freq": 0.14346,
+              "z_score": -0.237,
+              "p_value": 0.92724,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 37,
+              "count": 36,
+              "expected": 35.3,
+              "freq": 0.1519,
+              "z_score": 0.128,
+              "p_value": 0.85556,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 38,
+              "count": 37,
+              "expected": 35.3,
+              "freq": 0.15612,
+              "z_score": 0.311,
+              "p_value": 0.71585,
+              "fdr_q": 0.96129
+            },
+            {
+              "ball": 39,
+              "count": 41,
+              "expected": 35.3,
+              "freq": 0.173,
+              "z_score": 1.04,
+              "p_value": 0.31489,
+              "fdr_q": 0.96129
+            },
+            {
+              "ball": 40,
+              "count": 32,
+              "expected": 35.3,
+              "freq": 0.13502,
+              "z_score": -0.602,
+              "p_value": 0.64793,
+              "fdr_q": 0.96129
+            },
+            {
+              "ball": 41,
+              "count": 37,
+              "expected": 35.3,
+              "freq": 0.15612,
+              "z_score": 0.311,
+              "p_value": 0.71585,
+              "fdr_q": 0.96129
+            },
+            {
+              "ball": 42,
+              "count": 32,
+              "expected": 35.3,
+              "freq": 0.13502,
+              "z_score": -0.602,
+              "p_value": 0.64793,
+              "fdr_q": 0.96129
+            },
+            {
+              "ball": 43,
+              "count": 38,
+              "expected": 35.3,
+              "freq": 0.16034,
+              "z_score": 0.493,
+              "p_value": 0.58514,
+              "fdr_q": 0.96129
+            },
+            {
+              "ball": 44,
+              "count": 33,
+              "expected": 35.3,
+              "freq": 0.13924,
+              "z_score": -0.419,
+              "p_value": 0.78412,
+              "fdr_q": 0.96983
+            },
+            {
+              "ball": 45,
+              "count": 32,
+              "expected": 35.3,
+              "freq": 0.13502,
+              "z_score": -0.602,
+              "p_value": 0.64793,
+              "fdr_q": 0.96129
+            },
+            {
+              "ball": 46,
+              "count": 30,
+              "expected": 35.3,
+              "freq": 0.12658,
+              "z_score": -0.967,
+              "p_value": 0.36259,
+              "fdr_q": 0.96129
+            },
+            {
+              "ball": 47,
+              "count": 44,
+              "expected": 35.3,
+              "freq": 0.18565,
+              "z_score": 1.588,
+              "p_value": 0.12036,
+              "fdr_q": 0.94284
+            }
+          ]
+        },
+        "barrel10_uniformity": {
+          "n_draws": 237,
+          "pool_max": 47,
+          "draw_k": 10,
+          "expected_count": 50.426,
+          "expected_prob": 0.212766,
+          "chi2_raw": 31.601,
+          "chi2_fpc_adjusted": 39.288,
+          "df": 46,
+          "p_value": 0.7475,
+          "min_fdr_q": 0.92601,
+          "fdr_significant_count": 0,
+          "min_observed": 40,
+          "max_observed": 64,
+          "per_ball": [
+            {
+              "ball": 1,
+              "count": 47,
+              "expected": 50.43,
+              "freq": 0.19831,
+              "z_score": -0.544,
+              "p_value": 0.63431,
+              "fdr_q": 0.93165
+            },
+            {
+              "ball": 2,
+              "count": 45,
+              "expected": 50.43,
+              "freq": 0.18987,
+              "z_score": -0.861,
+              "p_value": 0.42768,
+              "fdr_q": 0.93165
+            },
+            {
+              "ball": 3,
+              "count": 59,
+              "expected": 50.43,
+              "freq": 0.24895,
+              "z_score": 1.361,
+              "p_value": 0.17732,
+              "fdr_q": 0.92601
+            },
+            {
+              "ball": 4,
+              "count": 57,
+              "expected": 50.43,
+              "freq": 0.24051,
+              "z_score": 1.043,
+              "p_value": 0.30218,
+              "fdr_q": 0.93165
+            },
+            {
+              "ball": 5,
+              "count": 45,
+              "expected": 50.43,
+              "freq": 0.18987,
+              "z_score": -0.861,
+              "p_value": 0.42768,
+              "fdr_q": 0.93165
+            },
+            {
+              "ball": 6,
+              "count": 47,
+              "expected": 50.43,
+              "freq": 0.19831,
+              "z_score": -0.544,
+              "p_value": 0.63431,
+              "fdr_q": 0.93165
+            },
+            {
+              "ball": 7,
+              "count": 47,
+              "expected": 50.43,
+              "freq": 0.19831,
+              "z_score": -0.544,
+              "p_value": 0.63431,
+              "fdr_q": 0.93165
+            },
+            {
+              "ball": 8,
+              "count": 47,
+              "expected": 50.43,
+              "freq": 0.19831,
+              "z_score": -0.544,
+              "p_value": 0.63431,
+              "fdr_q": 0.93165
+            },
+            {
+              "ball": 9,
+              "count": 50,
+              "expected": 50.43,
+              "freq": 0.21097,
+              "z_score": -0.068,
+              "p_value": 1.0,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 10,
+              "count": 44,
+              "expected": 50.43,
+              "freq": 0.18565,
+              "z_score": -1.02,
+              "p_value": 0.34104,
+              "fdr_q": 0.93165
+            },
+            {
+              "ball": 11,
+              "count": 40,
+              "expected": 50.43,
+              "freq": 0.16878,
+              "z_score": -1.655,
+              "p_value": 0.11199,
+              "fdr_q": 0.92601
+            },
+            {
+              "ball": 12,
+              "count": 50,
+              "expected": 50.43,
+              "freq": 0.21097,
+              "z_score": -0.068,
+              "p_value": 1.0,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 13,
+              "count": 45,
+              "expected": 50.43,
+              "freq": 0.18987,
+              "z_score": -0.861,
+              "p_value": 0.42768,
+              "fdr_q": 0.93165
+            },
+            {
+              "ball": 14,
+              "count": 51,
+              "expected": 50.43,
+              "freq": 0.21519,
+              "z_score": 0.091,
+              "p_value": 0.93674,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 15,
+              "count": 42,
+              "expected": 50.43,
+              "freq": 0.17722,
+              "z_score": -1.337,
+              "p_value": 0.20393,
+              "fdr_q": 0.93165
+            },
+            {
+              "ball": 16,
+              "count": 45,
+              "expected": 50.43,
+              "freq": 0.18987,
+              "z_score": -0.861,
+              "p_value": 0.42768,
+              "fdr_q": 0.93165
+            },
+            {
+              "ball": 17,
+              "count": 55,
+              "expected": 50.43,
+              "freq": 0.23207,
+              "z_score": 0.726,
+              "p_value": 0.47503,
+              "fdr_q": 0.93165
+            },
+            {
+              "ball": 18,
+              "count": 53,
+              "expected": 50.43,
+              "freq": 0.22363,
+              "z_score": 0.409,
+              "p_value": 0.69149,
+              "fdr_q": 0.98073
+            },
+            {
+              "ball": 19,
+              "count": 56,
+              "expected": 50.43,
+              "freq": 0.23629,
+              "z_score": 0.885,
+              "p_value": 0.38263,
+              "fdr_q": 0.93165
+            },
+            {
+              "ball": 20,
+              "count": 46,
+              "expected": 50.43,
+              "freq": 0.19409,
+              "z_score": -0.702,
+              "p_value": 0.52584,
+              "fdr_q": 0.93165
+            },
+            {
+              "ball": 21,
+              "count": 64,
+              "expected": 50.43,
+              "freq": 0.27004,
+              "z_score": 2.154,
+              "p_value": 0.03863,
+              "fdr_q": 0.92601
+            },
+            {
+              "ball": 22,
+              "count": 50,
+              "expected": 50.43,
+              "freq": 0.21097,
+              "z_score": -0.068,
+              "p_value": 1.0,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 23,
+              "count": 49,
+              "expected": 50.43,
+              "freq": 0.20675,
+              "z_score": -0.226,
+              "p_value": 0.87405,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 24,
+              "count": 61,
+              "expected": 50.43,
+              "freq": 0.25738,
+              "z_score": 1.678,
+              "p_value": 0.09575,
+              "fdr_q": 0.92601
+            },
+            {
+              "ball": 25,
+              "count": 46,
+              "expected": 50.43,
+              "freq": 0.19409,
+              "z_score": -0.702,
+              "p_value": 0.52584,
+              "fdr_q": 0.93165
+            },
+            {
+              "ball": 26,
+              "count": 41,
+              "expected": 50.43,
+              "freq": 0.173,
+              "z_score": -1.496,
+              "p_value": 0.15277,
+              "fdr_q": 0.92601
+            },
+            {
+              "ball": 27,
+              "count": 57,
+              "expected": 50.43,
+              "freq": 0.24051,
+              "z_score": 1.043,
+              "p_value": 0.30218,
+              "fdr_q": 0.93165
+            },
+            {
+              "ball": 28,
+              "count": 59,
+              "expected": 50.43,
+              "freq": 0.24895,
+              "z_score": 1.361,
+              "p_value": 0.17732,
+              "fdr_q": 0.92601
+            },
+            {
+              "ball": 29,
+              "count": 49,
+              "expected": 50.43,
+              "freq": 0.20675,
+              "z_score": -0.226,
+              "p_value": 0.87405,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 30,
+              "count": 59,
+              "expected": 50.43,
+              "freq": 0.24895,
+              "z_score": 1.361,
+              "p_value": 0.17732,
+              "fdr_q": 0.92601
+            },
+            {
+              "ball": 31,
+              "count": 47,
+              "expected": 50.43,
+              "freq": 0.19831,
+              "z_score": -0.544,
+              "p_value": 0.63431,
+              "fdr_q": 0.93165
+            },
+            {
+              "ball": 32,
+              "count": 50,
+              "expected": 50.43,
+              "freq": 0.21097,
+              "z_score": -0.068,
+              "p_value": 1.0,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 33,
+              "count": 60,
+              "expected": 50.43,
+              "freq": 0.25316,
+              "z_score": 1.52,
+              "p_value": 0.13168,
+              "fdr_q": 0.92601
+            },
+            {
+              "ball": 34,
+              "count": 44,
+              "expected": 50.43,
+              "freq": 0.18565,
+              "z_score": -1.02,
+              "p_value": 0.34104,
+              "fdr_q": 0.93165
+            },
+            {
+              "ball": 35,
+              "count": 47,
+              "expected": 50.43,
+              "freq": 0.19831,
+              "z_score": -0.544,
+              "p_value": 0.63431,
+              "fdr_q": 0.93165
+            },
+            {
+              "ball": 36,
+              "count": 48,
+              "expected": 50.43,
+              "freq": 0.20253,
+              "z_score": -0.385,
+              "p_value": 0.7512,
+              "fdr_q": 0.98073
+            },
+            {
+              "ball": 37,
+              "count": 52,
+              "expected": 50.43,
+              "freq": 0.21941,
+              "z_score": 0.25,
+              "p_value": 0.8118,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 38,
+              "count": 48,
+              "expected": 50.43,
+              "freq": 0.20253,
+              "z_score": -0.385,
+              "p_value": 0.7512,
+              "fdr_q": 0.98073
+            },
+            {
+              "ball": 39,
+              "count": 54,
+              "expected": 50.43,
+              "freq": 0.22785,
+              "z_score": 0.567,
+              "p_value": 0.5785,
+              "fdr_q": 0.93165
+            },
+            {
+              "ball": 40,
+              "count": 55,
+              "expected": 50.43,
+              "freq": 0.23207,
+              "z_score": 0.726,
+              "p_value": 0.47503,
+              "fdr_q": 0.93165
+            },
+            {
+              "ball": 41,
+              "count": 50,
+              "expected": 50.43,
+              "freq": 0.21097,
+              "z_score": -0.068,
+              "p_value": 1.0,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 42,
+              "count": 49,
+              "expected": 50.43,
+              "freq": 0.20675,
+              "z_score": -0.226,
+              "p_value": 0.87405,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 43,
+              "count": 54,
+              "expected": 50.43,
+              "freq": 0.22785,
+              "z_score": 0.567,
+              "p_value": 0.5785,
+              "fdr_q": 0.93165
+            },
+            {
+              "ball": 44,
+              "count": 50,
+              "expected": 50.43,
+              "freq": 0.21097,
+              "z_score": -0.068,
+              "p_value": 1.0,
+              "fdr_q": 1.0
+            },
+            {
+              "ball": 45,
+              "count": 45,
+              "expected": 50.43,
+              "freq": 0.18987,
+              "z_score": -0.861,
+              "p_value": 0.42768,
+              "fdr_q": 0.93165
+            },
+            {
+              "ball": 46,
+              "count": 48,
+              "expected": 50.43,
+              "freq": 0.20253,
+              "z_score": -0.385,
+              "p_value": 0.7512,
+              "fdr_q": 0.98073
+            },
+            {
+              "ball": 47,
+              "count": 63,
+              "expected": 50.43,
+              "freq": 0.26582,
+              "z_score": 1.996,
+              "p_value": 0.05632,
+              "fdr_q": 0.92601
+            }
+          ]
+        },
+        "barrel10_precision_gain": {
+          "extra_observations_pct": 42.86,
+          "relative_se_reduction_pct": 19.53
+        }
+      },
+      "temporal": {
+        "sum_runs_test": {
+          "n_eff": 232,
+          "runs": 120,
+          "expected_runs": 116.97,
+          "z": 0.3994,
+          "p_value": 0.68958
+        },
+        "sum_ljung_box": {
+          "lags": [
+            0.0038,
+            -0.1561,
+            -0.0394,
+            -0.0162,
+            0.11
+          ],
+          "q_stat": 9.2714,
+          "df": 5,
+          "p_value": 0.09872
+        },
+        "odd_ljung_box": {
+          "lags": [
+            0.0303,
+            0.0401,
+            -0.0956,
+            -0.0793,
+            0.0012
+          ],
+          "q_stat": 4.3482,
+          "df": 5,
+          "p_value": 0.50045
+        },
+        "repeat_from_last": {
+          "n_transitions": 236,
+          "empirical_mean": 1.0678,
+          "theoretical_mean": 1.0426,
+          "observed_bins": [
+            71,
+            99,
+            50,
+            12,
+            3
+          ],
+          "expected_bins": [
+            69.96,
+            100.82,
+            51.85,
+            12.0,
+            1.3
+          ],
+          "chi2": 0.635,
+          "df": 3,
+          "p_value": 0.88837
+        }
+      },
+      "gap_survival": {
+        "completed_gaps_count": 1612,
+        "mean_gap_observed": 6.527,
+        "mean_gap_theoretical": 6.714,
+        "geometric_chi2": 12.432,
+        "geometric_df": 13,
+        "geometric_p_value": 0.4926,
+        "gamblers_fallacy_test": {
+          "drought_q75_threshold": 9,
+          "high_drought_hit_rate": 0.14396,
+          "other_hit_rate": 0.15081,
+          "odds_ratio": 0.9469,
+          "fisher_p_value": 0.41173
+        },
+        "current_ball_state": [
+          {
+            "ball": 1,
+            "current_drought": 7,
+            "ewma_temp": 0.07871
+          },
+          {
+            "ball": 2,
+            "current_drought": 8,
+            "ewma_temp": 0.10514
+          },
+          {
+            "ball": 3,
+            "current_drought": 1,
+            "ewma_temp": 0.11742
+          },
+          {
+            "ball": 4,
+            "current_drought": 2,
+            "ewma_temp": 0.19239
+          },
+          {
+            "ball": 5,
+            "current_drought": 0,
+            "ewma_temp": 0.17952
+          },
+          {
+            "ball": 6,
+            "current_drought": 5,
+            "ewma_temp": 0.13056
+          },
+          {
+            "ball": 7,
+            "current_drought": 0,
+            "ewma_temp": 0.27168
+          },
+          {
+            "ball": 8,
+            "current_drought": 1,
+            "ewma_temp": 0.28823
+          },
+          {
+            "ball": 9,
+            "current_drought": 11,
+            "ewma_temp": 0.06512
+          },
+          {
+            "ball": 10,
+            "current_drought": 19,
+            "ewma_temp": 0.03186
+          },
+          {
+            "ball": 11,
+            "current_drought": 16,
+            "ewma_temp": 0.01635
+          },
+          {
+            "ball": 12,
+            "current_drought": 5,
+            "ewma_temp": 0.06522
+          },
+          {
+            "ball": 13,
+            "current_drought": 4,
+            "ewma_temp": 0.21792
+          },
+          {
+            "ball": 14,
+            "current_drought": 7,
+            "ewma_temp": 0.12485
+          },
+          {
+            "ball": 15,
+            "current_drought": 16,
+            "ewma_temp": 0.01857
+          },
+          {
+            "ball": 16,
+            "current_drought": 19,
+            "ewma_temp": 0.01599
+          },
+          {
+            "ball": 17,
+            "current_drought": 6,
+            "ewma_temp": 0.11678
+          },
+          {
+            "ball": 18,
+            "current_drought": 3,
+            "ewma_temp": 0.1515
+          },
+          {
+            "ball": 19,
+            "current_drought": 0,
+            "ewma_temp": 0.31218
+          },
+          {
+            "ball": 20,
+            "current_drought": 18,
+            "ewma_temp": 0.01733
+          },
+          {
+            "ball": 21,
+            "current_drought": 4,
+            "ewma_temp": 0.19099
+          },
+          {
+            "ball": 22,
+            "current_drought": 2,
+            "ewma_temp": 0.30169
+          },
+          {
+            "ball": 23,
+            "current_drought": 30,
+            "ewma_temp": 0.00515
+          },
+          {
+            "ball": 24,
+            "current_drought": 0,
+            "ewma_temp": 0.17226
+          },
+          {
+            "ball": 25,
+            "current_drought": 2,
+            "ewma_temp": 0.15444
+          },
+          {
+            "ball": 26,
+            "current_drought": 20,
+            "ewma_temp": 0.0274
+          },
+          {
+            "ball": 27,
+            "current_drought": 1,
+            "ewma_temp": 0.24984
+          },
+          {
+            "ball": 28,
+            "current_drought": 20,
+            "ewma_temp": 0.01939
+          },
+          {
+            "ball": 29,
+            "current_drought": 0,
+            "ewma_temp": 0.26565
+          },
+          {
+            "ball": 30,
+            "current_drought": 3,
+            "ewma_temp": 0.18011
+          },
+          {
+            "ball": 31,
+            "current_drought": 22,
+            "ewma_temp": 0.01507
+          },
+          {
+            "ball": 32,
+            "current_drought": 1,
+            "ewma_temp": 0.20616
+          },
+          {
+            "ball": 33,
+            "current_drought": 5,
+            "ewma_temp": 0.11224
+          },
+          {
+            "ball": 34,
+            "current_drought": 2,
+            "ewma_temp": 0.20111
+          },
+          {
+            "ball": 35,
+            "current_drought": 0,
+            "ewma_temp": 0.31911
+          },
+          {
+            "ball": 36,
+            "current_drought": 0,
+            "ewma_temp": 0.4633
+          },
+          {
+            "ball": 37,
+            "current_drought": 17,
+            "ewma_temp": 0.01592
+          },
+          {
+            "ball": 38,
+            "current_drought": 2,
+            "ewma_temp": 0.2923
+          },
+          {
+            "ball": 39,
+            "current_drought": 14,
+            "ewma_temp": 0.03556
+          },
+          {
+            "ball": 40,
+            "current_drought": 4,
+            "ewma_temp": 0.19707
+          },
+          {
+            "ball": 41,
+            "current_drought": 7,
+            "ewma_temp": 0.16721
+          },
+          {
+            "ball": 42,
+            "current_drought": 4,
+            "ewma_temp": 0.12157
+          },
+          {
+            "ball": 43,
+            "current_drought": 8,
+            "ewma_temp": 0.09834
+          },
+          {
+            "ball": 44,
+            "current_drought": 12,
+            "ewma_temp": 0.03336
+          },
+          {
+            "ball": 45,
+            "current_drought": 1,
+            "ewma_temp": 0.21412
+          },
+          {
+            "ball": 46,
+            "current_drought": 2,
+            "ewma_temp": 0.1651
+          },
+          {
+            "ball": 47,
+            "current_drought": 1,
+            "ewma_temp": 0.25825
+          }
+        ]
+      },
+      "pairs": {
+        "n_pairs": 1081,
+        "expected_pair_count": 4.604,
+        "pair_sd": 2.125,
+        "obs_max_abs_z": 3.01,
+        "mc_fwer_95_threshold": 4.893,
+        "mc_fwer_p_value": 0.93,
+        "pairs_exceeding_fwer_95": 0,
+        "top_pairs": [
+          {
+            "pair": [
+              22,
+              27
+            ],
+            "count": 11,
+            "expected": 4.6,
+            "z_score": 3.01
+          },
+          {
+            "pair": [
+              37,
+              47
+            ],
+            "count": 10,
+            "expected": 4.6,
+            "z_score": 2.54
+          },
+          {
+            "pair": [
+              19,
+              27
+            ],
+            "count": 10,
+            "expected": 4.6,
+            "z_score": 2.54
+          },
+          {
+            "pair": [
+              21,
+              33
+            ],
+            "count": 10,
+            "expected": 4.6,
+            "z_score": 2.54
+          },
+          {
+            "pair": [
+              43,
+              47
+            ],
+            "count": 10,
+            "expected": 4.6,
+            "z_score": 2.54
+          },
+          {
+            "pair": [
+              4,
+              28
+            ],
+            "count": 10,
+            "expected": 4.6,
+            "z_score": 2.54
+          },
+          {
+            "pair": [
+              18,
+              21
+            ],
+            "count": 10,
+            "expected": 4.6,
+            "z_score": 2.54
+          },
+          {
+            "pair": [
+              2,
+              19
+            ],
+            "count": 10,
+            "expected": 4.6,
+            "z_score": 2.54
+          },
+          {
+            "pair": [
+              19,
+              47
+            ],
+            "count": 10,
+            "expected": 4.6,
+            "z_score": 2.54
+          },
+          {
+            "pair": [
+              28,
+              47
+            ],
+            "count": 10,
+            "expected": 4.6,
+            "z_score": 2.54
+          }
+        ],
+        "lowest_pairs": [
+          {
+            "pair": [
+              18,
+              32
+            ],
+            "count": 0,
+            "expected": 4.6,
+            "z_score": -2.167
+          },
+          {
+            "pair": [
+              31,
+              34
+            ],
+            "count": 0,
+            "expected": 4.6,
+            "z_score": -2.167
+          },
+          {
+            "pair": [
+              16,
+              20
+            ],
+            "count": 0,
+            "expected": 4.6,
+            "z_score": -2.167
+          },
+          {
+            "pair": [
+              14,
+              26
+            ],
+            "count": 0,
+            "expected": 4.6,
+            "z_score": -2.167
+          },
+          {
+            "pair": [
+              8,
+              16
+            ],
+            "count": 1,
+            "expected": 4.6,
+            "z_score": -1.696
+          }
+        ]
+      },
+      "structure": {
+        "sum_distribution": {
+          "theoretical_mean": 168.0,
+          "theoretical_sd": 33.466,
+          "empirical_mean": 169.232,
+          "empirical_sd": 32.834,
+          "mean_ttest_p_value": 0.56404,
+          "theoretical_q10_q90": [
+            125,
+            211
+          ],
+          "theoretical_q15_q85": [
+            133,
+            203
+          ],
+          "empirical_pct_in_q10_q90": 0.8186
+        },
+        "clustering": {
+          "silhouette_sweep": [
+            {
+              "k": 2,
+              "silhouette": 0.1893
+            },
+            {
+              "k": 3,
+              "silhouette": 0.2018
+            },
+            {
+              "k": 4,
+              "silhouette": 0.1704
+            },
+            {
+              "k": 5,
+              "silhouette": 0.1609
+            },
+            {
+              "k": 6,
+              "silhouette": 0.1631
+            },
+            {
+              "k": 7,
+              "silhouette": 0.1629
+            }
+          ],
+          "optimal_k": 3,
+          "best_silhouette": 0.2018,
+          "pca_explained_variance_ratio": [
+            0.3104,
+            0.2605
+          ],
+          "cluster_profiles": [
+            {
+              "cluster": 0,
+              "count": 102,
+              "share": 0.4304,
+              "mean_sum": 176.6,
+              "mean_span": 41.5,
+              "mean_odd": 3.93,
+              "mean_low_half": 3.06,
+              "mean_consecutive": 0.55
+            },
+            {
+              "cluster": 1,
+              "count": 49,
+              "share": 0.2068,
+              "mean_sum": 205.4,
+              "mean_span": 31.2,
+              "mean_odd": 3.24,
+              "mean_low_half": 2.33,
+              "mean_consecutive": 1.33
+            },
+            {
+              "cluster": 2,
+              "count": 86,
+              "share": 0.3629,
+              "mean_sum": 139.9,
+              "mean_span": 33.1,
+              "mean_odd": 3.53,
+              "mean_low_half": 4.31,
+              "mean_consecutive": 1.0
+            }
+          ]
+        }
+      }
+    }
+  },
+  "model_benchmarks": {
+    "powerball_main": {
+      "game_key": "powerball",
+      "pool_max": 35,
+      "draw_k": 7,
+      "split_sizes": {
+        "train_draws": 298,
+        "val_draws": 64,
+        "test_draws": 63,
+        "train_ball_rows": 10430,
+        "val_ball_rows": 2240,
+        "test_ball_rows": 2205,
+        "feature_null_count": 0
+      },
+      "device_used": "cpu",
+      "ensemble_weights": {
+        "UniformBaseline": 0.2,
+        "EmpiricalBayesDirichlet": 0.2,
+        "RegularizedLogisticHazard": 0.2,
+        "GradientBoostedHazard": 0.2,
+        "DeepSetTransformer": 0.2
+      },
+      "selected_hyperparams": {
+        "EmpiricalBayesDirichlet": {
+          "alpha_0": 5000.0,
+          "source": "main_counts",
+          "val_loss": 0.500418
+        },
+        "RegularizedLogisticHazard": {
+          "C": 0.001,
+          "val_loss": 0.500494
+        },
+        "GradientBoostedHazard": {
+          "temperature": 1.0,
+          "uniform_shrink": 0.5,
+          "val_loss": 0.500378
+        },
+        "DeepSetTransformer": {
+          "temperature": 16.0,
+          "uniform_shrink": 0.98,
+          "val_loss": 0.500403,
+          "best_epoch": 14
+        }
+      },
+      "metrics_table": [
+        {
+          "model": "UniformBaseline",
+          "val_log_loss": 0.500402,
+          "test_log_loss": 0.500402,
+          "loss_diff_vs_uniform": 0.0,
+          "loss_diff_ci95": [
+            0.0,
+            0.0
+          ],
+          "test_brier": 0.16,
+          "test_roc_auc": 0.5,
+          "test_pr_auc": 0.2,
+          "mean_top_k_hits": 1.3016,
+          "expected_uniform_hits": 1.4
+        },
+        {
+          "model": "EmpiricalBayesDirichlet",
+          "val_log_loss": 0.500418,
+          "test_log_loss": 0.500358,
+          "loss_diff_vs_uniform": -4.5e-05,
+          "loss_diff_ci95": [
+            -0.000179,
+            8.4e-05
+          ],
+          "test_brier": 0.159986,
+          "test_roc_auc": 0.5064,
+          "test_pr_auc": 0.2017,
+          "mean_top_k_hits": 1.3492,
+          "expected_uniform_hits": 1.4
+        },
+        {
+          "model": "RegularizedLogisticHazard",
+          "val_log_loss": 0.500494,
+          "test_log_loss": 0.500663,
+          "loss_diff_vs_uniform": 0.000261,
+          "loss_diff_ci95": [
+            -0.000415,
+            0.00096
+          ],
+          "test_brier": 0.160083,
+          "test_roc_auc": 0.491,
+          "test_pr_auc": 0.1999,
+          "mean_top_k_hits": 1.3175,
+          "expected_uniform_hits": 1.4
+        },
+        {
+          "model": "GradientBoostedHazard",
+          "val_log_loss": 0.500378,
+          "test_log_loss": 0.500579,
+          "loss_diff_vs_uniform": 0.000177,
+          "loss_diff_ci95": [
+            -0.000213,
+            0.000579
+          ],
+          "test_brier": 0.160056,
+          "test_roc_auc": 0.4964,
+          "test_pr_auc": 0.2035,
+          "mean_top_k_hits": 1.5079,
+          "expected_uniform_hits": 1.4
+        },
+        {
+          "model": "DeepSetTransformer",
+          "val_log_loss": 0.500403,
+          "test_log_loss": 0.500402,
+          "loss_diff_vs_uniform": -0.0,
+          "loss_diff_ci95": [
+            -2e-06,
+            2e-06
+          ],
+          "test_brier": 0.16,
+          "test_roc_auc": 0.502,
+          "test_pr_auc": 0.2106,
+          "mean_top_k_hits": 1.3651,
+          "expected_uniform_hits": 1.4
+        },
+        {
+          "model": "CalibratedStackingEnsemble",
+          "val_log_loss": 0.500401,
+          "test_log_loss": 0.50046,
+          "loss_diff_vs_uniform": 5.8e-05,
+          "loss_diff_ci95": [
+            -0.000129,
+            0.00025
+          ],
+          "test_brier": 0.160018,
+          "test_roc_auc": 0.491,
+          "test_pr_auc": 0.2021,
+          "mean_top_k_hits": 1.3492,
+          "expected_uniform_hits": 1.4
+        }
+      ],
+      "confusion_matrices": {
+        "UniformBaseline": {
+          "tn": 1405,
+          "fp": 359,
+          "fn": 359,
+          "tp": 82
+        },
+        "EmpiricalBayesDirichlet": {
+          "tn": 1408,
+          "fp": 356,
+          "fn": 356,
+          "tp": 85
+        },
+        "RegularizedLogisticHazard": {
+          "tn": 1406,
+          "fp": 358,
+          "fn": 358,
+          "tp": 83
+        },
+        "GradientBoostedHazard": {
+          "tn": 1418,
+          "fp": 346,
+          "fn": 346,
+          "tp": 95
+        },
+        "DeepSetTransformer": {
+          "tn": 1409,
+          "fp": 355,
+          "fn": 355,
+          "tp": 86
+        },
+        "CalibratedStackingEnsemble": {
+          "tn": 1408,
+          "fp": 356,
+          "fn": 356,
+          "tp": 85
+        }
+      },
+      "calibration_curves": {
+        "UniformBaseline": [
+          {
+            "mean_pred": 0.2,
+            "mean_obs": 0.2,
+            "count": 2205
+          }
+        ],
+        "EmpiricalBayesDirichlet": [
+          {
+            "mean_pred": 0.19779,
+            "mean_obs": 0.17818,
+            "count": 275
+          },
+          {
+            "mean_pred": 0.19874,
+            "mean_obs": 0.19203,
+            "count": 276
+          },
+          {
+            "mean_pred": 0.19941,
+            "mean_obs": 0.21377,
+            "count": 276
+          },
+          {
+            "mean_pred": 0.19984,
+            "mean_obs": 0.20803,
+            "count": 274
+          },
+          {
+            "mean_pred": 0.20027,
+            "mean_obs": 0.20217,
+            "count": 277
+          },
+          {
+            "mean_pred": 0.20071,
+            "mean_obs": 0.20438,
+            "count": 274
+          },
+          {
+            "mean_pred": 0.20109,
+            "mean_obs": 0.17329,
+            "count": 277
+          },
+          {
+            "mean_pred": 0.20215,
+            "mean_obs": 0.22826,
+            "count": 276
+          }
+        ],
+        "RegularizedLogisticHazard": [
+          {
+            "mean_pred": 0.19042,
+            "mean_obs": 0.20652,
+            "count": 276
+          },
+          {
+            "mean_pred": 0.19423,
+            "mean_obs": 0.20727,
+            "count": 275
+          },
+          {
+            "mean_pred": 0.19724,
+            "mean_obs": 0.17391,
+            "count": 276
+          },
+          {
+            "mean_pred": 0.19962,
+            "mean_obs": 0.23636,
+            "count": 275
+          },
+          {
+            "mean_pred": 0.20152,
+            "mean_obs": 0.2029,
+            "count": 276
+          },
+          {
+            "mean_pred": 0.20324,
+            "mean_obs": 0.19636,
+            "count": 275
+          },
+          {
+            "mean_pred": 0.20526,
+            "mean_obs": 0.17029,
+            "count": 276
+          },
+          {
+            "mean_pred": 0.20846,
+            "mean_obs": 0.20652,
+            "count": 276
+          }
+        ],
+        "GradientBoostedHazard": [
+          {
+            "mean_pred": 0.19279,
+            "mean_obs": 0.22826,
+            "count": 276
+          },
+          {
+            "mean_pred": 0.19906,
+            "mean_obs": 0.18909,
+            "count": 275
+          },
+          {
+            "mean_pred": 0.19975,
+            "mean_obs": 0.21091,
+            "count": 275
+          },
+          {
+            "mean_pred": 0.20011,
+            "mean_obs": 0.1558,
+            "count": 276
+          },
+          {
+            "mean_pred": 0.20046,
+            "mean_obs": 0.2029,
+            "count": 276
+          },
+          {
+            "mean_pred": 0.20125,
+            "mean_obs": 0.21533,
+            "count": 274
+          },
+          {
+            "mean_pred": 0.20255,
+            "mean_obs": 0.20727,
+            "count": 275
+          },
+          {
+            "mean_pred": 0.20401,
+            "mean_obs": 0.19065,
+            "count": 278
+          }
+        ],
+        "DeepSetTransformer": [
+          {
+            "mean_pred": 0.19997,
+            "mean_obs": 0.20652,
+            "count": 276
+          },
+          {
+            "mean_pred": 0.19999,
+            "mean_obs": 0.18545,
+            "count": 275
+          },
+          {
+            "mean_pred": 0.19999,
+            "mean_obs": 0.2029,
+            "count": 276
+          },
+          {
+            "mean_pred": 0.2,
+            "mean_obs": 0.18909,
+            "count": 275
+          },
+          {
+            "mean_pred": 0.2,
+            "mean_obs": 0.21377,
+            "count": 276
+          },
+          {
+            "mean_pred": 0.20001,
+            "mean_obs": 0.19273,
+            "count": 275
+          },
+          {
+            "mean_pred": 0.20001,
+            "mean_obs": 0.19565,
+            "count": 276
+          },
+          {
+            "mean_pred": 0.20003,
+            "mean_obs": 0.21377,
+            "count": 276
+          }
+        ],
+        "CalibratedStackingEnsemble": [
+          {
+            "mean_pred": 0.19735,
+            "mean_obs": 0.22101,
+            "count": 276
+          },
+          {
+            "mean_pred": 0.19848,
+            "mean_obs": 0.19636,
+            "count": 275
+          },
+          {
+            "mean_pred": 0.19929,
+            "mean_obs": 0.19203,
+            "count": 276
+          },
+          {
+            "mean_pred": 0.19999,
+            "mean_obs": 0.22545,
+            "count": 275
+          },
+          {
+            "mean_pred": 0.20046,
+            "mean_obs": 0.17754,
+            "count": 276
+          },
+          {
+            "mean_pred": 0.20094,
+            "mean_obs": 0.20364,
+            "count": 275
+          },
+          {
+            "mean_pred": 0.2014,
+            "mean_obs": 0.17029,
+            "count": 276
+          },
+          {
+            "mean_pred": 0.20209,
+            "mean_obs": 0.21377,
+            "count": 276
+          }
+        ]
+      },
+      "slice_analysis": {
+        "UniformBaseline": {
+          "birthday_1_31_brier": 0.160123,
+          "high_pool_32plus_brier": 0.159048
+        },
+        "EmpiricalBayesDirichlet": {
+          "birthday_1_31_brier": 0.160111,
+          "high_pool_32plus_brier": 0.159013
+        },
+        "RegularizedLogisticHazard": {
+          "birthday_1_31_brier": 0.16017,
+          "high_pool_32plus_brier": 0.15941
+        },
+        "GradientBoostedHazard": {
+          "birthday_1_31_brier": 0.160189,
+          "high_pool_32plus_brier": 0.159022
+        },
+        "DeepSetTransformer": {
+          "birthday_1_31_brier": 0.160123,
+          "high_pool_32plus_brier": 0.159048
+        },
+        "CalibratedStackingEnsemble": {
+          "birthday_1_31_brier": 0.160137,
+          "high_pool_32plus_brier": 0.159102
+        }
+      }
+    },
+    "powerball_bonus": {
+      "game_key": "powerball_pb",
+      "pool_max": 20,
+      "draw_k": 1,
+      "split_sizes": {
+        "train_draws": 298,
+        "val_draws": 64,
+        "test_draws": 63,
+        "train_ball_rows": 5960,
+        "val_ball_rows": 1280,
+        "test_ball_rows": 1260,
+        "feature_null_count": 0
+      },
+      "device_used": "cpu",
+      "ensemble_weights": {
+        "UniformBaseline": 0.0,
+        "EmpiricalBayesDirichlet": 0.0,
+        "RegularizedLogisticHazard": 0.0186,
+        "GradientBoostedHazard": 0.0,
+        "DeepSetTransformer": 0.9814
+      },
+      "selected_hyperparams": {
+        "EmpiricalBayesDirichlet": {
+          "alpha_0": 500.0,
+          "source": "main_counts",
+          "val_loss": 2.989719
+        },
+        "RegularizedLogisticHazard": {
+          "C": 0.1,
+          "val_loss": 2.984816
+        },
+        "GradientBoostedHazard": {
+          "temperature": 1.0,
+          "uniform_shrink": 0.75,
+          "val_loss": 2.995352
+        },
+        "DeepSetTransformer": {
+          "temperature": 1.0,
+          "uniform_shrink": 0.0,
+          "val_loss": 2.959494,
+          "best_epoch": 5
+        }
+      },
+      "metrics_table": [
+        {
+          "model": "UniformBaseline",
+          "val_log_loss": 2.995732,
+          "test_log_loss": 2.995732,
+          "loss_diff_vs_uniform": 0.0,
+          "loss_diff_ci95": [
+            0.0,
+            0.0
+          ],
+          "test_brier": 0.0475,
+          "test_roc_auc": 0.5,
+          "test_pr_auc": 0.05,
+          "mean_top_k_hits": 0.0794,
+          "expected_uniform_hits": 0.05
+        },
+        {
+          "model": "EmpiricalBayesDirichlet",
+          "val_log_loss": 2.989719,
+          "test_log_loss": 3.027151,
+          "loss_diff_vs_uniform": 0.031419,
+          "loss_diff_ci95": [
+            0.003829,
+            0.05938
+          ],
+          "test_brier": 0.04765,
+          "test_roc_auc": 0.423,
+          "test_pr_auc": 0.0429,
+          "mean_top_k_hits": 0.0476,
+          "expected_uniform_hits": 0.05
+        },
+        {
+          "model": "RegularizedLogisticHazard",
+          "val_log_loss": 2.984816,
+          "test_log_loss": 3.038843,
+          "loss_diff_vs_uniform": 0.043111,
+          "loss_diff_ci95": [
+            -0.009702,
+            0.094679
+          ],
+          "test_brier": 0.047686,
+          "test_roc_auc": 0.4534,
+          "test_pr_auc": 0.0483,
+          "mean_top_k_hits": 0.0159,
+          "expected_uniform_hits": 0.05
+        },
+        {
+          "model": "GradientBoostedHazard",
+          "val_log_loss": 2.995352,
+          "test_log_loss": 2.999974,
+          "loss_diff_vs_uniform": 0.004242,
+          "loss_diff_ci95": [
+            -0.000384,
+            0.008477
+          ],
+          "test_brier": 0.047521,
+          "test_roc_auc": 0.4352,
+          "test_pr_auc": 0.046,
+          "mean_top_k_hits": 0.0476,
+          "expected_uniform_hits": 0.05
+        },
+        {
+          "model": "DeepSetTransformer",
+          "val_log_loss": 2.959494,
+          "test_log_loss": 3.083523,
+          "loss_diff_vs_uniform": 0.08779,
+          "loss_diff_ci95": [
+            0.021608,
+            0.147832
+          ],
+          "test_brier": 0.04792,
+          "test_roc_auc": 0.4315,
+          "test_pr_auc": 0.0438,
+          "mean_top_k_hits": 0.0159,
+          "expected_uniform_hits": 0.05
+        },
+        {
+          "model": "CalibratedStackingEnsemble",
+          "val_log_loss": 2.959485,
+          "test_log_loss": 3.081898,
+          "loss_diff_vs_uniform": 0.086166,
+          "loss_diff_ci95": [
+            0.020731,
+            0.145192
+          ],
+          "test_brier": 0.047913,
+          "test_roc_auc": 0.4314,
+          "test_pr_auc": 0.0437,
+          "mean_top_k_hits": 0.0159,
+          "expected_uniform_hits": 0.05
+        }
+      ],
+      "confusion_matrices": {
+        "UniformBaseline": {
+          "tn": 1139,
+          "fp": 58,
+          "fn": 58,
+          "tp": 5
+        },
+        "EmpiricalBayesDirichlet": {
+          "tn": 1137,
+          "fp": 60,
+          "fn": 60,
+          "tp": 3
+        },
+        "RegularizedLogisticHazard": {
+          "tn": 1135,
+          "fp": 62,
+          "fn": 62,
+          "tp": 1
+        },
+        "GradientBoostedHazard": {
+          "tn": 1137,
+          "fp": 60,
+          "fn": 60,
+          "tp": 3
+        },
+        "DeepSetTransformer": {
+          "tn": 1135,
+          "fp": 62,
+          "fn": 62,
+          "tp": 1
+        },
+        "CalibratedStackingEnsemble": {
+          "tn": 1135,
+          "fp": 62,
+          "fn": 62,
+          "tp": 1
+        }
+      },
+      "calibration_curves": {
+        "UniformBaseline": [
+          {
+            "mean_pred": 0.05,
+            "mean_obs": 0.05,
+            "count": 1260
+          }
+        ],
+        "EmpiricalBayesDirichlet": [
+          {
+            "mean_pred": 0.04111,
+            "mean_obs": 0.08228,
+            "count": 158
+          },
+          {
+            "mean_pred": 0.04433,
+            "mean_obs": 0.04459,
+            "count": 157
+          },
+          {
+            "mean_pred": 0.04814,
+            "mean_obs": 0.06962,
+            "count": 158
+          },
+          {
+            "mean_pred": 0.05044,
+            "mean_obs": 0.05769,
+            "count": 156
+          },
+          {
+            "mean_pred": 0.05135,
+            "mean_obs": 0.02532,
+            "count": 158
+          },
+          {
+            "mean_pred": 0.05281,
+            "mean_obs": 0.04487,
+            "count": 156
+          },
+          {
+            "mean_pred": 0.05412,
+            "mean_obs": 0.03797,
+            "count": 158
+          },
+          {
+            "mean_pred": 0.05766,
+            "mean_obs": 0.03774,
+            "count": 159
+          }
+        ],
+        "RegularizedLogisticHazard": [
+          {
+            "mean_pred": 0.03446,
+            "mean_obs": 0.06329,
+            "count": 158
+          },
+          {
+            "mean_pred": 0.04489,
+            "mean_obs": 0.04459,
+            "count": 157
+          },
+          {
+            "mean_pred": 0.04763,
+            "mean_obs": 0.06329,
+            "count": 158
+          },
+          {
+            "mean_pred": 0.04977,
+            "mean_obs": 0.07006,
+            "count": 157
+          },
+          {
+            "mean_pred": 0.05185,
+            "mean_obs": 0.02548,
+            "count": 157
+          },
+          {
+            "mean_pred": 0.05401,
+            "mean_obs": 0.05063,
+            "count": 158
+          },
+          {
+            "mean_pred": 0.05613,
+            "mean_obs": 0.03822,
+            "count": 157
+          },
+          {
+            "mean_pred": 0.06128,
+            "mean_obs": 0.0443,
+            "count": 158
+          }
+        ],
+        "GradientBoostedHazard": [
+          {
+            "mean_pred": 0.04881,
+            "mean_obs": 0.10191,
+            "count": 157
+          },
+          {
+            "mean_pred": 0.04942,
+            "mean_obs": 0.00633,
+            "count": 158
+          },
+          {
+            "mean_pred": 0.04964,
+            "mean_obs": 0.03185,
+            "count": 157
+          },
+          {
+            "mean_pred": 0.04982,
+            "mean_obs": 0.08917,
+            "count": 157
+          },
+          {
+            "mean_pred": 0.04997,
+            "mean_obs": 0.05696,
+            "count": 158
+          },
+          {
+            "mean_pred": 0.05011,
+            "mean_obs": 0.05696,
+            "count": 158
+          },
+          {
+            "mean_pred": 0.05034,
+            "mean_obs": 0.02548,
+            "count": 157
+          },
+          {
+            "mean_pred": 0.05189,
+            "mean_obs": 0.03165,
+            "count": 158
+          }
+        ],
+        "DeepSetTransformer": [
+          {
+            "mean_pred": 0.0315,
+            "mean_obs": 0.08228,
+            "count": 158
+          },
+          {
+            "mean_pred": 0.03823,
+            "mean_obs": 0.04459,
+            "count": 157
+          },
+          {
+            "mean_pred": 0.04385,
+            "mean_obs": 0.06962,
+            "count": 158
+          },
+          {
+            "mean_pred": 0.04774,
+            "mean_obs": 0.03822,
+            "count": 157
+          },
+          {
+            "mean_pred": 0.05147,
+            "mean_obs": 0.05096,
+            "count": 157
+          },
+          {
+            "mean_pred": 0.05507,
+            "mean_obs": 0.03165,
+            "count": 158
+          },
+          {
+            "mean_pred": 0.06041,
+            "mean_obs": 0.05732,
+            "count": 157
+          },
+          {
+            "mean_pred": 0.07172,
+            "mean_obs": 0.02532,
+            "count": 158
+          }
+        ],
+        "CalibratedStackingEnsemble": [
+          {
+            "mean_pred": 0.03177,
+            "mean_obs": 0.08228,
+            "count": 158
+          },
+          {
+            "mean_pred": 0.03839,
+            "mean_obs": 0.04459,
+            "count": 157
+          },
+          {
+            "mean_pred": 0.04392,
+            "mean_obs": 0.06962,
+            "count": 158
+          },
+          {
+            "mean_pred": 0.04778,
+            "mean_obs": 0.03822,
+            "count": 157
+          },
+          {
+            "mean_pred": 0.05144,
+            "mean_obs": 0.05096,
+            "count": 157
+          },
+          {
+            "mean_pred": 0.05504,
+            "mean_obs": 0.03165,
+            "count": 158
+          },
+          {
+            "mean_pred": 0.06027,
+            "mean_obs": 0.06369,
+            "count": 157
+          },
+          {
+            "mean_pred": 0.07137,
+            "mean_obs": 0.01899,
+            "count": 158
+          }
+        ]
+      },
+      "slice_analysis": {
+        "UniformBaseline": {
+          "birthday_1_31_brier": 0.0475
+        },
+        "EmpiricalBayesDirichlet": {
+          "birthday_1_31_brier": 0.04765
+        },
+        "RegularizedLogisticHazard": {
+          "birthday_1_31_brier": 0.047686
+        },
+        "GradientBoostedHazard": {
+          "birthday_1_31_brier": 0.047521
+        },
+        "DeepSetTransformer": {
+          "birthday_1_31_brier": 0.04792
+        },
+        "CalibratedStackingEnsemble": {
+          "birthday_1_31_brier": 0.047913
+        }
+      }
+    },
+    "oz_lotto_main": {
+      "game_key": "oz_lotto",
+      "pool_max": 47,
+      "draw_k": 7,
+      "split_sizes": {
+        "train_draws": 148,
+        "val_draws": 32,
+        "test_draws": 32,
+        "train_ball_rows": 6956,
+        "val_ball_rows": 1504,
+        "test_ball_rows": 1504,
+        "feature_null_count": 0
+      },
+      "device_used": "cpu",
+      "ensemble_weights": {
+        "UniformBaseline": 0.0,
+        "EmpiricalBayesDirichlet": 0.0,
+        "RegularizedLogisticHazard": 0.8938,
+        "GradientBoostedHazard": 0.1062,
+        "DeepSetTransformer": 0.0
+      },
+      "selected_hyperparams": {
+        "EmpiricalBayesDirichlet": {
+          "alpha_0": 500.0,
+          "source": "barrel10_counts",
+          "val_loss": 0.420726
+        },
+        "RegularizedLogisticHazard": {
+          "C": 1.0,
+          "val_loss": 0.419441
+        },
+        "GradientBoostedHazard": {
+          "temperature": 1.0,
+          "uniform_shrink": 0.0,
+          "val_loss": 0.420456
+        },
+        "DeepSetTransformer": {
+          "temperature": 16.0,
+          "uniform_shrink": 0.98,
+          "val_loss": 0.420862,
+          "best_epoch": 35
+        }
+      },
+      "metrics_table": [
+        {
+          "model": "UniformBaseline",
+          "val_log_loss": 0.420859,
+          "test_log_loss": 0.420859,
+          "loss_diff_vs_uniform": 0.0,
+          "loss_diff_ci95": [
+            0.0,
+            0.0
+          ],
+          "test_brier": 0.126754,
+          "test_roc_auc": 0.5,
+          "test_pr_auc": 0.1489,
+          "mean_top_k_hits": 1.0312,
+          "expected_uniform_hits": 1.0426
+        },
+        {
+          "model": "EmpiricalBayesDirichlet",
+          "val_log_loss": 0.420726,
+          "test_log_loss": 0.420957,
+          "loss_diff_vs_uniform": 9.7e-05,
+          "loss_diff_ci95": [
+            -0.000685,
+            0.000878
+          ],
+          "test_brier": 0.126778,
+          "test_roc_auc": 0.4952,
+          "test_pr_auc": 0.153,
+          "mean_top_k_hits": 1.125,
+          "expected_uniform_hits": 1.0426
+        },
+        {
+          "model": "RegularizedLogisticHazard",
+          "val_log_loss": 0.419441,
+          "test_log_loss": 0.421441,
+          "loss_diff_vs_uniform": 0.000581,
+          "loss_diff_ci95": [
+            -0.001779,
+            0.003013
+          ],
+          "test_brier": 0.126881,
+          "test_roc_auc": 0.5106,
+          "test_pr_auc": 0.1573,
+          "mean_top_k_hits": 1.1562,
+          "expected_uniform_hits": 1.0426
+        },
+        {
+          "model": "GradientBoostedHazard",
+          "val_log_loss": 0.420456,
+          "test_log_loss": 0.421399,
+          "loss_diff_vs_uniform": 0.00054,
+          "loss_diff_ci95": [
+            9.7e-05,
+            0.000961
+          ],
+          "test_brier": 0.126893,
+          "test_roc_auc": 0.4679,
+          "test_pr_auc": 0.1327,
+          "mean_top_k_hits": 0.75,
+          "expected_uniform_hits": 1.0426
+        },
+        {
+          "model": "DeepSetTransformer",
+          "val_log_loss": 0.420862,
+          "test_log_loss": 0.420859,
+          "loss_diff_vs_uniform": -1e-06,
+          "loss_diff_ci95": [
+            -4e-06,
+            2e-06
+          ],
+          "test_brier": 0.126754,
+          "test_roc_auc": 0.5013,
+          "test_pr_auc": 0.1593,
+          "mean_top_k_hits": 1.125,
+          "expected_uniform_hits": 1.0426
+        },
+        {
+          "model": "CalibratedStackingEnsemble",
+          "val_log_loss": 0.419489,
+          "test_log_loss": 0.42136,
+          "loss_diff_vs_uniform": 0.000501,
+          "loss_diff_ci95": [
+            -0.00162,
+            0.002701
+          ],
+          "test_brier": 0.126865,
+          "test_roc_auc": 0.5094,
+          "test_pr_auc": 0.1566,
+          "mean_top_k_hits": 1.125,
+          "expected_uniform_hits": 1.0426
+        }
+      ],
+      "confusion_matrices": {
+        "UniformBaseline": {
+          "tn": 1089,
+          "fp": 191,
+          "fn": 191,
+          "tp": 33
+        },
+        "EmpiricalBayesDirichlet": {
+          "tn": 1092,
+          "fp": 188,
+          "fn": 188,
+          "tp": 36
+        },
+        "RegularizedLogisticHazard": {
+          "tn": 1093,
+          "fp": 187,
+          "fn": 187,
+          "tp": 37
+        },
+        "GradientBoostedHazard": {
+          "tn": 1080,
+          "fp": 200,
+          "fn": 200,
+          "tp": 24
+        },
+        "DeepSetTransformer": {
+          "tn": 1092,
+          "fp": 188,
+          "fn": 188,
+          "tp": 36
+        },
+        "CalibratedStackingEnsemble": {
+          "tn": 1092,
+          "fp": 188,
+          "fn": 188,
+          "tp": 36
+        }
+      },
+      "calibration_curves": {
+        "UniformBaseline": [
+          {
+            "mean_pred": 0.14894,
+            "mean_obs": 0.14894,
+            "count": 1504
+          }
+        ],
+        "EmpiricalBayesDirichlet": [
+          {
+            "mean_pred": 0.14149,
+            "mean_obs": 0.14439,
+            "count": 187
+          },
+          {
+            "mean_pred": 0.1438,
+            "mean_obs": 0.19022,
+            "count": 184
+          },
+          {
+            "mean_pred": 0.14542,
+            "mean_obs": 0.16842,
+            "count": 190
+          },
+          {
+            "mean_pred": 0.14715,
+            "mean_obs": 0.1129,
+            "count": 186
+          },
+          {
+            "mean_pred": 0.14896,
+            "mean_obs": 0.11399,
+            "count": 193
+          },
+          {
+            "mean_pred": 0.1515,
+            "mean_obs": 0.14362,
+            "count": 188
+          },
+          {
+            "mean_pred": 0.15402,
+            "mean_obs": 0.15957,
+            "count": 188
+          },
+          {
+            "mean_pred": 0.15904,
+            "mean_obs": 0.15957,
+            "count": 188
+          }
+        ],
+        "RegularizedLogisticHazard": [
+          {
+            "mean_pred": 0.12614,
+            "mean_obs": 0.15426,
+            "count": 188
+          },
+          {
+            "mean_pred": 0.13644,
+            "mean_obs": 0.15426,
+            "count": 188
+          },
+          {
+            "mean_pred": 0.14247,
+            "mean_obs": 0.1383,
+            "count": 188
+          },
+          {
+            "mean_pred": 0.1472,
+            "mean_obs": 0.13298,
+            "count": 188
+          },
+          {
+            "mean_pred": 0.1511,
+            "mean_obs": 0.14894,
+            "count": 188
+          },
+          {
+            "mean_pred": 0.15547,
+            "mean_obs": 0.12766,
+            "count": 188
+          },
+          {
+            "mean_pred": 0.16088,
+            "mean_obs": 0.17553,
+            "count": 188
+          },
+          {
+            "mean_pred": 0.17179,
+            "mean_obs": 0.15957,
+            "count": 188
+          }
+        ],
+        "GradientBoostedHazard": [
+          {
+            "mean_pred": 0.14528,
+            "mean_obs": 0.14124,
+            "count": 177
+          },
+          {
+            "mean_pred": 0.14614,
+            "mean_obs": 0.13757,
+            "count": 189
+          },
+          {
+            "mean_pred": 0.1464,
+            "mean_obs": 0.19697,
+            "count": 198
+          },
+          {
+            "mean_pred": 0.14676,
+            "mean_obs": 0.16279,
+            "count": 172
+          },
+          {
+            "mean_pred": 0.1479,
+            "mean_obs": 0.16337,
+            "count": 202
+          },
+          {
+            "mean_pred": 0.15135,
+            "mean_obs": 0.17021,
+            "count": 188
+          },
+          {
+            "mean_pred": 0.15224,
+            "mean_obs": 0.11957,
+            "count": 184
+          },
+          {
+            "mean_pred": 0.15512,
+            "mean_obs": 0.09794,
+            "count": 194
+          }
+        ],
+        "DeepSetTransformer": [
+          {
+            "mean_pred": 0.1489,
+            "mean_obs": 0.1383,
+            "count": 188
+          },
+          {
+            "mean_pred": 0.14892,
+            "mean_obs": 0.15426,
+            "count": 188
+          },
+          {
+            "mean_pred": 0.14893,
+            "mean_obs": 0.14362,
+            "count": 188
+          },
+          {
+            "mean_pred": 0.14893,
+            "mean_obs": 0.20745,
+            "count": 188
+          },
+          {
+            "mean_pred": 0.14894,
+            "mean_obs": 0.1117,
+            "count": 188
+          },
+          {
+            "mean_pred": 0.14895,
+            "mean_obs": 0.11702,
+            "count": 188
+          },
+          {
+            "mean_pred": 0.14896,
+            "mean_obs": 0.15426,
+            "count": 188
+          },
+          {
+            "mean_pred": 0.14897,
+            "mean_obs": 0.16489,
+            "count": 188
+          }
+        ],
+        "CalibratedStackingEnsemble": [
+          {
+            "mean_pred": 0.12845,
+            "mean_obs": 0.15426,
+            "count": 188
+          },
+          {
+            "mean_pred": 0.13768,
+            "mean_obs": 0.15957,
+            "count": 188
+          },
+          {
+            "mean_pred": 0.14309,
+            "mean_obs": 0.12766,
+            "count": 188
+          },
+          {
+            "mean_pred": 0.14734,
+            "mean_obs": 0.13298,
+            "count": 188
+          },
+          {
+            "mean_pred": 0.1509,
+            "mean_obs": 0.14362,
+            "count": 188
+          },
+          {
+            "mean_pred": 0.15481,
+            "mean_obs": 0.14362,
+            "count": 188
+          },
+          {
+            "mean_pred": 0.15972,
+            "mean_obs": 0.15957,
+            "count": 188
+          },
+          {
+            "mean_pred": 0.1695,
+            "mean_obs": 0.17021,
+            "count": 188
+          }
+        ]
+      },
+      "slice_analysis": {
+        "UniformBaseline": {
+          "birthday_1_31_brier": 0.120565,
+          "high_pool_32plus_brier": 0.138746
+        },
+        "EmpiricalBayesDirichlet": {
+          "birthday_1_31_brier": 0.120482,
+          "high_pool_32plus_brier": 0.138976
+        },
+        "RegularizedLogisticHazard": {
+          "birthday_1_31_brier": 0.120684,
+          "high_pool_32plus_brier": 0.138888
+        },
+        "GradientBoostedHazard": {
+          "birthday_1_31_brier": 0.120741,
+          "high_pool_32plus_brier": 0.138812
+        },
+        "DeepSetTransformer": {
+          "birthday_1_31_brier": 0.120564,
+          "high_pool_32plus_brier": 0.138746
+        },
+        "CalibratedStackingEnsemble": {
+          "birthday_1_31_brier": 0.120673,
+          "high_pool_32plus_brier": 0.138864
+        }
+      }
+    }
+  },
+  "figures": [
+    "C:\\Users\\raymo\\lotto\\outputs\\figures\\powerball_frequency_and_gaps.png",
+    "C:\\Users\\raymo\\lotto\\outputs\\figures\\oz_lotto_frequency_and_barrel10.png",
+    "C:\\Users\\raymo\\lotto\\outputs\\figures\\structural_distributions_and_pca.png",
+    "C:\\Users\\raymo\\lotto\\outputs\\figures\\pair_cooccurrence_heatmaps.png",
+    "C:\\Users\\raymo\\lotto\\outputs\\figures\\model_benchmark_and_calibration.png",
+    "C:\\Users\\raymo\\lotto\\outputs\\figures\\upcoming_predictions_profile.png"
+  ]
+}

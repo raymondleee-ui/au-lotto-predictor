@@ -1,0 +1,567 @@
+package au.lotto.predictor.data
+
+import android.content.Context
+import au.lotto.predictor.domain.BarrelAnalytics
+import au.lotto.predictor.domain.DrawRecord
+import au.lotto.predictor.domain.GameType
+import au.lotto.predictor.domain.PortfolioBundle
+import au.lotto.predictor.domain.SavedTicket
+import au.lotto.predictor.domain.TicketPick
+import au.lotto.predictor.engine.PredictionEngine
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+import java.time.Instant
+import java.util.UUID
+
+data class GameSnapshot(
+    val draws: List<DrawRecord>,
+    val portfolio: PortfolioBundle,
+    val analytics: BarrelAnalytics
+)
+
+data class RepoState(
+    val snapshots: Map<GameType, GameSnapshot>,
+    val savedTickets: List<SavedTicket>,
+    val lastSyncIso: String?,
+    val cloudLabel: String,
+    val cloudFeedUrl: String
+)
+
+class LottoRepository(
+    private val context: Context,
+    private val liveService: LottoLiveService = LottoLiveService()
+) {
+    private val cacheDrawsFile = File(context.filesDir, "cached_draws.json")
+    private val computedCacheFile = File(context.filesDir, "computed_portfolios_v2.json")
+    private val cachedCloudFile = File(context.filesDir, "cached_cloud_predictions.json")
+    private val savedTicketsFile = File(context.filesDir, "saved_tickets.json")
+    private val prefs = context.getSharedPreferences("au_lotto_prefs", Context.MODE_PRIVATE)
+
+    companion object {
+        fun normalizeCloudFeedInput(rawInput: String): String {
+            val trimmed = rawInput.trim().removeSuffix("/")
+            if (trimmed.isEmpty()) return ""
+            if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+                return if (trimmed.contains("github.com/") && !trimmed.contains("raw.githubusercontent.com") && !trimmed.endsWith(".json")) {
+                    val repoSlug = trimmed.substringAfter("github.com/").trim('/')
+                    "https://raw.githubusercontent.com/$repoSlug/main/outputs/cloud_predictions.json"
+                } else {
+                    trimmed
+                }
+            }
+            // Allow clean shorthand like "username/au-lotto-predictor"
+            return "https://raw.githubusercontent.com/$trimmed/main/outputs/cloud_predictions.json"
+        }
+    }
+
+    fun getCloudFeedUrl(): String = prefs.getString("cloud_feed_url", "") ?: ""
+
+    suspend fun saveCloudFeedUrl(rawInput: String): String = withContext(Dispatchers.IO) {
+        val normalized = normalizeCloudFeedInput(rawInput)
+        prefs.edit().putString("cloud_feed_url", normalized).apply()
+        if (normalized.isEmpty() && cachedCloudFile.exists()) {
+            cachedCloudFile.delete()
+        }
+        normalized
+    }
+
+    suspend fun loadInitial(): RepoState = withContext(Dispatchers.IO) {
+        val (legacyCounts, legacyDraws, drawsByGame) = loadMergedDraws()
+        val cloudRoot = loadCloudPredictionsJson(drawsByGame)
+        val cloudLabel = buildCloudLabel(cloudRoot)
+
+        val computedRoot = readJsonFile(computedCacheFile)
+        val snapshots = buildSnapshots(
+            drawsByGame = drawsByGame,
+            legacyCounts = legacyCounts,
+            legacyDraws = legacyDraws,
+            cloudRoot = cloudRoot,
+            computedRoot = computedRoot
+        )
+        persistComputedPortfolios(snapshots)
+
+        RepoState(
+            snapshots = snapshots,
+            savedTickets = loadSavedTickets(),
+            lastSyncIso = prefs.getString("last_sync_iso", null),
+            cloudLabel = cloudLabel,
+            cloudFeedUrl = getCloudFeedUrl()
+        )
+    }
+
+    suspend fun syncLiveAndRecompute(forceRecompute: Boolean = false): Pair<RepoState, Int> = withContext(Dispatchers.IO) {
+        val (legacyCounts, legacyDraws, drawsByGame) = loadMergedDraws()
+        var newlyAdded = 0
+
+        // 1. Optional remote GitHub/CDN Cloud Sweep JSON sync
+        val feedUrl = getCloudFeedUrl()
+        var cloudUpdated = false
+        if (feedUrl.isNotEmpty()) {
+            val remoteRaw = liveService.fetchCloudFeedJson(feedUrl)
+            if (!remoteRaw.isNullOrBlank()) {
+                runCatching {
+                    val parsed = JSONObject(remoteRaw)
+                    if (parsed.optInt("schema_version", 0) >= 2 && parsed.has("games")) {
+                        cachedCloudFile.writeText(parsed.toString())
+                        cloudUpdated = true
+                        val gamesObj = parsed.getJSONObject("games")
+                        for (game in GameType.entries) {
+                            val gObj = gamesObj.optJSONObject(game.key) ?: continue
+                            val recentArr = gObj.optJSONArray("recent_draws") ?: continue
+                            val parsedRecent = parseDrawArray(recentArr, game)
+                            if (parsedRecent.isNotEmpty()) {
+                                val existing = drawsByGame[game].orEmpty()
+                                val existingMax = existing.maxOfOrNull { it.drawNumber } ?: 0
+                                val newer = parsedRecent.filter { it.drawNumber > existingMax }
+                                if (newer.isNotEmpty()) {
+                                    drawsByGame[game] = (existing + newer).distinctBy { it.drawNumber }.sortedBy { it.drawNumber }
+                                    newlyAdded += newer.size
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // 2. Direct live Lottolyzer check across all 5 AU lotteries
+        for (game in GameType.entries) {
+            val existing = drawsByGame[game] ?: emptyList()
+            val maxKnown = existing.maxOfOrNull { it.drawNumber } ?: 0
+            val fetched = runCatching { liveService.fetchNewDraws(game, maxKnown, maxPages = 3) }.getOrElse { emptyList() }
+            if (fetched.isNotEmpty()) {
+                val merged = (existing + fetched).distinctBy { it.drawNumber }.sortedBy { it.drawNumber }
+                drawsByGame[game] = merged
+                newlyAdded += fetched.size
+            }
+        }
+
+        if (newlyAdded > 0) {
+            persistMergedDraws(legacyCounts, legacyDraws, drawsByGame)
+        }
+        val nowIso = Instant.now().toString()
+        prefs.edit().putString("last_sync_iso", nowIso).apply()
+
+        val cloudRoot = loadCloudPredictionsJson(drawsByGame)
+        val cloudLabel = buildCloudLabel(cloudRoot)
+        val computedRoot = if (forceRecompute || newlyAdded > 0 || cloudUpdated) JSONObject() else readJsonFile(computedCacheFile)
+
+        val snapshots = buildSnapshots(
+            drawsByGame = drawsByGame,
+            legacyCounts = legacyCounts,
+            legacyDraws = legacyDraws,
+            cloudRoot = cloudRoot,
+            computedRoot = computedRoot
+        )
+        persistComputedPortfolios(snapshots)
+
+        Pair(
+            RepoState(
+                snapshots = snapshots,
+                savedTickets = loadSavedTickets(),
+                lastSyncIso = nowIso,
+                cloudLabel = cloudLabel,
+                cloudFeedUrl = feedUrl
+            ),
+            newlyAdded
+        )
+    }
+
+    suspend fun generateCustomPortfolio(
+        game: GameType,
+        draws: List<DrawRecord>,
+        antiCrowdStrength: Double
+    ): PortfolioBundle = withContext(Dispatchers.Default) {
+        val (legacyCounts, legacyDraws, _) = loadMergedDraws()
+        val (legC, legN) = if (game == GameType.POWERBALL) Pair(legacyCounts, legacyDraws) else Pair(null, 0)
+        val posteriors = PredictionEngine.fitCausalPosteriors(draws, game, legC, legN)
+        val label = when {
+            antiCrowdStrength <= 0.4 -> "Classic Balanced Mix (On Phone)"
+            antiCrowdStrength >= 2.7 -> "Max Rare Numbers (On Phone)"
+            else -> "Smart Anti-Birthday (On Phone)"
+        }
+        PredictionEngine.generatePortfolios(
+            draws = draws,
+            game = game,
+            mainProbs = posteriors.mainProbs,
+            pbProbs = posteriors.pbProbs,
+            candidateCount = 100_000,
+            antiCrowdStrength = antiCrowdStrength,
+            randomSeed = System.currentTimeMillis()
+        ).copy(sourceLabel = label)
+    }
+
+    suspend fun saveTicket(
+        game: GameType,
+        targetDrawNumber: Int,
+        targetDrawDate: String,
+        pick: TicketPick,
+        portfolioLabel: String
+    ): List<SavedTicket> = withContext(Dispatchers.IO) {
+        val current = loadSavedTickets().toMutableList()
+        val entry = SavedTicket(
+            id = UUID.randomUUID().toString(),
+            game = game,
+            targetDrawNumber = targetDrawNumber,
+            targetDrawDate = targetDrawDate,
+            mainNumbers = pick.mainNumbers,
+            powerball = pick.powerball,
+            portfolioLabel = portfolioLabel,
+            unsharedEvIndex = pick.unsharedEvIndex,
+            createdAtIso = Instant.now().toString()
+        )
+        current.add(0, entry)
+        persistSavedTickets(current)
+        current
+    }
+
+    suspend fun deleteTicket(ticketId: String): List<SavedTicket> = withContext(Dispatchers.IO) {
+        val updated = loadSavedTickets().filterNot { it.id == ticketId }
+        persistSavedTickets(updated)
+        updated
+    }
+
+    private suspend fun buildSnapshots(
+        drawsByGame: Map<GameType, List<DrawRecord>>,
+        legacyCounts: IntArray,
+        legacyDraws: Int,
+        cloudRoot: JSONObject,
+        computedRoot: JSONObject
+    ): Map<GameType, GameSnapshot> {
+        val snapshots = mutableMapOf<GameType, GameSnapshot>()
+        val gamesNode = cloudRoot.optJSONObject("games")
+        for (game in GameType.entries) {
+            val draws = drawsByGame[game] ?: emptyList()
+            val (legC, legN) = if (game == GameType.POWERBALL) Pair(legacyCounts, legacyDraws) else Pair(null, 0)
+            val posteriors = PredictionEngine.fitCausalPosteriors(draws, game, legC, legN)
+
+            val latest = draws.last()
+            val (targetNum, _) = PredictionEngine.nextDrawTarget(
+                latest.drawNumber,
+                latest.drawDate,
+                game.drawDays,
+                game.drawNumberStep
+            )
+            val cloudGame = gamesNode?.optJSONObject(game.key)
+            val useCloudPosteriors = cloudGame != null && cloudGame.optInt("target_draw", -1) == targetNum
+
+            val mainP = if (useCloudPosteriors) {
+                parseDoubleArray(cloudGame!!.optJSONArray("main_posteriors")) ?: posteriors.mainProbs
+            } else {
+                posteriors.mainProbs
+            }
+            val pbP = if (useCloudPosteriors && game.pbMax != null) {
+                parseDoubleArray(cloudGame!!.optJSONArray("pb_posteriors")) ?: posteriors.pbProbs
+            } else {
+                posteriors.pbProbs
+            }
+
+            val analytics = PredictionEngine.computeBallAnalytics(draws, game, mainP, pbP)
+            val portfolio = resolvePortfolioForGame(game, draws, PredictionEngine.CausalPosteriors(mainP, pbP), cloudRoot, computedRoot)
+            snapshots[game] = GameSnapshot(draws, portfolio, analytics)
+        }
+        return snapshots
+    }
+
+    private suspend fun resolvePortfolioForGame(
+        game: GameType,
+        draws: List<DrawRecord>,
+        posteriors: PredictionEngine.CausalPosteriors,
+        cloudRoot: JSONObject,
+        computedRoot: JSONObject
+    ): PortfolioBundle {
+        val latest = draws.last()
+        val (targetNum, targetDate) = PredictionEngine.nextDrawTarget(
+            latest.drawNumber,
+            latest.drawDate,
+            game.drawDays,
+            game.drawNumberStep
+        )
+
+        val cloudGame = cloudRoot.optJSONObject("games")?.optJSONObject(game.key)
+        if (cloudGame != null && cloudGame.optInt("target_draw", -1) == targetNum) {
+            val pf = cloudGame.getJSONObject("portfolios")
+            val smartTop = parseTicketArray(pf.getJSONArray("smart_jackpot_top5"), game)
+            val balancedTop = parseTicketArray(pf.getJSONArray("balanced_posterior_top5"), game)
+            val wheel8 = parseTicketArray(pf.getJSONArray("wide_wheel_8"), game)
+            val sysA = parseIntArray(pf.optJSONArray("system_pool_a")) ?: emptyList()
+            val sysB = parseIntArray(pf.optJSONArray("system_pool_b")) ?: emptyList()
+
+            val totalComb = cloudGame.optLong("full_tickets_evaluated", cloudGame.optLong("total_combinations_evaluated", 0L))
+            val validComb = cloudGame.optLong("structurally_valid_combinations", 0L)
+            val gateArr = cloudGame.optJSONArray("sum_gate_q15_q85")
+            val gate = if (gateArr != null && gateArr.length() == 2) {
+                Pair(gateArr.getInt(0), gateArr.getInt(1))
+            } else {
+                PredictionEngine.sumQuantiles15to85(game.mainMax, game.mainCount)
+            }
+
+            return PortfolioBundle(
+                game = game,
+                targetDrawNumber = targetNum,
+                targetDrawDate = cloudGame.optString("target_date", targetDate),
+                latestDraw = latest,
+                sourceLabel = "100% Full Cloud Scan",
+                isCloudExhaustive = true,
+                combinationsEvaluated = totalComb,
+                validCombinations = validComb,
+                sumGateRange = gate,
+                smartJackpotTop5 = smartTop,
+                balancedPosteriorTop5 = balancedTop,
+                wideWheel8 = wheel8,
+                systemPoolA = sysA,
+                systemPoolB = sysB
+            )
+        }
+
+        val cached = readCachedPortfolio(computedRoot, game, latest.drawNumber)
+        if (cached != null) return cached
+
+        return PredictionEngine.generatePortfolios(
+            draws = draws,
+            game = game,
+            mainProbs = posteriors.mainProbs,
+            pbProbs = posteriors.pbProbs,
+            candidateCount = 100_000,
+            antiCrowdStrength = 2.0,
+            randomSeed = targetNum.toLong() * 97L + 42L
+        )
+    }
+
+    private fun loadMergedDraws(): Triple<IntArray, Int, MutableMap<GameType, List<DrawRecord>>> {
+        val seedJson = JSONObject(context.assets.open("seed_history.json").bufferedReader().use { it.readText() })
+        val legArr = seedJson.getJSONArray("powerball_legacy_pb_counts")
+        val legacyCounts = IntArray(legArr.length()) { legArr.getInt(it) }
+        val legacyDraws = seedJson.optInt("powerball_legacy_pb_draws", 267)
+
+        val map = mutableMapOf<GameType, List<DrawRecord>>()
+        val cached = readJsonFile(cacheDrawsFile)
+        for (game in GameType.entries) {
+            val seedList = seedJson.optJSONArray(game.key)?.let { parseDrawArray(it, game) } ?: emptyList()
+            val extraList = cached.optJSONArray(game.key)?.let { parseDrawArray(it, game) } ?: emptyList()
+            map[game] = (seedList + extraList).distinctBy { it.drawNumber }.sortedBy { it.drawNumber }
+        }
+        return Triple(legacyCounts, legacyDraws, map)
+    }
+
+    private fun persistMergedDraws(
+        legacyCounts: IntArray,
+        legacyDraws: Int,
+        map: Map<GameType, List<DrawRecord>>
+    ) {
+        val obj = JSONObject()
+        obj.put("powerball_legacy_pb_draws", legacyDraws)
+        obj.put("powerball_legacy_pb_counts", JSONArray(legacyCounts.toList()))
+        for (game in GameType.entries) {
+            obj.put(game.key, encodeDrawArray(map[game].orEmpty()))
+        }
+        cacheDrawsFile.writeText(obj.toString())
+    }
+
+    private fun loadCloudPredictionsJson(drawsByGame: Map<GameType, List<DrawRecord>>): JSONObject {
+        val bundled = JSONObject(context.assets.open("cloud_predictions.json").bufferedReader().use { it.readText() })
+        if (!cachedCloudFile.exists()) return bundled
+        val cached = runCatching { JSONObject(cachedCloudFile.readText()) }.getOrNull() ?: return bundled
+        if (cached.optInt("schema_version", 0) < 2) return bundled
+        val bundledAt = bundled.optString("generated_at_utc", "")
+        val cachedAt = cached.optString("generated_at_utc", "")
+        // Prefer whichever file targets newer draws or has newer timestamp
+        val bundledMaxTarget = maxTargetDraw(bundled)
+        val cachedMaxTarget = maxTargetDraw(cached)
+        return when {
+            cachedMaxTarget > bundledMaxTarget -> cached
+            cachedMaxTarget == bundledMaxTarget && cachedAt >= bundledAt -> cached
+            else -> bundled
+        }
+    }
+
+    private fun maxTargetDraw(root: JSONObject): Int {
+        val g = root.optJSONObject("games") ?: return 0
+        var sum = 0
+        for (game in GameType.entries) {
+            sum += g.optJSONObject(game.key)?.optInt("target_draw", 0) ?: 0
+        }
+        return sum
+    }
+
+    private fun buildCloudLabel(root: JSONObject): String {
+        val gen = root.optString("generated_at_utc", "")
+        val datePart = if (gen.length >= 10) gen.substring(0, 10) else "Bundled"
+        val feedConfigured = getCloudFeedUrl().isNotEmpty()
+        return if (feedConfigured) {
+            "GitHub Cloud Sync ($datePart)"
+        } else {
+            "Cloud 100% Sweep ($datePart)"
+        }
+    }
+
+    private fun readJsonFile(file: File): JSONObject {
+        if (!file.exists()) return JSONObject()
+        return runCatching { JSONObject(file.readText()) }.getOrElse { JSONObject() }
+    }
+
+    private fun parseIntArray(arr: JSONArray?): List<Int>? {
+        if (arr == null || arr.length() == 0) return null
+        return List(arr.length()) { arr.getInt(it) }
+    }
+
+    private fun parseDoubleArray(arr: JSONArray?): DoubleArray? {
+        if (arr == null || arr.length() == 0) return null
+        return DoubleArray(arr.length()) { arr.getDouble(it) }
+    }
+
+    private fun parseDrawArray(arr: JSONArray, game: GameType): List<DrawRecord> {
+        return List(arr.length()) { i ->
+            val o = arr.getJSONObject(i)
+            val main = o.getJSONArray("main_numbers").let { a -> List(a.length()) { a.getInt(it) } }
+            val supp = if (o.has("supp_numbers") && !o.isNull("supp_numbers")) {
+                o.getJSONArray("supp_numbers").let { a -> List(a.length()) { a.getInt(it) } }
+            } else emptyList()
+            val pb = if (game.pbMax != null && o.has("powerball") && !o.isNull("powerball")) {
+                o.getInt("powerball")
+            } else null
+            DrawRecord(o.getInt("draw_number"), o.getString("draw_date"), main, supp, pb)
+        }
+    }
+
+    private fun encodeDrawArray(list: List<DrawRecord>): JSONArray {
+        val arr = JSONArray()
+        for (d in list) {
+            arr.put(JSONObject().apply {
+                put("draw_number", d.drawNumber)
+                put("draw_date", d.drawDate)
+                put("main_numbers", JSONArray(d.mainNumbers))
+                put("supp_numbers", JSONArray(d.suppNumbers))
+                if (d.powerball != null) put("powerball", d.powerball) else put("powerball", JSONObject.NULL)
+            })
+        }
+        return arr
+    }
+
+    private fun parseTicketArray(arr: JSONArray, game: GameType): List<TicketPick> {
+        return List(arr.length()) { i ->
+            val o = arr.getJSONObject(i)
+            val main = o.getJSONArray("main_numbers").let { a -> List(a.length()) { a.getInt(it) } }
+            val pb = if (game.pbMax != null && o.has("powerball") && !o.isNull("powerball")) {
+                o.getInt("powerball")
+            } else null
+            TicketPick(
+                mainNumbers = main,
+                powerball = pb,
+                sum = o.getInt("sum"),
+                span = o.getInt("span"),
+                oddCount = o.getInt("odd_count"),
+                crowdRelativePopularity = o.getDouble("crowd_relative_popularity"),
+                unsharedEvIndex = o.getDouble("unshared_ev_index")
+            )
+        }
+    }
+
+    private fun encodeTicketArray(list: List<TicketPick>): JSONArray {
+        val arr = JSONArray()
+        for (t in list) {
+            arr.put(JSONObject().apply {
+                put("main_numbers", JSONArray(t.mainNumbers))
+                if (t.powerball != null) put("powerball", t.powerball) else put("powerball", JSONObject.NULL)
+                put("sum", t.sum)
+                put("span", t.span)
+                put("odd_count", t.oddCount)
+                put("crowd_relative_popularity", t.crowdRelativePopularity)
+                put("unshared_ev_index", t.unsharedEvIndex)
+            })
+        }
+        return arr
+    }
+
+    private fun persistComputedPortfolios(snapshots: Map<GameType, GameSnapshot>) {
+        val root = JSONObject()
+        for ((game, snap) in snapshots) {
+            val p = snap.portfolio
+            root.put(game.key, JSONObject().apply {
+                put("latest_draw_num", p.latestDraw.drawNumber)
+                put("target_draw_num", p.targetDrawNumber)
+                put("target_draw_date", p.targetDrawDate)
+                put("source_label", p.sourceLabel)
+                put("is_cloud_exhaustive", p.isCloudExhaustive)
+                put("combinations_evaluated", p.combinationsEvaluated)
+                put("valid_combinations", p.validCombinations)
+                put("sum_gate_lo", p.sumGateRange.first)
+                put("sum_gate_hi", p.sumGateRange.second)
+                put("smart_jackpot", encodeTicketArray(p.smartJackpotTop5))
+                put("balanced_posterior", encodeTicketArray(p.balancedPosteriorTop5))
+                put("wheel", encodeTicketArray(p.wideWheel8))
+                put("sysA", JSONArray(p.systemPoolA))
+                put("sysB", JSONArray(p.systemPoolB))
+            })
+        }
+        computedCacheFile.writeText(root.toString())
+    }
+
+    private fun readCachedPortfolio(root: JSONObject, game: GameType, expectedLatestDraw: Int): PortfolioBundle? {
+        val o = root.optJSONObject(game.key) ?: return null
+        if (o.optInt("latest_draw_num", -1) != expectedLatestDraw) return null
+        return runCatching {
+            val drawsPlaceholder = DrawRecord(expectedLatestDraw, "", emptyList(), emptyList(), null)
+            PortfolioBundle(
+                game = game,
+                targetDrawNumber = o.getInt("target_draw_num"),
+                targetDrawDate = o.getString("target_draw_date"),
+                latestDraw = drawsPlaceholder,
+                sourceLabel = o.getString("source_label"),
+                isCloudExhaustive = o.getBoolean("is_cloud_exhaustive"),
+                combinationsEvaluated = o.getLong("combinations_evaluated"),
+                validCombinations = o.getLong("valid_combinations"),
+                sumGateRange = Pair(o.getInt("sum_gate_lo"), o.getInt("sum_gate_hi")),
+                smartJackpotTop5 = parseTicketArray(o.getJSONArray("smart_jackpot"), game),
+                balancedPosteriorTop5 = parseTicketArray(o.getJSONArray("balanced_posterior"), game),
+                wideWheel8 = parseTicketArray(o.getJSONArray("wheel"), game),
+                systemPoolA = o.getJSONArray("sysA").let { a -> List(a.length()) { a.getInt(it) } },
+                systemPoolB = o.getJSONArray("sysB").let { a -> List(a.length()) { a.getInt(it) } }
+            )
+        }.getOrNull()
+    }
+
+    private fun loadSavedTickets(): List<SavedTicket> {
+        if (!savedTicketsFile.exists()) return emptyList()
+        return runCatching {
+            val arr = JSONArray(savedTicketsFile.readText())
+            List(arr.length()) { i ->
+                val o = arr.getJSONObject(i)
+                val key = o.getString("game_key")
+                val game = GameType.entries.firstOrNull { it.key == key } ?: GameType.POWERBALL
+                SavedTicket(
+                    id = o.getString("id"),
+                    game = game,
+                    targetDrawNumber = o.getInt("target_draw_number"),
+                    targetDrawDate = o.getString("target_draw_date"),
+                    mainNumbers = o.getJSONArray("main_numbers").let { a -> List(a.length()) { a.getInt(it) } },
+                    powerball = if (o.has("powerball") && !o.isNull("powerball")) o.getInt("powerball") else null,
+                    portfolioLabel = o.getString("portfolio_label"),
+                    unsharedEvIndex = o.getDouble("unshared_ev_index"),
+                    createdAtIso = o.getString("created_at_iso")
+                )
+            }
+        }.getOrElse { emptyList() }
+    }
+
+    private fun persistSavedTickets(list: List<SavedTicket>) {
+        val arr = JSONArray()
+        for (t in list) {
+            arr.put(JSONObject().apply {
+                put("id", t.id)
+                put("game_key", t.game.key)
+                put("target_draw_number", t.targetDrawNumber)
+                put("target_draw_date", t.targetDrawDate)
+                put("main_numbers", JSONArray(t.mainNumbers))
+                if (t.powerball != null) put("powerball", t.powerball) else put("powerball", JSONObject.NULL)
+                put("portfolio_label", t.portfolioLabel)
+                put("unshared_ev_index", t.unsharedEvIndex)
+                put("created_at_iso", t.createdAtIso)
+            })
+        }
+        savedTicketsFile.writeText(arr.toString())
+    }
+}

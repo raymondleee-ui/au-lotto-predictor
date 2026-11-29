@@ -1,0 +1,181 @@
+package au.lotto.predictor
+
+import au.lotto.predictor.data.LottoLiveService
+import au.lotto.predictor.data.LottoRepository
+import au.lotto.predictor.domain.DrawRecord
+import au.lotto.predictor.domain.GameType
+import au.lotto.predictor.domain.evaluatePrizeDivision
+import au.lotto.predictor.engine.PredictionEngine
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.DayOfWeek
+import java.time.LocalDate
+import kotlin.math.abs
+
+class PredictionEngineTest {
+
+    @Test
+    fun exactSumDistributionMatchesTheoryForAllPoolShapes() {
+        val cases = listOf(
+            Triple(35, 7, Pair(100, 152)) to 126.0,
+            Triple(47, 7, Pair(133, 203)) to 168.0,
+            Triple(45, 6, Pair(106, 170)) to 138.0,
+            Triple(44, 7, Pair(125, 190)) to 157.5
+        )
+        for ((shape, expectedMean) in cases) {
+            val (poolMax, drawK, expectedGate) = shape
+            val (sums, pmf) = PredictionEngine.exactSumPmf(poolMax, drawK)
+            assertEquals(1.0, pmf.sum(), 1e-6)
+            val mean = sums.indices.sumOf { sums[it] * pmf[it] }
+            assertTrue(abs(mean - expectedMean) < 1e-6)
+            assertEquals(expectedGate, PredictionEngine.sumQuantiles15to85(poolMax, drawK))
+        }
+    }
+
+    @Test
+    fun htmlParserParsesAllFiveOfficialGames() {
+        val service = LottoLiveService()
+
+        val pbRows = service.parseLottolyzerPage(
+            "<table><tr><td>1593</td><td>2026-11-26</td><td>18,19,24,25,31,32,34</td><td>8</td></tr></table>",
+            GameType.POWERBALL
+        )
+        assertEquals(1, pbRows.size)
+        assertEquals(8, pbRows[0].powerball)
+
+        val ozRows = service.parseLottolyzerPage(
+            "<table><tr><td>1710</td><td>2026-11-24</td><td>5,7,19,24,29,35,36</td><td>1,4,33</td></tr></table>",
+            GameType.OZ_LOTTO
+        )
+        assertEquals(1, ozRows.size)
+        assertEquals(listOf(1, 4, 33), ozRows[0].suppNumbers)
+        assertNull(ozRows[0].powerball)
+
+        val satRows = service.parseLottolyzerPage(
+            "<table><tr><td>4733</td><td>2026-11-28</td><td>8,14,24,28,33,42</td><td>7,39</td></tr></table>",
+            GameType.SATURDAY_LOTTO
+        )
+        assertEquals(1, satRows.size)
+        assertEquals(listOf(8, 14, 24, 28, 33, 42), satRows[0].mainNumbers)
+        assertEquals(listOf(7, 39), satRows[0].suppNumbers)
+
+        val wfRows = service.parseLottolyzerPage(
+            "<table><tr><td>4787</td><td>2026-11-27</td><td>8,11,19,29,31,35</td><td>23,26</td></tr></table>",
+            GameType.WEEKDAY_WINDFALL
+        )
+        assertEquals(1, wfRows.size)
+        assertEquals(6, wfRows[0].mainNumbers.size)
+        assertEquals(2, wfRows[0].suppNumbers.size)
+
+        val sflRows = service.parseLottolyzerPage(
+            "<table><tr><td>4133</td><td>2026-11-29</td><td>8,21,22,25,36,38,44</td><td>35,41</td></tr></table>",
+            GameType.SET_FOR_LIFE
+        )
+        assertEquals(1, sflRows.size)
+        assertEquals(7, sflRows[0].mainNumbers.size)
+        assertEquals(2, sflRows[0].suppNumbers.size)
+    }
+
+    @Test
+    fun drawScheduleHandlesSaturdayStepTwoAndMultiWeekdayGames() {
+        val (satNum, satDate) = PredictionEngine.nextDrawTarget(
+            4733, "2026-11-28", GameType.SATURDAY_LOTTO.drawDays, GameType.SATURDAY_LOTTO.drawNumberStep
+        )
+        assertEquals(4735, satNum)
+        assertEquals("2026-12-05", satDate)
+
+        // Friday -> Monday (+3 days)
+        val (wfMonNum, wfMonDate) = PredictionEngine.nextDrawTarget(
+            4787, "2026-11-27", GameType.WEEKDAY_WINDFALL.drawDays, GameType.WEEKDAY_WINDFALL.drawNumberStep
+        )
+        assertEquals(4788, wfMonNum)
+        assertEquals("2026-11-30", wfMonDate)
+
+        // Monday -> Wednesday (+2 days)
+        val (wfWedNum, wfWedDate) = PredictionEngine.nextDrawTarget(
+            4788, "2026-11-30", GameType.WEEKDAY_WINDFALL.drawDays, GameType.WEEKDAY_WINDFALL.drawNumberStep
+        )
+        assertEquals(4789, wfWedNum)
+        assertEquals("2026-12-02", wfWedDate)
+
+        // Set for Life -> Daily (+1 day)
+        val (sflNum, sflDate) = PredictionEngine.nextDrawTarget(
+            4133, "2026-11-29", GameType.SET_FOR_LIFE.drawDays, GameType.SET_FOR_LIFE.drawNumberStep
+        )
+        assertEquals(4134, sflNum)
+        assertEquals("2026-11-30", sflDate)
+    }
+
+    @Test
+    fun weeklyProgressionGeneratesValidSixAndSevenBallPortfolios() = runTest {
+        val baseDraws = (1..60).map { idx ->
+            val start = (idx * 3) % 35 + 1
+            val balls = (0 until 6).map { ((start + it * 6 - 1) % 45) + 1 }.distinct().sorted().toMutableList()
+            var candidate = 1
+            while (balls.size < 6) {
+                if (candidate !in balls) balls.add(candidate)
+                candidate++
+            }
+            balls.sort()
+            val supp = (1..45).filter { it !in balls }.take(2)
+            DrawRecord(4613 + idx * 2, LocalDate.of(2025, 10, 4).plusWeeks(idx.toLong()).toString(), balls, supp, null)
+        }
+        val posteriors = PredictionEngine.fitCausalPosteriors(baseDraws, GameType.SATURDAY_LOTTO)
+        assertEquals(6.0, posteriors.mainProbs.sum(), 1e-4)
+
+        val bundle = PredictionEngine.generatePortfolios(
+            draws = baseDraws,
+            game = GameType.SATURDAY_LOTTO,
+            mainProbs = posteriors.mainProbs,
+            pbProbs = null,
+            candidateCount = 20_000,
+            antiCrowdStrength = 2.0,
+            randomSeed = 99L
+        )
+        assertEquals(5, bundle.smartJackpotTop5.size)
+        assertEquals(7, bundle.systemPoolA.size)
+        assertEquals(8, bundle.systemPoolB.size)
+        for (t in bundle.smartJackpotTop5) {
+            assertEquals(6, t.mainNumbers.size)
+            assertEquals(t.mainNumbers.sorted(), t.mainNumbers)
+            assertTrue(t.sum in 106..170)
+            assertNull(t.powerball)
+        }
+    }
+
+    @Test
+    fun australianPrizeDivisionGradingCoversAllFiveGames() {
+        val ozDraw = DrawRecord(1710, "2026-11-24", listOf(5, 7, 19, 24, 29, 35, 36), listOf(1, 4, 33), null)
+        assertEquals(1, evaluatePrizeDivision(listOf(5, 7, 19, 24, 29, 35, 36), null, ozDraw, GameType.OZ_LOTTO).division)
+        assertEquals(7, evaluatePrizeDivision(listOf(5, 7, 19, 1, 40, 41, 42), null, ozDraw, GameType.OZ_LOTTO).division)
+
+        val pbDraw = DrawRecord(1593, "2026-11-26", listOf(18, 19, 24, 25, 31, 32, 34), emptyList(), 8)
+        assertEquals(1, evaluatePrizeDivision(listOf(18, 19, 24, 25, 31, 32, 34), 8, pbDraw, GameType.POWERBALL).division)
+        assertEquals(9, evaluatePrizeDivision(listOf(18, 19, 1, 2, 3, 4, 5), 8, pbDraw, GameType.POWERBALL).division)
+
+        // Saturday Lotto vs Weekday Windfall Div 6 rule difference
+        val sixBallDraw = DrawRecord(4733, "2026-11-28", listOf(8, 14, 24, 28, 33, 42), listOf(7, 39), null)
+        assertEquals(6, evaluatePrizeDivision(listOf(8, 14, 24, 1, 2, 3), null, sixBallDraw, GameType.SATURDAY_LOTTO).division)
+        assertNull(evaluatePrizeDivision(listOf(8, 14, 24, 1, 2, 3), null, sixBallDraw, GameType.WEEKDAY_WINDFALL).division)
+        assertEquals(6, evaluatePrizeDivision(listOf(8, 7, 39, 1, 2, 3), null, sixBallDraw, GameType.WEEKDAY_WINDFALL).division)
+
+        val sflDraw = DrawRecord(4133, "2026-11-29", listOf(8, 21, 22, 25, 36, 38, 44), listOf(35, 41), null)
+        assertEquals(1, evaluatePrizeDivision(listOf(8, 21, 22, 25, 36, 38, 44), null, sflDraw, GameType.SET_FOR_LIFE).division)
+        assertEquals(8, evaluatePrizeDivision(listOf(8, 21, 22, 35, 1, 2, 3), null, sflDraw, GameType.SET_FOR_LIFE).division)
+    }
+
+    @Test
+    fun cloudFeedRepoShorthandNormalizesToRawGithubUrl() {
+        assertEquals(
+            "https://raw.githubusercontent.com/alice/au-lotto/main/outputs/cloud_predictions.json",
+            LottoRepository.normalizeCloudFeedInput("alice/au-lotto")
+        )
+        assertEquals(
+            "https://raw.githubusercontent.com/alice/au-lotto/main/outputs/cloud_predictions.json",
+            LottoRepository.normalizeCloudFeedInput("https://github.com/alice/au-lotto")
+        )
+    }
+}

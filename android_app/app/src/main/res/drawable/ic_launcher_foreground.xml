@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Subtle golden lucky aura halo -->
+    <path android:pathData="M54,18 A36,36 0 1,1 53.99,18 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="54"
+                android:centerY="54"
+                android:gradientRadius="36"
+                android:startColor="#4DFBBF24"
+                android:endColor="#00FBBF24" />
+        </aapt:attr>
+    </path>
+
+    <!-- Stylized 4-leaf golden-emerald clover centered in safe zone (24..84) -->
+    <!-- Top leaf -->
+    <path android:pathData="M54,52 C44,44 43,29 54,29 C65,29 64,44 54,52 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="46"
+                android:startY="30"
+                android:endX="62"
+                android:endY="52"
+                android:startColor="#34D399"
+                android:endColor="#059669" />
+        </aapt:attr>
+    </path>
+    <!-- Bottom leaf -->
+    <path android:pathData="M54,54 C64,62 65,77 54,77 C43,77 44,62 54,54 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="46"
+                android:startY="54"
+                android:endX="62"
+                android:endY="76"
+                android:startColor="#34D399"
+                android:endColor="#047857" />
+        </aapt:attr>
+    </path>
+    <!-- Left leaf -->
+    <path android:pathData="M53,53 C45,63 30,64 30,53 C30,42 45,43 53,53 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="30"
+                android:startY="45"
+                android:endX="52"
+                android:endY="61"
+                android:startColor="#6EE7B7"
+                android:endColor="#059669" />
+        </aapt:attr>
+    </path>
+    <!-- Right leaf -->
+    <path android:pathData="M55,53 C63,43 78,42 78,53 C78,64 63,63 55,53 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="56"
+                android:startY="45"
+                android:endX="76"
+                android:endY="61"
+                android:startColor="#34D399"
+                android:endColor="#047857" />
+        </aapt:attr>
+    </path>
+
+    <!-- Stem -->
+    <path
+        android:pathData="M53,54 Q52,69 44,79"
+        android:strokeWidth="2.8"
+        android:strokeLineCap="round"
+        android:strokeColor="#FBBF24" />
+
+    <!-- Glossy Golden Lucky Ball badge at center-right -->
+    <path android:pathData="M65,54 A13,13 0 1,1 64.99,54 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="60"
+                android:centerY="61"
+                android:gradientRadius="16"
+                android:startColor="#FEF08A"
+                android:centerColor="#F59E0B"
+                android:endColor="#B45309" />
+        </aapt:attr>
+    </path>
+    <!-- Specular shine dot on ball -->
+    <path
+        android:fillColor="#B3FFFFFF"
+        android:pathData="M60.5,58.5 A3.2,2.2 -30 1,1 60.49,58.5 Z" />
+
+    <!-- Four-point star sparkles -->
+    <path
+        android:fillColor="#FEF08A"
+        android:pathData="M34,30 L35.4,34.6 L40,36 L35.4,37.4 L34,42 L32.6,37.4 L28,36 L32.6,34.6 Z" />
+    <path
+        android:fillColor="#FDE047"
+        android:pathData="M75,33 L76,36 L79,37 L76,38 L75,41 L74,38 L71,37 L74,36 Z" />
+</vector>
