@@ -57,7 +57,7 @@ data class LottoUiState(
     val savedTickets: List<SavedTicket> = emptyList(),
     val lastSyncIso: String? = null,
     val cloudLabel: String = "Cloud 100% Sweep",
-    val cloudFeedUrl: String = "",
+    val cloudFeedUrl: String = LottoRepository.DEFAULT_CLOUD_FEED_URL,
     val antiCrowdStrength: Float = 2.0f,
     val statusBanner: String? = null
 )

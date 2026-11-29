@@ -41,6 +41,9 @@ class LottoRepository(
     private val prefs = context.getSharedPreferences("au_lotto_prefs", Context.MODE_PRIVATE)
 
     companion object {
+        const val DEFAULT_CLOUD_FEED_URL =
+            "https://raw.githubusercontent.com/raymondleee-ui/au-lotto-predictor/main/outputs/cloud_predictions.json"
+
         fun normalizeCloudFeedInput(rawInput: String): String {
             val trimmed = rawInput.trim().removeSuffix("/")
             if (trimmed.isEmpty()) return ""
@@ -57,7 +60,8 @@ class LottoRepository(
         }
     }
 
-    fun getCloudFeedUrl(): String = prefs.getString("cloud_feed_url", "") ?: ""
+    fun getCloudFeedUrl(): String =
+        prefs.getString("cloud_feed_url", DEFAULT_CLOUD_FEED_URL) ?: DEFAULT_CLOUD_FEED_URL
 
     suspend fun saveCloudFeedUrl(rawInput: String): String = withContext(Dispatchers.IO) {
         val normalized = normalizeCloudFeedInput(rawInput)
