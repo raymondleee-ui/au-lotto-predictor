@@ -192,13 +192,24 @@ def test_five_game_cloud_predictions_exhaustive() -> None:
         assert len(pf["wide_wheel_8"]) == 8
         assert len(pf["system_pool_a"]) == spec.main_count + 1
         assert len(pf["system_pool_b"]) == spec.main_count + 2
+        max_sys_high = 2 if spec.main_max <= 35 else 4
         for sp_key in ("system_pool_a", "system_pool_b"):
             sp = pf[sp_key]
             assert sp == sorted(set(sp))
             diffs = [sp[k + 1] - sp[k] for k in range(len(sp) - 1)]
             has_run3 = any(diffs[k] == 1 and diffs[k + 1] == 1 for k in range(len(diffs) - 1))
             assert not has_run3, f"{gkey}.{sp_key} contains 3-in-a-row run: {sp}"
+            assert sum(1 for x in sp if x <= 12) >= 1
+            assert sum(1 for x in sp if 13 <= x <= 31) >= 2
+            assert sum(1 for x in sp if x >= 32) <= max_sys_high, f"{gkey}.{sp_key} high overload: {sp}"
         max_ov = 3 if spec.main_count >= 7 else 2
+        max_line_high = 2 if spec.main_max <= 35 else 3
+        for pname in ("smart_jackpot_top5", "balanced_posterior_top5", "wide_wheel_8"):
+            for t in pf[pname]:
+                nums = t["main_numbers"]
+                assert 1 <= sum(1 for x in nums if x <= 12) <= 3
+                assert sum(1 for x in nums if 13 <= x <= 31) >= 2
+                assert sum(1 for x in nums if x >= 32) <= max_line_high, f"{gkey}.{pname} high overload: {nums}"
         for pname in ("smart_jackpot_top5", "balanced_posterior_top5"):
             tickets = pf[pname]
             for i, t in enumerate(tickets):

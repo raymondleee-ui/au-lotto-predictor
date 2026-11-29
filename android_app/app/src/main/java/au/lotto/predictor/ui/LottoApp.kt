@@ -774,6 +774,18 @@ private fun HotAndRareStatsScreen(
             }
         }
 
+        if (sortMode == BallSortMode.OVERDUE) {
+            item {
+                Text(
+                    text = "Heads up: Lottery balls have no memory — a number missing many draws has the exact same chance tonight as any other ball.",
+                    fontSize = 12.sp,
+                    color = GoldAccent,
+                    lineHeight = 16.sp,
+                    modifier = Modifier.padding(horizontal = 2.dp, vertical = 2.dp)
+                )
+            }
+        }
+
         items(sorted, key = { "${showPbBarrel}_${it.ball}" }) { row: BallStats ->
             val poolLabel = when {
                 showPbBarrel -> if (row.crowdWeight < 1.0) "Rare Powerball" else "Popular Powerball"

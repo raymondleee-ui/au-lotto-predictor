@@ -233,4 +233,46 @@ class PredictionEngineTest {
         }
         assertTrue("Different spin seeds should produce varied System pools", pSpin1 != pSpin2)
     }
+
+    @Test
+    fun realisticZoneCapsHoldAcrossGamesAndSystemPools() = runTest {
+        val games = listOf(GameType.POWERBALL, GameType.OZ_LOTTO, GameType.SATURDAY_LOTTO, GameType.SET_FOR_LIFE)
+        for (game in games) {
+            val dk = game.mainCount
+            val m = game.mainMax
+            val dummyDraws = listOf(
+                DrawRecord(
+                    drawNumber = 1000,
+                    drawDate = "2026-11-28",
+                    mainNumbers = (1..dk).toList(),
+                    suppNumbers = emptyList(),
+                    powerball = if (game.pbMax != null) 8 else null
+                )
+            )
+            val probs = DoubleArray(m) { dk.toDouble() / m.toDouble() }
+            val pbProbs = game.pbMax?.let { pbMax -> DoubleArray(pbMax) { 1.0 / pbMax } }
+            val bundle = PredictionEngine.generatePortfolios(
+                game = game,
+                draws = dummyDraws,
+                mainProbs = probs,
+                pbProbs = pbProbs,
+                candidateCount = 16_000,
+                antiCrowdStrength = 2.0,
+                randomSeed = 42L
+            )
+            val maxLineHigh = if (m <= 35) 2 else 3
+            val maxSysHigh = if (m <= 35) 2 else 4
+            for (ticket in bundle.smartJackpotTop5 + bundle.balancedPosteriorTop5 + bundle.wideWheel8) {
+                val nums = ticket.mainNumbers
+                assertTrue("${game.name} line $nums low out of bounds", nums.count { it <= 12 } in 1..3)
+                assertTrue("${game.name} line $nums mid < 2", nums.count { it in 13..31 } >= 2)
+                assertTrue("${game.name} line $nums high > $maxLineHigh", nums.count { it >= 32 } <= maxLineHigh)
+            }
+            for (sysPool in listOf(bundle.systemPoolA, bundle.systemPoolB)) {
+                assertTrue("${game.name} sys $sysPool low < 1", sysPool.count { it <= 12 } >= 1)
+                assertTrue("${game.name} sys $sysPool mid < 2", sysPool.count { it in 13..31 } >= 2)
+                assertTrue("${game.name} sys $sysPool high > $maxSysHigh", sysPool.count { it >= 32 } <= maxSysHigh)
+            }
+        }
+    }
 }

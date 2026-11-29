@@ -662,8 +662,11 @@ object PredictionEngine {
         val m = game.mainMax
         val dk = game.mainCount
         val maxOdd = dk - 2
+        val maxHigh = if (m <= 35) 2 else 3
         val maxOverlap = if (dk >= 7) 3 else 2
         val (q15, q85) = sumQuantiles15to85(m, dk)
+        val meanSum = dk * (m + 1) / 2.0
+        val stdSum = sqrt((dk * (m - dk) * (m + 1)) / 12.0).coerceAtLeast(1.0)
         val cw = crowdBallWeights(m)
         val logP = DoubleArray(m) { ln(mainProbs[it].coerceIn(1e-7, 1.0 - 1e-7)) }
         val minSpan = (0.45 * m).toInt()
@@ -683,7 +686,7 @@ object PredictionEngine {
         }.apply { sort() }
         val humanBaselineCrowd = hSamples[hSamples.size / 2]
 
-        val tiltRaw = DoubleArray(m) { b -> mainProbs[b] / cw[b].pow(0.65) }
+        val tiltRaw = DoubleArray(m) { b -> mainProbs[b] / cw[b].pow(0.42) }
         val tiltSum = tiltRaw.sum()
         val logTilt = DoubleArray(m) { b -> ln((tiltRaw[b] / tiltSum).coerceIn(1e-8, 1.0)) }
 
@@ -692,6 +695,7 @@ object PredictionEngine {
 
         data class ScoredCandidate(
             val balls: IntArray,
+            val highCount: Int,
             val postScore: Double,
             val evObj: Double,
             val relCrowd: Double,
@@ -722,6 +726,9 @@ object PredictionEngine {
                     val span = chosen[dk - 1] - chosen[0]
                     if (span < minSpan) continue
                     var odds = 0
+                    var lowCount = 0
+                    var midCount = 0
+                    var highCount = 0
                     var consec = 0
                     var runLen = 1
                     var maxRun = 1
@@ -731,6 +738,11 @@ object PredictionEngine {
                     for (j in 0 until dk) {
                         val v = chosen[j]
                         if ((v and 1) == 1) odds += 1
+                        when {
+                            v <= 12 -> lowCount += 1
+                            v <= 31 -> midCount += 1
+                            else -> highCount += 1
+                        }
                         if (v in lastSet) reps += 1
                         if (j > 0) {
                             val d = v - chosen[j - 1]
@@ -746,6 +758,7 @@ object PredictionEngine {
                         }
                     }
                     if (odds !in 2..maxOdd || maxRun >= 3 || reps > 2) continue
+                    if (lowCount !in 1..3 || midCount < 2 || highCount > maxHigh) continue
                     val diffMean = diffSum / (dk - 1)
                     val diffVar = (diffSqSum / (dk - 1)) - diffMean * diffMean
                     if (diffVar < 1.0) continue
@@ -760,8 +773,10 @@ object PredictionEngine {
                     rawCrowd *= (1.0 + 0.12 * consec)
                     val rc = rawCrowd / humanBaselineCrowd
                     val evIdx = expectedUnsharedEvIndex(rc, game.winnerCap, game.crowdDensityLambda)
-                    val evObj = lp + antiCrowdStrength * ln(evIdx)
-                    localValid.add(ScoredCandidate(chosen, lp, evObj, rc, evIdx))
+                    val zSum = (sum - meanSum) / stdSum
+                    val realismPen = 0.45 * zSum * zSum
+                    val evObj = lp + (0.58 * antiCrowdStrength) * ln(evIdx) - realismPen
+                    localValid.add(ScoredCandidate(chosen, highCount, lp, evObj, rc, evIdx))
                 }
                 Pair(validSeen, localValid)
             }
@@ -860,9 +875,41 @@ object PredictionEngine {
             }
         }
 
+        fun pickStratifiedSmartTop5(): List<ScoredCandidate> {
+            val sorted = pool.sortedByDescending { it.evObj }
+            val rem = if (m <= 35) mutableMapOf(2 to 3, 1 to 2) else mutableMapOf(2 to 3, 3 to 2)
+            val chosen = mutableListOf<ScoredCandidate>()
+            val chosenSets = mutableListOf<Set<Int>>()
+            val pickedKeys = HashSet<String>()
+            for (sc in sorted) {
+                val left = rem[sc.highCount] ?: 0
+                if (left <= 0) continue
+                val s = sc.balls.toSet()
+                if (chosenSets.all { prev -> s.count { it in prev } <= maxOverlap }) {
+                    chosen.add(sc)
+                    chosenSets.add(s)
+                    pickedKeys.add(sc.balls.joinToString(","))
+                    rem[sc.highCount] = left - 1
+                    if (chosen.size >= 5) return chosen
+                }
+            }
+            for (sc in sorted) {
+                val key = sc.balls.joinToString(",")
+                if (key in pickedKeys) continue
+                val s = sc.balls.toSet()
+                if (chosenSets.all { prev -> s.count { it in prev } <= maxOverlap }) {
+                    chosen.add(sc)
+                    chosenSets.add(s)
+                    pickedKeys.add(key)
+                    if (chosen.size >= 5) return chosen
+                }
+            }
+            return if (chosen.size >= 5) chosen else pickDiverse({ it.evObj }, 5)
+        }
+
         val spinRng = Random(randomSeed xor (antiCrowdStrength * 1000.0).toLong())
-        val sysA = buildBalancedSystemPool(m, dk + 1, mainProbs, cw, antiCrowdStrength, spinRng)
-        val sysB = buildBalancedSystemPool(m, dk + 2, mainProbs, cw, antiCrowdStrength, spinRng)
+        val sysA = buildBalancedSystemPool(m, dk + 1, mainProbs, cw, antiCrowdStrength, spinRng, dk, q15, q85)
+        val sysB = buildBalancedSystemPool(m, dk + 2, mainProbs, cw, antiCrowdStrength, spinRng, dk, q15, q85)
 
         PortfolioBundle(
             game = game,
@@ -874,7 +921,7 @@ object PredictionEngine {
             combinationsEvaluated = candidateCount.toLong(),
             validCombinations = totalValid,
             sumGateRange = Pair(q15, q85),
-            smartJackpotTop5 = toTickets(pickDiverse({ it.evObj }, 5), pbEvOrd),
+            smartJackpotTop5 = toTickets(pickStratifiedSmartTop5(), pbEvOrd),
             balancedPosteriorTop5 = toTickets(pickDiverse({ it.postScore }, 5), pbPostOrd),
             wideWheel8 = toTickets(pickWheel(8), pbEvOrd),
             systemPoolA = sysA,
@@ -888,9 +935,15 @@ object PredictionEngine {
         mainProbs: DoubleArray,
         cw: DoubleArray,
         antiCrowdStrength: Double,
-        rng: Random
+        rng: Random,
+        drawK: Int = 7,
+        q15: Int? = null,
+        q85: Int? = null
     ): List<Int> {
-        val tiltExp = (0.30 * antiCrowdStrength).coerceIn(0.0, 1.15)
+        val (effQ15, effQ85) = if (q15 != null && q85 != null) Pair(q15, q85) else sumQuantiles15to85(poolMax, drawK)
+        val meanSum = drawK * (poolMax + 1) / 2.0
+        val stdSum = sqrt((drawK * (poolMax - drawK) * (poolMax + 1)) / 12.0).coerceAtLeast(1.0)
+        val tiltExp = (0.22 * antiCrowdStrength).coerceIn(0.0, 0.70)
         val rawTilt = DoubleArray(poolMax) { b -> mainProbs[b] / cw[b].pow(tiltExp) }
         val tiltSum = max(rawTilt.sum(), 1e-9)
         val logTilt = DoubleArray(poolMax) { b -> ln((rawTilt[b] / tiltSum).coerceIn(1e-8, 1.0)) }
@@ -898,9 +951,15 @@ object PredictionEngine {
         val logCw = DoubleArray(poolMax) { b -> ln(max(cw[b], 1e-3)) }
         val minSpan = (0.50 * poolMax).toInt()
         val maxOdd = kPool - 2
+        val minSysHigh = if (poolMax <= 35) 1 else 2
+        val maxSysHigh = if (poolMax <= 35) 2 else if (kPool <= 7) 3 else 4
+        val minSysMid = if (kPool >= 8) 3 else 2
+        val maxSysLow = if (kPool >= 8) 4 else 3
 
         var bestStrict: IntArray? = null
         var bestStrictScore = Double.NEGATIVE_INFINITY
+        var bestZoneFallback: IntArray? = null
+        var bestZoneScore = Double.NEGATIVE_INFINITY
         var bestRelaxed: IntArray? = null
         var bestRelaxedScore = Double.NEGATIVE_INFINITY
         val scoresBuf = DoubleArray(poolMax)
@@ -914,13 +973,22 @@ object PredictionEngine {
             chosen.sort()
 
             var odds = 0
+            var lows = 0
+            var mids = 0
+            var highs = 0
             var consecPairs = 0
             var runLen = 1
             var maxRun = 1
             for (j in chosen.indices) {
-                if ((chosen[j] and 1) == 1) odds += 1
+                val v = chosen[j]
+                if ((v and 1) == 1) odds += 1
+                when {
+                    v <= 12 -> lows += 1
+                    v <= 31 -> mids += 1
+                    else -> highs += 1
+                }
                 if (j > 0) {
-                    if (chosen[j] - chosen[j - 1] == 1) {
+                    if (v - chosen[j - 1] == 1) {
                         consecPairs += 1
                         runLen += 1
                         if (runLen > maxRun) maxRun = runLen
@@ -933,16 +1001,29 @@ object PredictionEngine {
             val span = chosen[kPool - 1] - chosen[0]
             var lp = 0.0
             var cwSum = 0.0
+            var ballSum = 0
             for (v in chosen) {
                 lp += logP[v - 1]
                 cwSum += logCw[v - 1]
+                ballSum += v
             }
-            val obj = lp - (0.28 * antiCrowdStrength) * cwSum - 0.15 * consecPairs + rng.nextGaussian() * 0.015
+            val meanSubSum = (ballSum.toDouble() / kPool) * drawK
+            val zSum = (meanSubSum - meanSum) / stdSum
+            val sumPen = 0.35 * zSum * zSum
+            val obj = lp - (0.20 * antiCrowdStrength) * cwSum - 0.15 * consecPairs - sumPen + rng.nextGaussian() * 0.015
 
-            if (consecPairs <= 2 && odds in 2..maxOdd && span >= minSpan) {
+            if (consecPairs <= 2 && odds in 2..maxOdd && span >= minSpan &&
+                lows in 1..maxSysLow && mids >= minSysMid && highs in minSysHigh..maxSysHigh &&
+                meanSubSum >= effQ15 + 6.0 && meanSubSum <= effQ85 - 6.0
+            ) {
                 if (obj > bestStrictScore) {
                     bestStrictScore = obj
                     bestStrict = chosen
+                }
+            } else if (lows >= 1 && mids >= 2 && highs <= maxSysHigh) {
+                if (obj > bestZoneScore) {
+                    bestZoneScore = obj
+                    bestZoneFallback = chosen
                 }
             } else if (obj > bestRelaxedScore) {
                 bestRelaxedScore = obj
@@ -950,7 +1031,7 @@ object PredictionEngine {
             }
         }
 
-        val picked = bestStrict ?: bestRelaxed
+        val picked = bestStrict ?: bestZoneFallback ?: bestRelaxed
         if (picked != null) return picked.toList()
         return (0 until poolMax)
             .sortedByDescending { mainProbs[it] / cw[it].pow(tiltExp) }
