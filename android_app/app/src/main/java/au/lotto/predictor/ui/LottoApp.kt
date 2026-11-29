@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Analytics
@@ -235,7 +236,10 @@ fun LottoAppRoot(viewModel: MainViewModel) {
             containerColor = CardSlate,
             title = { Text("Spin Fresh Lucky Numbers", fontWeight = FontWeight.Bold, color = GoldAccent) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
                     Text(
                         text = "Generates brand-new combinations right on your phone for ${state.selectedGame.displayName}.",
                         fontSize = 13.sp,

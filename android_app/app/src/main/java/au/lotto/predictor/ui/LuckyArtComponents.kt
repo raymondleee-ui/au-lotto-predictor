@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -395,7 +396,10 @@ fun LuckyHowItWorksDialog(onDismiss: () -> Unit) {
             )
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
                 GuideRow(
                     title = "1. Every ball has an equal draw chance",
                     body = "Our audits prove Australian lotto barrels are fair. No app can predict exact winning balls — every combination has the same odds of winning."
@@ -409,8 +413,8 @@ fun LuckyHowItWorksDialog(onDismiss: () -> Unit) {
                     body = "• Smart Jackpot: Best 5 balanced lines with bigger jackpot share.\n• Classic Mix: 5 smooth lines across the full number pool.\n• Wide Net (8): 8 lines spread wide to catch more small & mid prizes."
                 )
                 GuideRow(
-                    title = "Ball Colors",
-                    body = "Green = Rare High (32+) · Blue = Classic (1–31) · Gold = Powerball · Grey B# = Bonus/Supp"
+                    title = "4. Ball Colors",
+                    body = "• Green = Rare High Numbers (32+)\n• Blue = Classic Birthday Numbers (1–31)\n• Gold = Powerball Number\n• Grey (B#) = Supplementary Bonus Ball"
                 )
             }
         },
