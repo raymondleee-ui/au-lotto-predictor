@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
-  "generated_at_utc": "2026-11-29T13:06:25+00:00",
+  "generated_at_utc": "2026-11-29T13:40:22+00:00",
   "engine_label": "Cloud Nightly 100% Exhaustive + 5-Model AI",
-  "total_runtime_seconds": 162.0,
+  "total_runtime_seconds": 117.75,
   "games": {
     "powerball": {
       "game_key": "powerball",
@@ -479,7 +479,7 @@
       "total_combinations_evaluated": 6724520,
       "full_tickets_evaluated": 134490400,
       "structurally_valid_combinations": 3393806,
-      "sweep_seconds": 0.52,
+      "sweep_seconds": 0.15,
       "sum_gate_q15_q85": [
         100,
         152
@@ -523,7 +523,7 @@
       ],
       "pb_posteriors": [
         0.051863,
-        0.060945,
+        0.060944,
         0.045303,
         0.068302,
         0.038568,
@@ -1478,7 +1478,7 @@
       "total_combinations_evaluated": 62891499,
       "full_tickets_evaluated": 62891499,
       "structurally_valid_combinations": 34638707,
-      "sweep_seconds": 4.46,
+      "sweep_seconds": 1.32,
       "sum_gate_q15_q85": [
         133,
         203
@@ -1511,7 +1511,7 @@
         0.154892,
         0.162978,
         0.110326,
-        0.171135,
+        0.171134,
         0.15298,
         0.139087,
         0.149175,
@@ -2406,7 +2406,7 @@
       "total_combinations_evaluated": 8145060,
       "full_tickets_evaluated": 8145060,
       "structurally_valid_combinations": 4313896,
-      "sweep_seconds": 0.64,
+      "sweep_seconds": 0.18,
       "sum_gate_q15_q85": [
         106,
         170
@@ -3312,7 +3312,7 @@
       "total_combinations_evaluated": 8145060,
       "full_tickets_evaluated": 8145060,
       "structurally_valid_combinations": 4315852,
-      "sweep_seconds": 2.39,
+      "sweep_seconds": 0.52,
       "sum_gate_q15_q85": [
         106,
         170
@@ -4249,7 +4249,7 @@
       "total_combinations_evaluated": 38320568,
       "full_tickets_evaluated": 38320568,
       "structurally_valid_combinations": 20765936,
-      "sweep_seconds": 10.66,
+      "sweep_seconds": 2.54,
       "sum_gate_q15_q85": [
         125,
         190
