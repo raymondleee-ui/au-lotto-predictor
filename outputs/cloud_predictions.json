@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
-  "generated_at_utc": "2026-11-29T13:40:22+00:00",
+  "generated_at_utc": "2026-11-29T22:07:01+00:00",
   "engine_label": "Cloud Nightly 100% Exhaustive + 5-Model AI",
-  "total_runtime_seconds": 117.75,
+  "total_runtime_seconds": 77.03,
   "games": {
     "powerball": {
       "game_key": "powerball",
@@ -479,7 +479,7 @@
       "total_combinations_evaluated": 6724520,
       "full_tickets_evaluated": 134490400,
       "structurally_valid_combinations": 3393806,
-      "sweep_seconds": 0.15,
+      "sweep_seconds": 0.55,
       "sum_gate_q15_q85": [
         100,
         152
@@ -523,7 +523,7 @@
       ],
       "pb_posteriors": [
         0.051863,
-        0.060944,
+        0.060945,
         0.045303,
         0.068302,
         0.038568,
@@ -857,23 +857,23 @@
           }
         ],
         "system_pool_a": [
-          17,
+          16,
           22,
-          24,
-          31,
+          25,
+          27,
+          29,
           32,
-          33,
           34,
           35
         ],
         "system_pool_b": [
-          13,
+          8,
+          14,
           17,
-          22,
           24,
-          31,
+          26,
+          28,
           32,
-          33,
           34,
           35
         ]
@@ -1478,7 +1478,7 @@
       "total_combinations_evaluated": 62891499,
       "full_tickets_evaluated": 62891499,
       "structurally_valid_combinations": 34638707,
-      "sweep_seconds": 1.32,
+      "sweep_seconds": 5.19,
       "sum_gate_q15_q85": [
         133,
         203
@@ -1511,7 +1511,7 @@
         0.154892,
         0.162978,
         0.110326,
-        0.171134,
+        0.171135,
         0.15298,
         0.139087,
         0.149175,
@@ -1847,25 +1847,25 @@
           }
         ],
         "system_pool_a": [
-          34,
+          5,
+          13,
           35,
           36,
-          37,
           39,
-          40,
           41,
-          42
+          44,
+          46
         ],
         "system_pool_b": [
+          14,
+          32,
           34,
           35,
-          36,
           37,
           39,
-          40,
           41,
           42,
-          46
+          44
         ]
       }
     },
@@ -2406,7 +2406,7 @@
       "total_combinations_evaluated": 8145060,
       "full_tickets_evaluated": 8145060,
       "structurally_valid_combinations": 4313896,
-      "sweep_seconds": 0.18,
+      "sweep_seconds": 0.61,
       "sum_gate_q15_q85": [
         106,
         170
@@ -2755,21 +2755,21 @@
           }
         ],
         "system_pool_a": [
+          2,
           32,
           34,
-          35,
           37,
-          38,
-          41,
-          42
+          40,
+          43,
+          45
         ],
         "system_pool_b": [
-          32,
-          34,
+          13,
+          20,
+          33,
           35,
-          37,
           38,
-          41,
+          40,
           42,
           45
         ]
@@ -3312,7 +3312,7 @@
       "total_combinations_evaluated": 8145060,
       "full_tickets_evaluated": 8145060,
       "structurally_valid_combinations": 4315852,
-      "sweep_seconds": 0.52,
+      "sweep_seconds": 1.92,
       "sum_gate_q15_q85": [
         106,
         170
@@ -3661,22 +3661,22 @@
           }
         ],
         "system_pool_a": [
-          35,
+          16,
+          32,
+          34,
           36,
-          37,
+          39,
           41,
-          42,
-          43,
-          44
+          45
         ],
         "system_pool_b": [
+          18,
+          32,
           35,
-          36,
           37,
+          39,
           41,
-          42,
           43,
-          44,
           45
         ]
       }
@@ -4249,7 +4249,7 @@
       "total_combinations_evaluated": 38320568,
       "full_tickets_evaluated": 38320568,
       "structurally_valid_combinations": 20765936,
-      "sweep_seconds": 2.54,
+      "sweep_seconds": 9.61,
       "sum_gate_q15_q85": [
         125,
         190
@@ -4615,24 +4615,24 @@
           }
         ],
         "system_pool_a": [
+          3,
           32,
-          35,
+          34,
           36,
-          38,
-          39,
+          37,
           40,
-          41,
+          42,
           44
         ],
         "system_pool_b": [
+          13,
+          18,
           32,
+          34,
           35,
-          36,
           38,
-          39,
           40,
           41,
-          42,
           44
         ]
       }

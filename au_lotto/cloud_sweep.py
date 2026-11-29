@@ -68,6 +68,45 @@ def _estimate_human_baseline(
     return float(np.median(np.prod(crowd_w[h_picks], axis=1)))
 
 
+def _select_balanced_system_pool(
+    k_pool: int,
+    pool_max: int,
+    p_main: np.ndarray,
+    crowd_w: np.ndarray,
+    target_draw: int,
+) -> list[int]:
+    """Select an anti-crowd System pool free of >=3 consecutive runs and tight clusters."""
+    rng = np.random.default_rng(RANDOM_SEED + target_draw * 37 + k_pool)
+    tilt = p_main / np.power(crowd_w, 0.60)
+    tilt /= np.sum(tilt)
+    log_tilt = np.log(np.clip(tilt, 1e-8, 1.0))[None, :]
+    n_trials = 15_000
+    gumbel = -np.log(-np.log(np.clip(rng.random((n_trials, pool_max)), 1e-9, 1.0 - 1e-9)))
+    cands = np.sort(np.argpartition(log_tilt + gumbel * 1.15, -k_pool, axis=1)[:, -k_pool:] + 1, axis=1)
+    cands = np.unique(cands, axis=0)
+
+    diffs = np.diff(cands, axis=1)
+    has_run3 = ((diffs[:, :-1] == 1) & (diffs[:, 1:] == 1)).any(axis=1)
+    consec_pairs = (diffs == 1).sum(axis=1)
+    odds = (cands % 2 == 1).sum(axis=1)
+    spans = cands[:, -1] - cands[:, 0]
+    min_span = int(0.50 * pool_max)
+
+    valid_mask = (~has_run3) & (consec_pairs <= 2) & (odds >= 2) & (odds <= k_pool - 2) & (spans >= min_span)
+    pool = cands[valid_mask]
+    pool_consec = consec_pairs[valid_mask]
+    if len(pool) == 0:
+        pool = cands[~has_run3] if np.any(~has_run3) else cands
+        pool_consec = (np.diff(pool, axis=1) == 1).sum(axis=1)
+
+    log_p = np.log(np.clip(p_main, 1e-7, 1.0 - 1e-7))
+    log_cw = np.log(np.maximum(crowd_w, 1e-3))
+    jitter = rng.normal(0.0, 0.015, size=len(pool))
+    scores = np.sum(log_p[pool - 1], axis=1) - 0.55 * np.sum(log_cw[pool - 1], axis=1) - 0.15 * pool_consec + jitter
+    best_idx = int(np.argmax(scores))
+    return [int(x) for x in pool[best_idx]]
+
+
 def exhaustive_game_sweep(
     spec: GameSpec,
     modern_df: pd.DataFrame,
@@ -264,13 +303,14 @@ def exhaustive_game_sweep(
             )
         return out
 
-    ball_ev_scores = p_main / np.power(crowd_w, 0.55)
-    ball_ev_ord = (np.argsort(ball_ev_scores)[::-1] + 1).tolist()
+    target_draw_num = int(audit["upcoming_target"]["draw_number"])
+    sys_pool_a = _select_balanced_system_pool(draw_k + 1, pool_max, p_main, crowd_w, target_draw_num)
+    sys_pool_b = _select_balanced_system_pool(draw_k + 2, pool_max, p_main, crowd_w, target_draw_num)
 
     return {
         "game_key": spec.key,
         "game_name": spec.name,
-        "target_draw": int(audit["upcoming_target"]["draw_number"]),
+        "target_draw": target_draw_num,
         "target_date": str(audit["upcoming_target"]["draw_date"]),
         "latest_draw": audit["latest_draw"],
         "recent_draws": [
@@ -294,8 +334,8 @@ def exhaustive_game_sweep(
             "smart_jackpot_top5": _fmt_list(idx_ev, pb_ev_ord),
             "balanced_posterior_top5": _fmt_list(idx_post, pb_post_ord),
             "wide_wheel_8": _fmt_list(idx_wheel, pb_ev_ord),
-            "system_pool_a": sorted(ball_ev_ord[: draw_k + 1]),
-            "system_pool_b": sorted(ball_ev_ord[: draw_k + 2]),
+            "system_pool_a": sys_pool_a,
+            "system_pool_b": sys_pool_b,
         },
     }
 

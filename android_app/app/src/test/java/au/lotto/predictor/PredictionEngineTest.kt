@@ -213,4 +213,24 @@ class PredictionEngineTest {
         assertEquals(1594, parsed[0].drawNumber)
         assertEquals("2026-12-03", parsed[0].drawDate)
     }
+
+    @Test
+    fun systemPoolsAvoidLongConsecutiveRunsAndChangeOnNewSpin() {
+        val m = GameType.POWERBALL.mainMax
+        val probs = DoubleArray(m) { GameType.POWERBALL.mainCount.toDouble() / m.toDouble() }
+        val cw = PredictionEngine.crowdBallWeights(m)
+
+        val pSpin1 = PredictionEngine.buildBalancedSystemPool(m, 8, probs, cw, 2.0, java.util.Random(101L))
+        val pSpin2 = PredictionEngine.buildBalancedSystemPool(m, 8, probs, cw, 2.0, java.util.Random(202L))
+        val pSpin3 = PredictionEngine.buildBalancedSystemPool(m, 9, probs, cw, 2.0, java.util.Random(303L))
+
+        for (pool in listOf(pSpin1, pSpin2, pSpin3)) {
+            assertEquals(pool.sorted(), pool)
+            assertEquals(pool.size, pool.toSet().size)
+            val diffs = (0 until pool.size - 1).map { pool[it + 1] - pool[it] }
+            val hasRun3 = (0 until diffs.size - 1).any { diffs[it] == 1 && diffs[it + 1] == 1 }
+            assertTrue("Pool $pool must not have >=3 consecutive numbers", !hasRun3)
+        }
+        assertTrue("Different spin seeds should produce varied System pools", pSpin1 != pSpin2)
+    }
 }

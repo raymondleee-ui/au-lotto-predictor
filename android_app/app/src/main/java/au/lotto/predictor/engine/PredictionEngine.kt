@@ -860,9 +860,9 @@ object PredictionEngine {
             }
         }
 
-        val ballEvScores = (0 until m).sortedByDescending { mainProbs[it] / cw[it].pow(0.55) }
-        val sysA = ballEvScores.take(dk + 1).map { it + 1 }.sorted()
-        val sysB = ballEvScores.take(dk + 2).map { it + 1 }.sorted()
+        val spinRng = Random(randomSeed xor (antiCrowdStrength * 1000.0).toLong())
+        val sysA = buildBalancedSystemPool(m, dk + 1, mainProbs, cw, antiCrowdStrength, spinRng)
+        val sysB = buildBalancedSystemPool(m, dk + 2, mainProbs, cw, antiCrowdStrength, spinRng)
 
         PortfolioBundle(
             game = game,
@@ -880,6 +880,83 @@ object PredictionEngine {
             systemPoolA = sysA,
             systemPoolB = sysB
         )
+    }
+
+    fun buildBalancedSystemPool(
+        poolMax: Int,
+        kPool: Int,
+        mainProbs: DoubleArray,
+        cw: DoubleArray,
+        antiCrowdStrength: Double,
+        rng: Random
+    ): List<Int> {
+        val tiltExp = (0.30 * antiCrowdStrength).coerceIn(0.0, 1.15)
+        val rawTilt = DoubleArray(poolMax) { b -> mainProbs[b] / cw[b].pow(tiltExp) }
+        val tiltSum = max(rawTilt.sum(), 1e-9)
+        val logTilt = DoubleArray(poolMax) { b -> ln((rawTilt[b] / tiltSum).coerceIn(1e-8, 1.0)) }
+        val logP = DoubleArray(poolMax) { b -> ln(mainProbs[b].coerceIn(1e-7, 1.0 - 1e-7)) }
+        val logCw = DoubleArray(poolMax) { b -> ln(max(cw[b], 1e-3)) }
+        val minSpan = (0.50 * poolMax).toInt()
+        val maxOdd = kPool - 2
+
+        var bestStrict: IntArray? = null
+        var bestStrictScore = Double.NEGATIVE_INFINITY
+        var bestRelaxed: IntArray? = null
+        var bestRelaxedScore = Double.NEGATIVE_INFINITY
+        val scoresBuf = DoubleArray(poolMax)
+
+        for (trial in 0 until 4_000) {
+            for (b in 0 until poolMax) {
+                scoresBuf[b] = logTilt[b] - 1.15 * ln(-ln(rng.nextDouble().coerceIn(1e-9, 1.0 - 1e-9)))
+            }
+            val chosen = topKIndices(scoresBuf, kPool)
+            for (j in chosen.indices) chosen[j] += 1
+            chosen.sort()
+
+            var odds = 0
+            var consecPairs = 0
+            var runLen = 1
+            var maxRun = 1
+            for (j in chosen.indices) {
+                if ((chosen[j] and 1) == 1) odds += 1
+                if (j > 0) {
+                    if (chosen[j] - chosen[j - 1] == 1) {
+                        consecPairs += 1
+                        runLen += 1
+                        if (runLen > maxRun) maxRun = runLen
+                    } else {
+                        runLen = 1
+                    }
+                }
+            }
+            if (maxRun >= 3) continue
+            val span = chosen[kPool - 1] - chosen[0]
+            var lp = 0.0
+            var cwSum = 0.0
+            for (v in chosen) {
+                lp += logP[v - 1]
+                cwSum += logCw[v - 1]
+            }
+            val obj = lp - (0.28 * antiCrowdStrength) * cwSum - 0.15 * consecPairs + rng.nextGaussian() * 0.015
+
+            if (consecPairs <= 2 && odds in 2..maxOdd && span >= minSpan) {
+                if (obj > bestStrictScore) {
+                    bestStrictScore = obj
+                    bestStrict = chosen
+                }
+            } else if (obj > bestRelaxedScore) {
+                bestRelaxedScore = obj
+                bestRelaxed = chosen
+            }
+        }
+
+        val picked = bestStrict ?: bestRelaxed
+        if (picked != null) return picked.toList()
+        return (0 until poolMax)
+            .sortedByDescending { mainProbs[it] / cw[it].pow(tiltExp) }
+            .take(kPool)
+            .map { it + 1 }
+            .sorted()
     }
 
     private fun topKIndices(scores: DoubleArray, k: Int): IntArray {
