@@ -275,4 +275,20 @@ class PredictionEngineTest {
             }
         }
     }
+
+    @Test
+    fun sydneyTimezoneFormattingConvertsUtcAndOffsetsCleanly() {
+        assertEquals(
+            "30 Nov 2026, 10:22 AM AEDT",
+            LottoRepository.formatSydneyDateTime("2026-11-29T23:22:41.187243Z")
+        )
+        assertEquals(
+            "15 Jul 2026, 9:35 PM AEST",
+            LottoRepository.formatSydneyDateTime("2026-07-15T11:35:00Z")
+        )
+        assertEquals(
+            "30 Nov 2026, 9:53 AM AEDT",
+            LottoRepository.formatSydneyDateTime("2026-11-30T09:53:07+11:00")
+        )
+    }
 }

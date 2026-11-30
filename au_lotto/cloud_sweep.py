@@ -9,6 +9,7 @@ import math
 import time
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
@@ -523,6 +524,7 @@ def run_all_games_cloud_sweep(
     cloud_payload = {
         "schema_version": 2,
         "generated_at_utc": dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat(),
+        "generated_at_sydney": dt.datetime.now(ZoneInfo("Australia/Sydney")).replace(microsecond=0).isoformat(),
         "engine_label": "Cloud Nightly 100% Exhaustive + 5-Model AI",
         "total_runtime_seconds": round(time.perf_counter() - t_start, 2),
         "games": games_out,

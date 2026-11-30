@@ -7,6 +7,7 @@ import java.io.InputStreamReader
 import java.net.HttpURLConnection
 import java.net.URL
 import java.time.LocalDate
+import java.time.ZoneId
 
 /**
  * Fetches incremental weekly and daily draw results over HTTPS
@@ -122,10 +123,26 @@ class LottoLiveService {
     }
 
     private fun fetchPowerballNetRecent(knownMaxDraw: Int, knownMaxDateIso: String): List<DrawRecord> {
-        val year = LocalDate.now().year
-        val url = "https://www.powerball.net/australia/archive/$year"
-        val html = runCatching { httpGet(url) }.getOrNull() ?: return emptyList()
-        return parsePowerballNetArchive(html, knownMaxDraw, knownMaxDateIso)
+        val sydneyToday = LocalDate.now(ZoneId.of("Australia/Sydney"))
+        val years = if (sydneyToday.monthValue == 1 && sydneyToday.dayOfMonth <= 10) {
+            listOf(sydneyToday.year - 1, sydneyToday.year)
+        } else {
+            listOf(sydneyToday.year)
+        }
+        val merged = linkedMapOf<Int, DrawRecord>()
+        for (yr in years) {
+            val url = "https://www.powerball.net/australia/archive/$yr"
+            val html = runCatching { httpGet(url) }.getOrNull() ?: continue
+            val batch = parsePowerballNetArchive(
+                html,
+                knownMaxDraw + merged.size,
+                merged.values.lastOrNull()?.drawDate ?: knownMaxDateIso
+            )
+            for (rec in batch) {
+                merged[rec.drawNumber] = rec
+            }
+        }
+        return merged.values.toList()
     }
 
     private fun httpGet(urlStr: String): String {

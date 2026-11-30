@@ -58,6 +58,7 @@ import au.lotto.predictor.ui.theme.SkyBlueBall
 import au.lotto.predictor.ui.theme.TextPrimary
 import au.lotto.predictor.ui.theme.TextSecondary
 import java.time.LocalDate
+import java.time.ZoneId
 
 @Composable
 fun LuckyHeroHeader(
@@ -188,7 +189,7 @@ fun GameCarouselRow(
     snapshots: Map<GameType, GameSnapshot>,
     onSelect: (GameType) -> Unit
 ) {
-    val today = LocalDate.now()
+    val today = LocalDate.now(ZoneId.of("Australia/Sydney"))
     val todayIso = today.toString()
 
     Row(

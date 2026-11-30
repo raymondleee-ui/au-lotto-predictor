@@ -177,6 +177,8 @@ def test_five_game_cloud_predictions_exhaustive() -> None:
     assert cloud_path.exists(), "Run `python scripts/run_nightly_cloud_sweep.py` first."
     doc = json.loads(cloud_path.read_text(encoding="utf-8"))
     assert doc["schema_version"] == 2
+    syd_ts = doc.get("generated_at_sydney", "")
+    assert syd_ts.endswith("+11:00") or syd_ts.endswith("+10:00"), f"Unexpected generated_at_sydney: {syd_ts}"
     games = doc["games"]
     assert set(games.keys()) == set(ALL_GAMES.keys())
 

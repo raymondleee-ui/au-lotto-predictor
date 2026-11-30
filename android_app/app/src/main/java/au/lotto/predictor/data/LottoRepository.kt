@@ -14,6 +14,12 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.time.Instant
+import java.time.OffsetDateTime
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
+import java.util.Locale
 import java.util.UUID
 
 data class GameSnapshot(
@@ -43,6 +49,31 @@ class LottoRepository(
     companion object {
         const val DEFAULT_CLOUD_FEED_URL =
             "https://raw.githubusercontent.com/raymondleee-ui/au-lotto-predictor/main/outputs/cloud_predictions.json"
+
+        val SYDNEY_ZONE: ZoneId = ZoneId.of("Australia/Sydney")
+        private val SYDNEY_DISPLAY_FMT: DateTimeFormatter =
+            DateTimeFormatter.ofPattern("d MMM yyyy, h:mm a", Locale.ENGLISH)
+
+        fun nowSydneyIso(): String =
+            ZonedDateTime.now(SYDNEY_ZONE).truncatedTo(ChronoUnit.SECONDS).format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
+
+        fun parseIsoEpochMillis(raw: String?): Long {
+            if (raw.isNullOrBlank()) return 0L
+            val instant = runCatching { Instant.parse(raw.trim()) }.getOrNull()
+                ?: runCatching { OffsetDateTime.parse(raw.trim()).toInstant() }.getOrNull()
+                ?: return 0L
+            return instant.toEpochMilli()
+        }
+
+        fun formatSydneyDateTime(raw: String?): String? {
+            if (raw.isNullOrBlank()) return null
+            val instant = runCatching { Instant.parse(raw.trim()) }.getOrNull()
+                ?: runCatching { OffsetDateTime.parse(raw.trim()).toInstant() }.getOrNull()
+                ?: return raw
+            val zdt = instant.atZone(SYDNEY_ZONE)
+            val abbr = if (SYDNEY_ZONE.rules.isDaylightSavings(instant)) "AEDT" else "AEST"
+            return "${zdt.format(SYDNEY_DISPLAY_FMT)} $abbr"
+        }
 
         fun normalizeCloudFeedInput(rawInput: String): String {
             val trimmed = rawInput.trim().removeSuffix("/")
@@ -104,7 +135,7 @@ class LottoRepository(
         RepoState(
             snapshots = snapshots,
             savedTickets = loadSavedTickets(),
-            lastSyncIso = prefs.getString("last_sync_iso", null),
+            lastSyncIso = formatSydneyDateTime(prefs.getString("last_sync_iso", null)),
             cloudLabel = cloudLabel,
             cloudFeedUrl = getCloudFeedUrl()
         )
@@ -165,8 +196,8 @@ class LottoRepository(
         if (newlyAdded > 0) {
             persistMergedDraws(legacyCounts, legacyDraws, drawsByGame)
         }
-        val nowIso = Instant.now().toString()
-        prefs.edit().putString("last_sync_iso", nowIso).apply()
+        val rawNowIso = nowSydneyIso()
+        prefs.edit().putString("last_sync_iso", rawNowIso).apply()
 
         val cloudRoot = loadCloudPredictionsJson(drawsByGame)
         val cloudLabel = buildCloudLabel(cloudRoot)
@@ -185,7 +216,7 @@ class LottoRepository(
             RepoState(
                 snapshots = snapshots,
                 savedTickets = loadSavedTickets(),
-                lastSyncIso = nowIso,
+                lastSyncIso = formatSydneyDateTime(rawNowIso),
                 cloudLabel = cloudLabel,
                 cloudFeedUrl = feedUrl
             ),
@@ -234,7 +265,7 @@ class LottoRepository(
             powerball = pick.powerball,
             portfolioLabel = portfolioLabel,
             unsharedEvIndex = pick.unsharedEvIndex,
-            createdAtIso = Instant.now().toString()
+            createdAtIso = nowSydneyIso()
         )
         current.add(0, entry)
         persistSavedTickets(current)
@@ -401,14 +432,14 @@ class LottoRepository(
         if (!cachedCloudFile.exists()) return bundled
         val cached = runCatching { JSONObject(cachedCloudFile.readText()) }.getOrNull() ?: return bundled
         if (cached.optInt("schema_version", 0) < 2) return bundled
-        val bundledAt = bundled.optString("generated_at_utc", "")
-        val cachedAt = cached.optString("generated_at_utc", "")
+        val bundledEpoch = parseIsoEpochMillis(bundled.optString("generated_at_utc", ""))
+        val cachedEpoch = parseIsoEpochMillis(cached.optString("generated_at_utc", ""))
         // Prefer whichever file targets newer draws or has newer timestamp
         val bundledMaxTarget = maxTargetDraw(bundled)
         val cachedMaxTarget = maxTargetDraw(cached)
         return when {
             cachedMaxTarget > bundledMaxTarget -> cached
-            cachedMaxTarget == bundledMaxTarget && cachedAt >= bundledAt -> cached
+            cachedMaxTarget == bundledMaxTarget && cachedEpoch >= bundledEpoch -> cached
             else -> bundled
         }
     }
@@ -423,9 +454,11 @@ class LottoRepository(
     }
 
     private fun buildCloudLabel(root: JSONObject): String {
-        val gen = root.optString("generated_at_utc", "")
-        val datePart = if (gen.length >= 10) gen.substring(0, 10) else "Latest"
-        return "100% Cloud Scan ($datePart)"
+        val rawTs = root.optString("generated_at_sydney", "").ifBlank {
+            root.optString("generated_at_utc", "")
+        }
+        val formatted = formatSydneyDateTime(rawTs)
+        return "100% Cloud Scan (${formatted ?: "Latest"})"
     }
 
     private fun readJsonFile(file: File): JSONObject {

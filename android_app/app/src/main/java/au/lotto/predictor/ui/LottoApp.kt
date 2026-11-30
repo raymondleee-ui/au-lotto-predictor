@@ -878,8 +878,7 @@ private fun AutoUpdateScreen(
                     )
                     Text(
                         text = "Last Check: ${state.lastSyncIso ?: "Ready offline with full history"}",
-                        fontSize = 11.sp,
-                        fontFamily = FontFamily.Monospace,
+                        fontSize = 12.sp,
                         color = TextSecondary
                     )
                     Spacer(Modifier.height(4.dp))

@@ -10,6 +10,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
@@ -101,10 +102,18 @@ def _parse_lottolyzer_page(html_text: str, spec: GameSpec) -> list[dict[str, Any
     return parsed
 
 
+SYDNEY_TZ = ZoneInfo("Australia/Sydney")
+
+
+def _sydney_today() -> dt.date:
+    """Return today's calendar date in Australia/Sydney (AEDT/AEST)."""
+    return dt.datetime.now(SYDNEY_TZ).date()
+
+
 def fetch_powerball_net_fallback(years: list[int] | None = None) -> pd.DataFrame:
     """Secondary Powerball archive parser from powerball.net/australia/archive/{year}."""
     if years is None:
-        current_year = dt.date.today().year
+        current_year = _sydney_today().year
         years = list(range(2018, current_year + 1))
 
     records: list[dict[str, Any]] = []

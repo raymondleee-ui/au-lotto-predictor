@@ -1,8 +1,9 @@
 {
   "schema_version": 2,
-  "generated_at_utc": "2026-11-29T22:53:06+00:00",
+  "generated_at_utc": "2026-11-30T00:23:56+00:00",
+  "generated_at_sydney": "2026-11-30T11:23:56+11:00",
   "engine_label": "Cloud Nightly 100% Exhaustive + 5-Model AI",
-  "total_runtime_seconds": 79.16,
+  "total_runtime_seconds": 79.44,
   "games": {
     "powerball": {
       "game_key": "powerball",
@@ -479,7 +480,7 @@
       "total_combinations_evaluated": 6724520,
       "full_tickets_evaluated": 134490400,
       "structurally_valid_combinations": 3079143,
-      "sweep_seconds": 0.59,
+      "sweep_seconds": 0.67,
       "sum_gate_q15_q85": [
         100,
         152
@@ -1478,7 +1479,7 @@
       "total_combinations_evaluated": 62891499,
       "full_tickets_evaluated": 62891499,
       "structurally_valid_combinations": 27799110,
-      "sweep_seconds": 5.11,
+      "sweep_seconds": 6.31,
       "sum_gate_q15_q85": [
         133,
         203
@@ -2406,7 +2407,7 @@
       "total_combinations_evaluated": 8145060,
       "full_tickets_evaluated": 8145060,
       "structurally_valid_combinations": 3297284,
-      "sweep_seconds": 0.65,
+      "sweep_seconds": 0.64,
       "sum_gate_q15_q85": [
         106,
         170
@@ -3312,7 +3313,7 @@
       "total_combinations_evaluated": 8145060,
       "full_tickets_evaluated": 8145060,
       "structurally_valid_combinations": 3291908,
-      "sweep_seconds": 1.71,
+      "sweep_seconds": 1.78,
       "sum_gate_q15_q85": [
         106,
         170
@@ -4249,7 +4250,7 @@
       "total_combinations_evaluated": 38320568,
       "full_tickets_evaluated": 38320568,
       "structurally_valid_combinations": 18058791,
-      "sweep_seconds": 10.4,
+      "sweep_seconds": 9.69,
       "sum_gate_q15_q85": [
         125,
         190
