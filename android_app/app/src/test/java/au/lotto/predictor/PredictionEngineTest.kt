@@ -138,10 +138,12 @@ class PredictionEngineTest {
         assertEquals(5, bundle.smartJackpotTop5.size)
         assertEquals(7, bundle.systemPoolA.size)
         assertEquals(8, bundle.systemPoolB.size)
+        val (qLo, qHi) = bundle.sumGateRange
+        assertTrue("Expected widened q08..q92 gate, got $qLo..$qHi", qLo < 106 && qHi > 170)
         for (t in bundle.smartJackpotTop5) {
             assertEquals(6, t.mainNumbers.size)
             assertEquals(t.mainNumbers.sorted(), t.mainNumbers)
-            assertTrue(t.sum in 106..170)
+            assertTrue("Sum ${t.sum} outside $qLo..$qHi", t.sum in qLo..qHi)
             assertNull(t.powerball)
         }
     }
@@ -260,13 +262,21 @@ class PredictionEngineTest {
                 antiCrowdStrength = 2.0,
                 randomSeed = 42L
             )
-            val maxLineHigh = if (m <= 35) 2 else 3
+            val maxLineHigh = if (m <= 35) 2 else 4
             val maxSysHigh = if (m <= 35) 2 else 4
             for (ticket in bundle.smartJackpotTop5 + bundle.balancedPosteriorTop5 + bundle.wideWheel8) {
                 val nums = ticket.mainNumbers
-                assertTrue("${game.name} line $nums low out of bounds", nums.count { it <= 12 } in 1..3)
-                assertTrue("${game.name} line $nums mid < 2", nums.count { it in 13..31 } >= 2)
-                assertTrue("${game.name} line $nums high > $maxLineHigh", nums.count { it >= 32 } <= maxLineHigh)
+                val lowC = nums.count { it <= 12 }
+                val midC = nums.count { it in 13..31 }
+                val highC = nums.count { it >= 32 }
+                assertTrue("${game.name} line $nums high > $maxLineHigh", highC <= maxLineHigh)
+                if (m <= 35) {
+                    assertTrue("${game.name} PB $nums zone bad", lowC in 1..4 && midC >= 2)
+                } else if (highC == 4) {
+                    assertTrue("${game.name} 4-high $nums zone bad", lowC in 0..(dk - 5) && midC >= 1)
+                } else {
+                    assertTrue("${game.name} line $nums zone bad", lowC in 1..3 && midC >= 2)
+                }
             }
             for (sysPool in listOf(bundle.systemPoolA, bundle.systemPoolB)) {
                 assertTrue("${game.name} sys $sysPool low < 1", sysPool.count { it <= 12 } >= 1)
@@ -274,6 +284,11 @@ class PredictionEngineTest {
                 assertTrue("${game.name} sys $sysPool high > $maxSysHigh", sysPool.count { it >= 32 } <= maxSysHigh)
             }
         }
+        for (g in GameType.entries) {
+            assertEquals(1.0, PredictionEngine.empiricalHighProbs(g).sum(), 1e-6)
+        }
+        val ozQuotas = PredictionEngine.sampleHighQuotas(GameType.OZ_LOTTO, 50, 0.3, java.util.Random(7L))
+        assertTrue("OZ Lotto spins should produce 4-high lines: $ozQuotas", (ozQuotas[4] ?: 0) > 0)
     }
 
     @Test

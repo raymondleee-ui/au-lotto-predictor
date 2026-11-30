@@ -122,24 +122,65 @@ object PredictionEngine {
         return Pair(sums, pmf)
     }
 
-    fun sumQuantiles15to85(poolMax: Int, drawK: Int): Pair<Int, Int> {
+    fun sumQuantilesRange(poolMax: Int, drawK: Int, loP: Double = 0.08, hiP: Double = 0.92): Pair<Int, Int> {
         val (sums, pmf) = exactSumPmf(poolMax, drawK)
         var cdf = 0.0
-        var q15 = sums.first()
-        var q85 = sums.last()
-        var found15 = false
+        var qLo = sums.first()
+        var qHi = sums.last()
+        var foundLo = false
         for (i in sums.indices) {
             cdf += pmf[i]
-            if (!found15 && cdf >= 0.15) {
-                q15 = sums[i]
-                found15 = true
+            if (!foundLo && cdf >= loP) {
+                qLo = sums[i]
+                foundLo = true
             }
-            if (cdf >= 0.85) {
-                q85 = sums[i]
+            if (cdf >= hiP) {
+                qHi = sums[i]
                 break
             }
         }
-        return Pair(q15, q85)
+        return Pair(qLo, qHi)
+    }
+
+    fun sumQuantiles15to85(poolMax: Int, drawK: Int): Pair<Int, Int> =
+        sumQuantilesRange(poolMax, drawK, 0.15, 0.85)
+
+    fun empiricalHighProbs(game: GameType): DoubleArray = when (game) {
+        GameType.POWERBALL -> doubleArrayOf(0.41, 0.45, 0.14)
+        GameType.OZ_LOTTO -> doubleArrayOf(0.03, 0.22, 0.29, 0.29, 0.17)
+        GameType.SET_FOR_LIFE -> doubleArrayOf(0.07, 0.25, 0.33, 0.23, 0.12)
+        GameType.SATURDAY_LOTTO -> doubleArrayOf(0.09, 0.31, 0.32, 0.22, 0.06)
+        GameType.WEEKDAY_WINDFALL -> doubleArrayOf(0.09, 0.30, 0.33, 0.20, 0.08)
+    }
+
+    fun sampleHighQuotas(
+        game: GameType,
+        nPick: Int,
+        tiltTowardHigh: Double,
+        rng: Random
+    ): Map<Int, Int> {
+        val base = empiricalHighProbs(game)
+        val raw = DoubleArray(base.size) { h -> base[h] * exp(tiltTowardHigh * (h - 1.5)) }
+        val total = max(raw.sum(), 1e-9)
+        val cdf = DoubleArray(base.size)
+        var acc = 0.0
+        for (h in raw.indices) {
+            acc += raw[h] / total
+            cdf[h] = acc
+        }
+        val counts = mutableMapOf<Int, Int>()
+        for (i in 0 until nPick) {
+            val u = rng.nextDouble()
+            var picked = base.size - 1
+            for (h in cdf.indices) {
+                if (u <= cdf[h]) {
+                    picked = h
+                    break
+                }
+            }
+            counts[picked] = (counts[picked] ?: 0) + 1
+        }
+        return counts
     }
 
     private fun nCr(n: Int, r: Int): Double {
@@ -662,10 +703,11 @@ object PredictionEngine {
         val m = game.mainMax
         val dk = game.mainCount
         val maxOdd = dk - 2
-        val maxHigh = if (m <= 35) 2 else 3
+        val maxHigh = if (m <= 35) 2 else 4
+        val avgHighBall = (32.0 + m) / 2.0
         val maxOverlap = if (dk >= 7) 3 else 2
         val (q15, q85) = sumQuantiles15to85(m, dk)
-        val meanSum = dk * (m + 1) / 2.0
+        val (qLo, qHi) = sumQuantilesRange(m, dk, 0.08, 0.92)
         val stdSum = sqrt((dk * (m - dk) * (m + 1)) / 12.0).coerceAtLeast(1.0)
         val cw = crowdBallWeights(m)
         val logP = DoubleArray(m) { ln(mainProbs[it].coerceIn(1e-7, 1.0 - 1e-7)) }
@@ -686,7 +728,7 @@ object PredictionEngine {
         }.apply { sort() }
         val humanBaselineCrowd = hSamples[hSamples.size / 2]
 
-        val tiltRaw = DoubleArray(m) { b -> mainProbs[b] / cw[b].pow(0.42) }
+        val tiltRaw = DoubleArray(m) { b -> mainProbs[b] / cw[b].pow(0.35) }
         val tiltSum = tiltRaw.sum()
         val logTilt = DoubleArray(m) { b -> ln((tiltRaw[b] / tiltSum).coerceIn(1e-8, 1.0)) }
 
@@ -722,7 +764,7 @@ object PredictionEngine {
                     chosen.sort()
 
                     val sum = chosen.sum()
-                    if (sum < q15 || sum > q85) continue
+                    if (sum < qLo || sum > qHi) continue
                     val span = chosen[dk - 1] - chosen[0]
                     if (span < minSpan) continue
                     var odds = 0
@@ -758,7 +800,14 @@ object PredictionEngine {
                         }
                     }
                     if (odds !in 2..maxOdd || maxRun >= 3 || reps > 2) continue
-                    if (lowCount !in 1..3 || midCount < 2 || highCount > maxHigh) continue
+                    val zoneOk = if (m <= 35) {
+                        highCount <= 2 && lowCount in 1..4 && midCount >= 2
+                    } else if (highCount == 4) {
+                        lowCount in 0..(dk - 5) && midCount >= 1
+                    } else {
+                        highCount <= 3 && lowCount in 1..3 && midCount >= 2
+                    }
+                    if (!zoneOk) continue
                     val diffMean = diffSum / (dk - 1)
                     val diffVar = (diffSqSum / (dk - 1)) - diffMean * diffMean
                     if (diffVar < 1.0) continue
@@ -773,10 +822,12 @@ object PredictionEngine {
                     rawCrowd *= (1.0 + 0.12 * consec)
                     val rc = rawCrowd / humanBaselineCrowd
                     val evIdx = expectedUnsharedEvIndex(rc, game.winnerCap, game.crowdDensityLambda)
-                    val zSum = (sum - meanSum) / stdSum
+                    val expSum = 6.5 * lowCount + 22.0 * midCount + avgHighBall * highCount
+                    val zSum = (sum - expSum) / (0.75 * stdSum)
                     val realismPen = 0.45 * zSum * zSum
+                    val postScore = lp - 0.25 * zSum * zSum
                     val evObj = lp + (0.58 * antiCrowdStrength) * ln(evIdx) - realismPen
-                    localValid.add(ScoredCandidate(chosen, highCount, lp, evObj, rc, evIdx))
+                    localValid.add(ScoredCandidate(chosen, highCount, postScore, evObj, rc, evIdx))
                 }
                 Pair(validSeen, localValid)
             }
@@ -804,33 +855,68 @@ object PredictionEngine {
             emptyList()
         }
 
-        fun pickDiverse(byScore: (ScoredCandidate) -> Double, nPick: Int): List<ScoredCandidate> {
+        fun pickStratified(
+            byScore: (ScoredCandidate) -> Double,
+            highQuotas: Map<Int, Int>,
+            nPick: Int
+        ): List<ScoredCandidate> {
             val sorted = pool.sortedByDescending(byScore)
+            val rem = highQuotas.toMutableMap()
             val chosen = mutableListOf<ScoredCandidate>()
             val chosenSets = mutableListOf<Set<Int>>()
+            val pickedKeys = HashSet<String>()
             for (sc in sorted) {
+                val left = rem[sc.highCount] ?: 0
+                if (left <= 0) continue
                 val s = sc.balls.toSet()
                 if (chosenSets.all { prev -> s.count { it in prev } <= maxOverlap }) {
                     chosen.add(sc)
                     chosenSets.add(s)
-                    if (chosen.size >= nPick) break
+                    pickedKeys.add(sc.balls.joinToString(","))
+                    rem[sc.highCount] = left - 1
+                    if (chosen.size >= nPick) return chosen
                 }
             }
-            if (chosen.size < nPick) {
-                val pickedKeys = chosen.map { it.balls.joinToString(",") }.toMutableSet()
-                for (sc in sorted) {
-                    val key = sc.balls.joinToString(",")
-                    if (pickedKeys.add(key)) {
-                        chosen.add(sc)
-                        if (chosen.size >= nPick) break
-                    }
+            for (sc in sorted) {
+                val key = sc.balls.joinToString(",")
+                if (key in pickedKeys) continue
+                val s = sc.balls.toSet()
+                if (chosenSets.all { prev -> s.count { it in prev } <= maxOverlap }) {
+                    chosen.add(sc)
+                    chosenSets.add(s)
+                    pickedKeys.add(key)
+                    if (chosen.size >= nPick) return chosen
+                }
+            }
+            for (sc in sorted) {
+                val key = sc.balls.joinToString(",")
+                if (pickedKeys.add(key)) {
+                    chosen.add(sc)
+                    if (chosen.size >= nPick) break
                 }
             }
             return chosen
         }
 
-        fun pickWheel(nGames: Int): List<ScoredCandidate> {
-            val topPool = pool.sortedByDescending { it.evObj }.take(600)
+        fun pickStratifiedWheel(nGames: Int, highQuotas: Map<Int, Int>): List<ScoredCandidate> {
+            val sorted = pool.sortedByDescending { it.evObj }
+            val perBucket = 150
+            val bucketCount = mutableMapOf<Int, Int>()
+            val topPool = mutableListOf<ScoredCandidate>()
+            val topKeys = HashSet<String>()
+            for (sc in sorted) {
+                val h = sc.highCount
+                val cur = bucketCount[h] ?: 0
+                if (cur < perBucket) {
+                    topPool.add(sc)
+                    topKeys.add(sc.balls.joinToString(","))
+                    bucketCount[h] = cur + 1
+                }
+            }
+            for (sc in sorted) {
+                if (topPool.size >= 600) break
+                if (topKeys.add(sc.balls.joinToString(","))) topPool.add(sc)
+            }
             val pairSets = topPool.map { sc ->
                 val arr = sc.balls
                 buildSet {
@@ -839,22 +925,39 @@ object PredictionEngine {
             }
             val covPairs = HashSet<Int>()
             val selected = BooleanArray(topPool.size)
+            val rem = highQuotas.toMutableMap()
             val out = mutableListOf<ScoredCandidate>()
             repeat(min(nGames, topPool.size)) {
+                val hasOpenQuota = rem.values.any { it > 0 }
                 var bestI = -1
-                var bestGain = -1.0
+                var bestGain = Double.NEGATIVE_INFINITY
                 for (i in topPool.indices) {
                     if (selected[i]) continue
-                    val gain = pairSets[i].count { it !in covPairs } + 0.01 * topPool[i].evObj
+                    val h = topPool[i].highCount
+                    if (hasOpenQuota && (rem[h] ?: 0) <= 0) continue
+                    val gain = pairSets[i].count { it !in covPairs } + 0.02 * topPool[i].evObj
                     if (gain > bestGain) {
                         bestGain = gain
                         bestI = i
                     }
                 }
+                if (bestI < 0 && hasOpenQuota) {
+                    for (i in topPool.indices) {
+                        if (selected[i]) continue
+                        val gain = pairSets[i].count { it !in covPairs } + 0.02 * topPool[i].evObj
+                        if (gain > bestGain) {
+                            bestGain = gain
+                            bestI = i
+                        }
+                    }
+                }
                 if (bestI >= 0) {
                     selected[bestI] = true
                     covPairs.addAll(pairSets[bestI])
-                    out.add(topPool[bestI])
+                    val cand = topPool[bestI]
+                    out.add(cand)
+                    val curRem = rem[cand.highCount] ?: 0
+                    if (curRem > 0) rem[cand.highCount] = curRem - 1
                 }
             }
             return out
@@ -875,37 +978,11 @@ object PredictionEngine {
             }
         }
 
-        fun pickStratifiedSmartTop5(): List<ScoredCandidate> {
-            val sorted = pool.sortedByDescending { it.evObj }
-            val rem = if (m <= 35) mutableMapOf(2 to 3, 1 to 2) else mutableMapOf(2 to 3, 3 to 2)
-            val chosen = mutableListOf<ScoredCandidate>()
-            val chosenSets = mutableListOf<Set<Int>>()
-            val pickedKeys = HashSet<String>()
-            for (sc in sorted) {
-                val left = rem[sc.highCount] ?: 0
-                if (left <= 0) continue
-                val s = sc.balls.toSet()
-                if (chosenSets.all { prev -> s.count { it in prev } <= maxOverlap }) {
-                    chosen.add(sc)
-                    chosenSets.add(s)
-                    pickedKeys.add(sc.balls.joinToString(","))
-                    rem[sc.highCount] = left - 1
-                    if (chosen.size >= 5) return chosen
-                }
-            }
-            for (sc in sorted) {
-                val key = sc.balls.joinToString(",")
-                if (key in pickedKeys) continue
-                val s = sc.balls.toSet()
-                if (chosenSets.all { prev -> s.count { it in prev } <= maxOverlap }) {
-                    chosen.add(sc)
-                    chosenSets.add(s)
-                    pickedKeys.add(key)
-                    if (chosen.size >= 5) return chosen
-                }
-            }
-            return if (chosen.size >= 5) chosen else pickDiverse({ it.evObj }, 5)
-        }
+        val quotaRng = Random(randomSeed xor 0x5DEECE66DL)
+        val smartTilt = (antiCrowdStrength - 1.2) * 0.35
+        val smartQuotas = sampleHighQuotas(game, 5, smartTilt, quotaRng)
+        val classicQuotas = sampleHighQuotas(game, 5, 0.0, quotaRng)
+        val wheelQuotas = sampleHighQuotas(game, 8, smartTilt, quotaRng)
 
         val spinRng = Random(randomSeed xor (antiCrowdStrength * 1000.0).toLong())
         val sysA = buildBalancedSystemPool(m, dk + 1, mainProbs, cw, antiCrowdStrength, spinRng, dk, q15, q85)
@@ -920,10 +997,10 @@ object PredictionEngine {
             isCloudExhaustive = false,
             combinationsEvaluated = candidateCount.toLong(),
             validCombinations = totalValid,
-            sumGateRange = Pair(q15, q85),
-            smartJackpotTop5 = toTickets(pickStratifiedSmartTop5(), pbEvOrd),
-            balancedPosteriorTop5 = toTickets(pickDiverse({ it.postScore }, 5), pbPostOrd),
-            wideWheel8 = toTickets(pickWheel(8), pbEvOrd),
+            sumGateRange = Pair(qLo, qHi),
+            smartJackpotTop5 = toTickets(pickStratified({ it.evObj }, smartQuotas, 5), pbEvOrd),
+            balancedPosteriorTop5 = toTickets(pickStratified({ it.postScore }, classicQuotas, 5), pbPostOrd),
+            wideWheel8 = toTickets(pickStratifiedWheel(8, wheelQuotas), pbEvOrd),
             systemPoolA = sysA,
             systemPoolB = sysB
         )

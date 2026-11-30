@@ -149,15 +149,28 @@ def _select_balanced_system_pool(
     return [int(x) for x in pool[best_idx]]
 
 
-def _select_stratified_smart_top5(
+def _game_high_quotas(game_key: str) -> tuple[dict[int, int], dict[int, int], dict[int, int]]:
+    """Return empirical (smart_top5, classic_top5, wheel_8) quotas over 32+ high ball counts."""
+    if game_key == "powerball":
+        return ({0: 1, 1: 2, 2: 2}, {0: 2, 1: 2, 2: 1}, {0: 3, 1: 4, 2: 1})
+    if game_key == "oz_lotto":
+        return ({1: 1, 2: 1, 3: 2, 4: 1}, {1: 1, 2: 1, 3: 2, 4: 1}, {1: 2, 2: 2, 3: 2, 4: 2})
+    if game_key == "set_for_life":
+        return ({1: 1, 2: 2, 3: 1, 4: 1}, {1: 1, 2: 2, 3: 1, 4: 1}, {1: 2, 2: 3, 3: 2, 4: 1})
+    # 6/45 games (saturday_lotto, weekday_windfall)
+    return ({1: 1, 2: 2, 3: 1, 4: 1}, {1: 2, 2: 2, 3: 1}, {0: 1, 1: 2, 2: 3, 3: 1, 4: 1})
+
+
+def _select_stratified_portfolio(
     all_c: np.ndarray,
-    all_obj: np.ndarray,
+    scores: np.ndarray,
     all_high: np.ndarray,
     high_quotas: dict[int, int],
-    max_overlap: int,
+    n_pick: int = 5,
+    max_overlap: int = 3,
 ) -> list[int]:
-    """Select top 5 diverse lines following empirical high-zone (32+) quotas."""
-    order = np.argsort(all_obj)[::-1]
+    """Select top N diverse lines matching empirical high-zone (32+) quotas."""
+    order = np.argsort(scores)[::-1]
     remaining = dict(high_quotas)
     selected: list[int] = []
     selected_sets: list[set[int]] = []
@@ -174,7 +187,7 @@ def _select_stratified_smart_top5(
             selected.append(int(ci))
             selected_sets.append(set(int(x) for x in all_c[ci]))
             remaining[h] -= 1
-            if len(selected) == 5:
+            if len(selected) == n_pick:
                 return selected
 
     for ci in order:
@@ -184,9 +197,86 @@ def _select_stratified_smart_top5(
         if _fits_overlap(all_c[idx]):
             selected.append(idx)
             selected_sets.append(set(int(x) for x in all_c[idx]))
-            if len(selected) == 5:
+            if len(selected) == n_pick:
+                return selected
+
+    for ci in order:
+        idx = int(ci)
+        if idx not in selected:
+            selected.append(idx)
+            if len(selected) == n_pick:
                 break
     return selected
+
+
+def _select_stratified_wheel(
+    all_c: np.ndarray,
+    scores: np.ndarray,
+    all_high: np.ndarray,
+    high_quotas: dict[int, int],
+    n_games: int = 8,
+    per_bucket_limit: int = 200,
+) -> list[int]:
+    """Select an 8-line submodular pair-covering wheel stratified across empirical high-ball quotas."""
+    order = np.argsort(scores)[::-1]
+    bucket_indices: list[int] = []
+    seen_bucket: dict[int, int] = {h: 0 for h in high_quotas}
+    for ci in order:
+        h = int(all_high[ci])
+        if h in seen_bucket and seen_bucket[h] < per_bucket_limit:
+            bucket_indices.append(int(ci))
+            seen_bucket[h] += 1
+        if all(cnt >= per_bucket_limit for cnt in seen_bucket.values()):
+            break
+
+    if len(bucket_indices) < n_games:
+        bucket_set = set(bucket_indices)
+        for ci in order:
+            idx = int(ci)
+            if idx not in bucket_set:
+                bucket_indices.append(idx)
+                bucket_set.add(idx)
+                if len(bucket_indices) >= max(n_games, 300):
+                    break
+
+    pair_sets = [set(itertools.combinations(map(int, all_c[idx]), 2)) for idx in bucket_indices]
+    covered_pairs: set[tuple[int, int]] = set()
+    used = [False] * len(bucket_indices)
+    remaining = dict(high_quotas)
+    chosen: list[int] = []
+
+    for _ in range(min(n_games, len(bucket_indices))):
+        has_open_quota = any(v > 0 for v in remaining.values())
+        best_pos = -1
+        best_gain = -1e18
+        for pos, global_idx in enumerate(bucket_indices):
+            if used[pos]:
+                continue
+            h = int(all_high[global_idx])
+            if has_open_quota and remaining.get(h, 0) <= 0:
+                continue
+            gain = len(pair_sets[pos] - covered_pairs) + 0.02 * float(scores[global_idx])
+            if gain > best_gain:
+                best_gain = gain
+                best_pos = pos
+        if best_pos < 0 and has_open_quota:
+            for pos, global_idx in enumerate(bucket_indices):
+                if used[pos]:
+                    continue
+                gain = len(pair_sets[pos] - covered_pairs) + 0.02 * float(scores[global_idx])
+                if gain > best_gain:
+                    best_gain = gain
+                    best_pos = pos
+        if best_pos < 0:
+            break
+        used[best_pos] = True
+        sel_idx = bucket_indices[best_pos]
+        chosen.append(sel_idx)
+        covered_pairs.update(pair_sets[best_pos])
+        h_sel = int(all_high[sel_idx])
+        if remaining.get(h_sel, 0) > 0:
+            remaining[h_sel] -= 1
+    return chosen
 
 
 def exhaustive_game_sweep(
@@ -210,9 +300,12 @@ def exhaustive_game_sweep(
     cdf = np.cumsum(sum_pmf)
     q15 = int(sums_grid[np.searchsorted(cdf, 0.15)])
     q85 = int(sums_grid[np.searchsorted(cdf, 0.85)])
+    q_lo = int(sums_grid[np.searchsorted(cdf, 0.08)])
+    q_hi = int(sums_grid[np.searchsorted(cdf, 0.92)])
     mean_sum = float(draw_k * (pool_max + 1) / 2.0)
     std_sum = max(float(np.sqrt(np.sum(sum_pmf * (sums_grid - mean_sum) ** 2))), 1.0)
-    max_high = 2 if pool_max <= 35 else 3
+    max_high = 2 if pool_max <= 35 else 4
+    avg_high_ball = (32.0 + pool_max) / 2.0
     min_span = int(0.45 * pool_max)
     min_odd, max_odd = 2, draw_k - 2
 
@@ -302,15 +395,20 @@ def exhaustive_game_sweep(
         cross_run3 = adj_lm[:, None] & adj_mr[None, :]
         tot_rep = ls["rep"][lm][:, None] + m_rep + rs["rep"][rm][None, :]
 
+        if pool_max <= 35:
+            zone_ok = (tot_high <= 2) & (tot_low >= 1) & (tot_low <= 4) & (tot_mid >= 2)
+        else:
+            zone_ok = (
+                ((tot_high <= 3) & (tot_low >= 1) & (tot_low <= 3) & (tot_mid >= 2))
+                | ((tot_high == 4) & (tot_low <= (draw_k - 5)) & (tot_mid >= 1))
+            )
+
         ok = (
-            (tot_s >= q15)
-            & (tot_s <= q85)
+            (tot_s >= q_lo)
+            & (tot_s <= q_hi)
             & (tot_o >= min_odd)
             & (tot_o <= max_odd)
-            & (tot_low >= 1)
-            & (tot_low <= 3)
-            & (tot_mid >= 2)
-            & (tot_high <= max_high)
+            & zone_ok
             & (spans >= min_span)
             & (~cross_run3)
             & (tot_rep <= 2)
@@ -338,14 +436,27 @@ def exhaustive_game_sweep(
         rc_v = (l_cw[li] * m_cw * r_cw[ri] * (1.0 + 0.12 * consec_v)) / human_baseline
         ev_v = payout_ev_multiplier(rc_v, spec.winner_cap, spec.crowd_density_lambda)
         tot_s_v = ls["sum"][lm][li].astype(np.float64) + m_val + rs["sum"][rm][ri].astype(np.float64)
-        realism_pen = 0.45 * np.square((tot_s_v - mean_sum) / std_sum)
+        tot_low_v = tot_low[li, ri].astype(np.float64)
+        tot_mid_v = tot_mid[li, ri].astype(np.float64)
+        tot_high_v = tot_high[li, ri]
+        exp_s_v = 6.5 * tot_low_v + 22.0 * tot_mid_v + avg_high_ball * tot_high_v.astype(np.float64)
+        z_sum_v = (tot_s_v - exp_s_v) / (0.75 * std_sum)
+        realism_pen = 0.45 * np.square(z_sum_v)
+        lp_adj_v = lp_v - 0.25 * np.square(z_sum_v)
         obj_v = lp_v + 1.15 * np.log(ev_v) - realism_pen
 
-        k_lp = min(400, n_v)
-        k_ev = min(1000, n_v)
-        sel_lp = np.argpartition(lp_v, -k_lp)[-k_lp:]
-        sel_ev = np.argpartition(obj_v, -k_ev)[-k_ev:]
-        sel = np.unique(np.concatenate([sel_lp, sel_ev]))
+        sel_parts = [
+            np.argpartition(lp_adj_v, -min(300, n_v))[-min(300, n_v):],
+            np.argpartition(obj_v, -min(600, n_v))[-min(600, n_v):],
+        ]
+        for h_val in range(max_high + 1):
+            h_idx = np.nonzero(tot_high_v == h_val)[0]
+            if len(h_idx) > 0:
+                kh_ev = min(150, len(h_idx))
+                kh_lp = min(100, len(h_idx))
+                sel_parts.append(h_idx[np.argpartition(obj_v[h_idx], -kh_ev)[-kh_ev:]])
+                sel_parts.append(h_idx[np.argpartition(lp_adj_v[h_idx], -kh_lp)[-kh_lp:]])
+        sel = np.unique(np.concatenate(sel_parts))
 
         s_li = li[sel]
         s_ri = ri[sel]
@@ -370,15 +481,19 @@ def exhaustive_game_sweep(
     all_rc = np.concatenate(pool_rc)
     all_ev = np.concatenate(pool_ev)
     all_sums = all_c.sum(axis=1, dtype=np.float64)
-    all_realism_pen = 0.45 * np.square((all_sums - mean_sum) / std_sum)
-    all_obj = all_lp + 1.15 * np.log(all_ev) - all_realism_pen
+    all_low = (all_c <= 12).sum(axis=1, dtype=np.float64)
+    all_mid = ((all_c >= 13) & (all_c <= 31)).sum(axis=1, dtype=np.float64)
     all_high = (all_c >= 32).sum(axis=1)
+    all_exp_s = 6.5 * all_low + 22.0 * all_mid + avg_high_ball * all_high.astype(np.float64)
+    all_z_s = (all_sums - all_exp_s) / (0.75 * std_sum)
+    all_obj = all_lp + 1.15 * np.log(all_ev) - 0.45 * np.square(all_z_s)
+    all_post_obj = all_lp - 0.25 * np.square(all_z_s)
 
     max_ov = 3 if draw_k >= 7 else 2
-    high_quotas = {2: 3, 1: 2} if pool_max <= 35 else {2: 3, 3: 2}
-    idx_ev = _select_stratified_smart_top5(all_c, all_obj, all_high, high_quotas, max_overlap=max_ov)
-    idx_post = _greedy_diverse_select(all_c, all_lp, n_pick=5, max_overlap=max_ov)
-    idx_wheel = _submodular_coverage_wheel(all_c, all_obj, n_games=8, pool_limit=600)
+    smart_q, classic_q, wheel_q = _game_high_quotas(spec.key)
+    idx_ev = _select_stratified_portfolio(all_c, all_obj, all_high, smart_q, n_pick=5, max_overlap=max_ov)
+    idx_post = _select_stratified_portfolio(all_c, all_post_obj, all_high, classic_q, n_pick=5, max_overlap=max_ov)
+    idx_wheel = _select_stratified_wheel(all_c, all_obj, all_high, wheel_q, n_games=8)
 
     if spec.pb_max is not None and pb_probs is not None:
         pb_p = np.asarray(pb_probs, dtype=np.float64)
@@ -431,7 +546,7 @@ def exhaustive_game_sweep(
         "full_tickets_evaluated": int(total_eval * spec.pb_max) if spec.pb_max else int(total_eval),
         "structurally_valid_combinations": int(total_valid),
         "sweep_seconds": round(float(elapsed), 2),
-        "sum_gate_q15_q85": [q15, q85],
+        "sum_gate_q15_q85": [q_lo, q_hi],
         "main_posteriors": [round(float(x), 6) for x in p_main],
         "pb_posteriors": [round(float(x), 6) for x in pb_probs] if pb_probs is not None else [],
         "portfolios": {

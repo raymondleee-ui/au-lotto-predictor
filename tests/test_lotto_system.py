@@ -205,13 +205,25 @@ def test_five_game_cloud_predictions_exhaustive() -> None:
             assert sum(1 for x in sp if 13 <= x <= 31) >= 2
             assert sum(1 for x in sp if x >= 32) <= max_sys_high, f"{gkey}.{sp_key} high overload: {sp}"
         max_ov = 3 if spec.main_count >= 7 else 2
-        max_line_high = 2 if spec.main_max <= 35 else 3
+        max_line_high = 2 if spec.main_max <= 35 else 4
         for pname in ("smart_jackpot_top5", "balanced_posterior_top5", "wide_wheel_8"):
             for t in pf[pname]:
                 nums = t["main_numbers"]
-                assert 1 <= sum(1 for x in nums if x <= 12) <= 3
-                assert sum(1 for x in nums if 13 <= x <= 31) >= 2
-                assert sum(1 for x in nums if x >= 32) <= max_line_high, f"{gkey}.{pname} high overload: {nums}"
+                low_c = sum(1 for x in nums if x <= 12)
+                mid_c = sum(1 for x in nums if 13 <= x <= 31)
+                high_c = sum(1 for x in nums if x >= 32)
+                assert high_c <= max_line_high, f"{gkey}.{pname} high overload: {nums}"
+                if spec.main_max <= 35:
+                    assert 1 <= low_c <= 4 and mid_c >= 2, f"{gkey}.{pname} PB zone bad: {nums}"
+                elif high_c == 4:
+                    assert 0 <= low_c <= (spec.main_count - 5) and mid_c >= 1, f"{gkey}.{pname} 4-high zone bad: {nums}"
+                else:
+                    assert 1 <= low_c <= 3 and mid_c >= 2, f"{gkey}.{pname} zone bad: {nums}"
+        if spec.main_max >= 44:
+            for pname in ("smart_jackpot_top5", "wide_wheel_8"):
+                high_counts = {sum(1 for x in t["main_numbers"] if x >= 32) for t in pf[pname]}
+                assert 4 in high_counts, f"{gkey}.{pname} should include at least one 4-high line: {high_counts}"
+                assert 1 in high_counts, f"{gkey}.{pname} should include at least one 1-high line: {high_counts}"
         for pname in ("smart_jackpot_top5", "balanced_posterior_top5"):
             tickets = pf[pname]
             for i, t in enumerate(tickets):
