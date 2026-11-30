@@ -170,11 +170,47 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val game = _uiState.value.selectedGame
         val bundle = _uiState.value.customOverrides[game] ?: _uiState.value.snapshots[game]?.portfolio ?: return
         viewModelScope.launch {
-            val updated = repo.saveTicket(game, bundle.targetDrawNumber, bundle.targetDrawDate, pick, portfolioLabel)
+            val (updated, added) = repo.saveTickets(
+                game,
+                bundle.targetDrawNumber,
+                bundle.targetDrawDate,
+                listOf(pick),
+                portfolioLabel
+            )
             _uiState.update {
                 it.copy(
                     savedTickets = updated,
-                    statusBanner = "Saved for ${game.displayName} Draw #${bundle.targetDrawNumber} — auto-checks after draw."
+                    statusBanner = if (added > 0) {
+                        "Saved for ${game.displayName} Draw #${bundle.targetDrawNumber} — auto-checks after draw."
+                    } else {
+                        "This line is already saved in My Tickets."
+                    }
+                )
+            }
+        }
+    }
+
+    fun saveAllCurrentTabTickets(picks: List<TicketPick>, portfolioLabel: String) {
+        if (picks.isEmpty()) return
+        val game = _uiState.value.selectedGame
+        val bundle = _uiState.value.customOverrides[game] ?: _uiState.value.snapshots[game]?.portfolio ?: return
+        viewModelScope.launch {
+            val (updated, added) = repo.saveTickets(
+                game,
+                bundle.targetDrawNumber,
+                bundle.targetDrawDate,
+                picks,
+                portfolioLabel
+            )
+            val msg = when {
+                added == picks.size -> "Saved all $added $portfolioLabel lines for ${game.displayName} Draw #${bundle.targetDrawNumber}!"
+                added > 0 -> "Saved $added new $portfolioLabel line(s) for ${game.displayName} Draw #${bundle.targetDrawNumber}."
+                else -> "All ${picks.size} $portfolioLabel lines are already saved in My Tickets."
+            }
+            _uiState.update {
+                it.copy(
+                    savedTickets = updated,
+                    statusBanner = msg
                 )
             }
         }

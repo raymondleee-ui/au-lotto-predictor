@@ -190,11 +190,15 @@ fun LottoAppRoot(viewModel: MainViewModel) {
                     0 -> if (activeBundle != null) {
                         LuckyPicksScreen(
                             bundle = activeBundle,
+                            savedTicketsForDraw = state.savedTickets.filter {
+                                it.game == game && it.targetDrawNumber == activeBundle.targetDrawNumber
+                            },
                             hasCustomOverride = state.customOverrides.containsKey(game),
                             selectedTab = state.selectedPortfolioTab,
                             isGenerating = state.isGeneratingCustom,
                             onSelectTab = viewModel::selectPortfolioTab,
                             onSavePick = { pick -> viewModel.saveTicket(pick, state.selectedPortfolioTab.shortTitle) },
+                            onSaveAllPicks = { picks -> viewModel.saveAllCurrentTabTickets(picks, state.selectedPortfolioTab.shortTitle) },
                             onOpenCustom = { showCustomDialog = true },
                             onRevert = viewModel::revertToPrimaryPortfolio
                         )
@@ -289,11 +293,13 @@ fun LottoAppRoot(viewModel: MainViewModel) {
 @Composable
 private fun LuckyPicksScreen(
     bundle: PortfolioBundle,
+    savedTicketsForDraw: List<SavedTicket>,
     hasCustomOverride: Boolean,
     selectedTab: PortfolioTab,
     isGenerating: Boolean,
     onSelectTab: (PortfolioTab) -> Unit,
     onSavePick: (TicketPick) -> Unit,
+    onSaveAllPicks: (List<TicketPick>) -> Unit,
     onOpenCustom: () -> Unit,
     onRevert: () -> Unit
 ) {
@@ -305,6 +311,17 @@ private fun LuckyPicksScreen(
         PortfolioTab.CLASSIC_MIX -> bundle.balancedPosteriorTop5
         PortfolioTab.WIDE_NET -> bundle.wideWheel8
     }
+
+    val savedSigsForTab = remember(savedTicketsForDraw, selectedTab, bundle) {
+        savedTicketsForDraw
+            .filter { it.portfolioLabel == selectedTab.shortTitle }
+            .map { "${it.mainNumbers.joinToString(",")}|${it.powerball ?: -1}" }
+            .toSet()
+    }
+    val unsavedCount = remember(activeList, savedSigsForTab) {
+        activeList.count { "${it.mainNumbers.joinToString(",")}|${it.powerball ?: -1}" !in savedSigsForTab }
+    }
+    val allSaved = activeList.isNotEmpty() && unsavedCount == 0
 
     LazyColumn(
         contentPadding = PaddingValues(14.dp),
@@ -463,14 +480,55 @@ private fun LuckyPicksScreen(
                     lineHeight = 16.sp,
                     modifier = Modifier.padding(horizontal = 2.dp)
                 )
+                if (activeList.isNotEmpty()) {
+                    if (allSaved) {
+                        OutlinedButton(
+                            onClick = {},
+                            enabled = false,
+                            modifier = Modifier.fillMaxWidth(),
+                            border = BorderStroke(1.dp, EmeraldAccent.copy(alpha = 0.55f))
+                        ) {
+                            Icon(Icons.Default.CheckCircle, contentDescription = null, modifier = Modifier.size(16.dp), tint = EmeraldAccent)
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                text = "All ${activeList.size} ${selectedTab.shortTitle} Picks Saved",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = EmeraldAccent
+                            )
+                        }
+                    } else {
+                        val bulkLabel = if (unsavedCount == activeList.size) {
+                            "Add All ${activeList.size} ${selectedTab.shortTitle} Picks to My Tickets"
+                        } else {
+                            "Add Remaining $unsavedCount ${selectedTab.shortTitle} Pick(s) to My Tickets"
+                        }
+                        Button(
+                            onClick = { onSaveAllPicks(activeList) },
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.buttonColors(containerColor = GoldAccent)
+                        ) {
+                            Icon(Icons.Default.BookmarkAdd, contentDescription = null, modifier = Modifier.size(17.dp), tint = Color(0xFF1C1917))
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                text = bulkLabel,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFF1C1917)
+                            )
+                        }
+                    }
+                }
             }
         }
 
         // Ticket Line Cards with 3D Glossy Balls
         itemsIndexed(activeList) { index, pick ->
+            val pickSig = "${pick.mainNumbers.joinToString(",")}|${pick.powerball ?: -1}"
+            val isPickSaved = pickSig in savedSigsForTab
             Card(
                 colors = CardDefaults.cardColors(containerColor = CardSlate),
-                border = BorderStroke(1.dp, BorderSubtle)
+                border = BorderStroke(1.dp, if (isPickSaved) EmeraldAccent.copy(alpha = 0.45f) else BorderSubtle)
             ) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(
@@ -496,7 +554,12 @@ private fun LuckyPicksScreen(
                                 onClick = { onSavePick(pick) },
                                 modifier = Modifier.size(32.dp)
                             ) {
-                                Icon(Icons.Default.BookmarkAdd, contentDescription = "Save Ticket", modifier = Modifier.size(19.dp), tint = GoldAccent)
+                                Icon(
+                                    imageVector = if (isPickSaved) Icons.Default.CheckCircle else Icons.Default.BookmarkAdd,
+                                    contentDescription = if (isPickSaved) "Already Saved" else "Save Ticket",
+                                    modifier = Modifier.size(19.dp),
+                                    tint = if (isPickSaved) EmeraldAccent else GoldAccent
+                                )
                             }
                         }
                     }

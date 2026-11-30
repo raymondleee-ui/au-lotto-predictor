@@ -114,6 +114,48 @@ class LottoRepository(
             if (idsToRemove.isEmpty()) return tickets
             return tickets.filterNot { it.id in idsToRemove }
         }
+
+        fun ticketSignature(
+            game: GameType,
+            targetDrawNumber: Int,
+            portfolioLabel: String,
+            mainNumbers: List<Int>,
+            powerball: Int?
+        ): String = "${game.key}|$targetDrawNumber|$portfolioLabel|${mainNumbers.joinToString(",")}|${powerball ?: -1}"
+
+        fun mergeNewTickets(
+            existing: List<SavedTicket>,
+            game: GameType,
+            targetDrawNumber: Int,
+            targetDrawDate: String,
+            picks: List<TicketPick>,
+            portfolioLabel: String,
+            createdAtIso: String
+        ): Pair<List<SavedTicket>, Int> {
+            val seen = existing.map {
+                ticketSignature(it.game, it.targetDrawNumber, it.portfolioLabel, it.mainNumbers, it.powerball)
+            }.toMutableSet()
+            val newEntries = mutableListOf<SavedTicket>()
+            for (pick in picks) {
+                val sig = ticketSignature(game, targetDrawNumber, portfolioLabel, pick.mainNumbers, pick.powerball)
+                if (seen.add(sig)) {
+                    newEntries.add(
+                        SavedTicket(
+                            id = UUID.randomUUID().toString(),
+                            game = game,
+                            targetDrawNumber = targetDrawNumber,
+                            targetDrawDate = targetDrawDate,
+                            mainNumbers = pick.mainNumbers,
+                            powerball = pick.powerball,
+                            portfolioLabel = portfolioLabel,
+                            unsharedEvIndex = pick.unsharedEvIndex,
+                            createdAtIso = createdAtIso
+                        )
+                    )
+                }
+            }
+            return Pair(newEntries + existing, newEntries.size)
+        }
     }
 
     fun getCloudFeedUrl(): String =
@@ -283,22 +325,35 @@ class LottoRepository(
         targetDrawDate: String,
         pick: TicketPick,
         portfolioLabel: String
-    ): List<SavedTicket> = withContext(Dispatchers.IO) {
-        val current = loadSavedTickets().toMutableList()
-        val entry = SavedTicket(
-            id = UUID.randomUUID().toString(),
+    ): List<SavedTicket> = saveTickets(
+        game = game,
+        targetDrawNumber = targetDrawNumber,
+        targetDrawDate = targetDrawDate,
+        picks = listOf(pick),
+        portfolioLabel = portfolioLabel
+    ).first
+
+    suspend fun saveTickets(
+        game: GameType,
+        targetDrawNumber: Int,
+        targetDrawDate: String,
+        picks: List<TicketPick>,
+        portfolioLabel: String
+    ): Pair<List<SavedTicket>, Int> = withContext(Dispatchers.IO) {
+        val current = loadSavedTickets()
+        val (updated, added) = mergeNewTickets(
+            existing = current,
             game = game,
             targetDrawNumber = targetDrawNumber,
             targetDrawDate = targetDrawDate,
-            mainNumbers = pick.mainNumbers,
-            powerball = pick.powerball,
+            picks = picks,
             portfolioLabel = portfolioLabel,
-            unsharedEvIndex = pick.unsharedEvIndex,
             createdAtIso = nowSydneyIso()
         )
-        current.add(0, entry)
-        persistSavedTickets(current)
-        current
+        if (added > 0) {
+            persistSavedTickets(updated)
+        }
+        Pair(updated, added)
     }
 
     suspend fun deleteTicket(ticketId: String): List<SavedTicket> = deleteTickets(setOf(ticketId))

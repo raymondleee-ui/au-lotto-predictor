@@ -318,4 +318,81 @@ class PredictionEngineTest {
         assertEquals(listOf(t3), LottoRepository.filterOutTicketIds(all, setOf("id1", "id2")))
         assertEquals(listOf(t2), LottoRepository.filterOutTicketIds(all, setOf("id1", "id3")))
     }
+
+    @Test
+    fun batchSaveTicketsDeduplicatesAndPreservesOrder() {
+        val picks = (1..5).map { idx ->
+            au.lotto.predictor.domain.TicketPick(
+                mainNumbers = listOf(idx, 13, 18, 25, 34, 41),
+                powerball = null,
+                sum = idx + 131,
+                span = 41 - idx,
+                oddCount = 3,
+                crowdRelativePopularity = 0.5,
+                unsharedEvIndex = 1.08
+            )
+        }
+
+        // 1. Saving 5 picks into empty list preserves Line 1..5 order
+        val (savedAll, addedFirst) = LottoRepository.mergeNewTickets(
+            existing = emptyList(),
+            game = GameType.WEEKDAY_WINDFALL,
+            targetDrawNumber = 4789,
+            targetDrawDate = "2026-12-02",
+            picks = picks,
+            portfolioLabel = "Smart Jackpot",
+            createdAtIso = "2026-12-01T10:00:00+11:00"
+        )
+        assertEquals(5, addedFirst)
+        assertEquals(picks.map { it.mainNumbers }, savedAll.map { it.mainNumbers })
+
+        // 2. Saving the exact same 5 picks adds 0 duplicates
+        val (afterDup, addedDup) = LottoRepository.mergeNewTickets(
+            existing = savedAll,
+            game = GameType.WEEKDAY_WINDFALL,
+            targetDrawNumber = 4789,
+            targetDrawDate = "2026-12-02",
+            picks = picks,
+            portfolioLabel = "Smart Jackpot",
+            createdAtIso = "2026-12-01T10:01:00+11:00"
+        )
+        assertEquals(0, addedDup)
+        assertEquals(5, afterDup.size)
+
+        // 3. Saving 1 line first then Save All adds only the remaining 4
+        val (oneSaved, addedOne) = LottoRepository.mergeNewTickets(
+            existing = emptyList(),
+            game = GameType.WEEKDAY_WINDFALL,
+            targetDrawNumber = 4789,
+            targetDrawDate = "2026-12-02",
+            picks = listOf(picks.first()),
+            portfolioLabel = "Classic Mix",
+            createdAtIso = "2026-12-01T10:02:00+11:00"
+        )
+        assertEquals(1, addedOne)
+        val (restSaved, addedRest) = LottoRepository.mergeNewTickets(
+            existing = oneSaved,
+            game = GameType.WEEKDAY_WINDFALL,
+            targetDrawNumber = 4789,
+            targetDrawDate = "2026-12-02",
+            picks = picks,
+            portfolioLabel = "Classic Mix",
+            createdAtIso = "2026-12-01T10:03:00+11:00"
+        )
+        assertEquals(4, addedRest)
+        assertEquals(5, restSaved.size)
+
+        // 4. Different portfolioLabel ("Wide Net (8)") adds cleanly alongside existing
+        val (wideSaved, addedWide) = LottoRepository.mergeNewTickets(
+            existing = restSaved,
+            game = GameType.WEEKDAY_WINDFALL,
+            targetDrawNumber = 4789,
+            targetDrawDate = "2026-12-02",
+            picks = picks,
+            portfolioLabel = "Wide Net (8)",
+            createdAtIso = "2026-12-01T10:04:00+11:00"
+        )
+        assertEquals(5, addedWide)
+        assertEquals(10, wideSaved.size)
+    }
 }
