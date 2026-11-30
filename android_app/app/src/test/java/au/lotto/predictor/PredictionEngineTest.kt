@@ -291,4 +291,16 @@ class PredictionEngineTest {
             LottoRepository.formatSydneyDateTime("2026-11-30T09:53:07+11:00")
         )
     }
+
+    @Test
+    fun batchDeleteFiltersMatchingTicketIdsCleanly() {
+        val t1 = au.lotto.predictor.domain.SavedTicket("id1", GameType.WEEKDAY_WINDFALL, 4788, "2026-11-30", listOf(1, 2, 3, 4, 5, 6), null, "Smart Jackpot", 1.07, "2026-11-30T11:30:00+11:00")
+        val t2 = au.lotto.predictor.domain.SavedTicket("id2", GameType.WEEKDAY_WINDFALL, 4788, "2026-11-30", listOf(7, 8, 9, 10, 11, 12), null, "Classic Mix", 1.01, "2026-11-30T11:31:00+11:00")
+        val t3 = au.lotto.predictor.domain.SavedTicket("id3", GameType.WEEKDAY_WINDFALL, 4789, "2026-12-02", listOf(2, 13, 17, 25, 34, 41), null, "Smart Jackpot", 1.09, "2026-11-30T22:45:00+11:00")
+        val all = listOf(t1, t2, t3)
+
+        assertEquals(all, LottoRepository.filterOutTicketIds(all, emptySet()))
+        assertEquals(listOf(t3), LottoRepository.filterOutTicketIds(all, setOf("id1", "id2")))
+        assertEquals(listOf(t2), LottoRepository.filterOutTicketIds(all, setOf("id1", "id3")))
+    }
 }

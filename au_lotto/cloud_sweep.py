@@ -470,10 +470,36 @@ def _export_seed_history(
     dest_path.write_text(json.dumps(payload, separators=(",", ":")), encoding="utf-8")
 
 
+def has_unswept_live_draws(output_path: Path = OUTPUT_DIR / "cloud_predictions.json") -> bool:
+    """Return True if any of the 5 AU games has a newly published draw not yet swept."""
+    if not output_path.exists():
+        return True
+    try:
+        existing = json.loads(output_path.read_text(encoding="utf-8"))
+        existing_games = existing.get("games", {})
+    except (OSError, json.JSONDecodeError):
+        return True
+
+    advanced: list[str] = []
+    for gkey, spec in ALL_GAMES.items():
+        _, _, audit = load_or_fetch_game_data(spec, refresh=True)
+        live_target = int(audit["upcoming_target"]["draw_number"])
+        swept_target = int(existing_games.get(gkey, {}).get("target_draw", 0))
+        if live_target > swept_target:
+            advanced.append(f"{gkey} (#{swept_target} -> #{live_target})")
+
+    if advanced:
+        print("New draws available for cloud sweep: " + ", ".join(advanced))
+        return True
+    print("No new draws since last cloud sweep.")
+    return False
+
+
 def run_all_games_cloud_sweep(
     refresh: bool = False,
     output_path: Path = OUTPUT_DIR / "cloud_predictions.json",
     android_assets_dir: Path | None = None,
+    incremental: bool = False,
 ) -> dict[str, Any]:
     """Fetch live archives, train 5-model ensembles, run 100% exhaustive sweeps for all 5 games."""
     t_start = time.perf_counter()
@@ -482,10 +508,23 @@ def run_all_games_cloud_sweep(
     legacy_draws = 0
     games_out: dict[str, Any] = {}
 
+    existing_games: dict[str, Any] = {}
+    if incremental and output_path.exists():
+        try:
+            existing_games = json.loads(output_path.read_text(encoding="utf-8")).get("games", {})
+        except (OSError, json.JSONDecodeError):
+            existing_games = {}
+
     for gkey, spec in ALL_GAMES.items():
         full_df, modern_df, audit = load_or_fetch_game_data(spec, refresh=refresh)
         modern_by_game[gkey] = modern_df
+        next_draw_num = int(audit["upcoming_target"]["draw_number"])
         next_date = str(audit["upcoming_target"]["draw_date"])
+
+        if incremental and existing_games.get(gkey, {}).get("target_draw") == next_draw_num:
+            games_out[gkey] = existing_games[gkey]
+            print(f"[{gkey}] Reusing up-to-date sweep for Target #{next_draw_num} ({next_date})")
+            continue
 
         ds_main = build_causal_dataset(modern_df, spec, target_mode="main", next_draw_date=next_date)
         bm_main = run_model_suite(ds_main)

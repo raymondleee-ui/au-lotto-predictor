@@ -36,6 +36,12 @@ data class RepoState(
     val cloudFeedUrl: String
 )
 
+data class SyncResult(
+    val state: RepoState,
+    val newlyAddedDraws: Int,
+    val cloudFeedUpgraded: Boolean
+)
+
 class LottoRepository(
     private val context: Context,
     private val liveService: LottoLiveService = LottoLiveService()
@@ -103,6 +109,11 @@ class LottoRepository(
                 .distinctBy { it.drawDate }
                 .sortedBy { it.drawNumber }
         }
+
+        fun filterOutTicketIds(tickets: List<SavedTicket>, idsToRemove: Set<String>): List<SavedTicket> {
+            if (idsToRemove.isEmpty()) return tickets
+            return tickets.filterNot { it.id in idsToRemove }
+        }
     }
 
     fun getCloudFeedUrl(): String =
@@ -141,19 +152,36 @@ class LottoRepository(
         )
     }
 
-    suspend fun syncLiveAndRecompute(forceRecompute: Boolean = false): Pair<RepoState, Int> = withContext(Dispatchers.IO) {
+    suspend fun syncLiveAndRecompute(forceRecompute: Boolean = false): SyncResult = withContext(Dispatchers.IO) {
         val (legacyCounts, legacyDraws, drawsByGame) = loadMergedDraws()
         var newlyAdded = 0
+
+        val prevCloudEpoch = if (cachedCloudFile.exists()) {
+            runCatching {
+                parseIsoEpochMillis(JSONObject(cachedCloudFile.readText()).optString("generated_at_utc", ""))
+            }.getOrDefault(0L)
+        } else {
+            0L
+        }
+        val prevCloudMaxTarget = if (cachedCloudFile.exists()) {
+            runCatching { maxTargetDraw(JSONObject(cachedCloudFile.readText())) }.getOrDefault(0)
+        } else {
+            0
+        }
 
         // 1. Optional remote GitHub/CDN Cloud Sweep JSON sync
         val feedUrl = getCloudFeedUrl()
         var cloudUpdated = false
+        var cloudFeedUpgraded = false
         if (feedUrl.isNotEmpty()) {
             val remoteRaw = liveService.fetchCloudFeedJson(feedUrl)
             if (!remoteRaw.isNullOrBlank()) {
                 runCatching {
                     val parsed = JSONObject(remoteRaw)
                     if (parsed.optInt("schema_version", 0) >= 2 && parsed.has("games")) {
+                        val newEpoch = parseIsoEpochMillis(parsed.optString("generated_at_utc", ""))
+                        val newMaxTarget = maxTargetDraw(parsed)
+                        cloudFeedUpgraded = (newMaxTarget > prevCloudMaxTarget) || (newEpoch > prevCloudEpoch)
                         cachedCloudFile.writeText(parsed.toString())
                         cloudUpdated = true
                         val gamesObj = parsed.getJSONObject("games")
@@ -212,15 +240,16 @@ class LottoRepository(
         )
         persistComputedPortfolios(snapshots)
 
-        Pair(
-            RepoState(
+        SyncResult(
+            state = RepoState(
                 snapshots = snapshots,
                 savedTickets = loadSavedTickets(),
                 lastSyncIso = formatSydneyDateTime(rawNowIso),
                 cloudLabel = cloudLabel,
                 cloudFeedUrl = feedUrl
             ),
-            newlyAdded
+            newlyAddedDraws = newlyAdded,
+            cloudFeedUpgraded = cloudFeedUpgraded
         )
     }
 
@@ -272,9 +301,14 @@ class LottoRepository(
         current
     }
 
-    suspend fun deleteTicket(ticketId: String): List<SavedTicket> = withContext(Dispatchers.IO) {
-        val updated = loadSavedTickets().filterNot { it.id == ticketId }
-        persistSavedTickets(updated)
+    suspend fun deleteTicket(ticketId: String): List<SavedTicket> = deleteTickets(setOf(ticketId))
+
+    suspend fun deleteTickets(ticketIds: Set<String>): List<SavedTicket> = withContext(Dispatchers.IO) {
+        val current = loadSavedTickets()
+        val updated = filterOutTicketIds(current, ticketIds)
+        if (updated.size != current.size) {
+            persistSavedTickets(updated)
+        }
         updated
     }
 

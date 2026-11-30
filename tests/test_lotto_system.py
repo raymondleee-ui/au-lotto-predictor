@@ -225,3 +225,26 @@ def test_five_game_cloud_predictions_exhaustive() -> None:
                     assert t["powerball"] is None
                 for j in range(i + 1, len(tickets)):
                     assert len(set(nums) & set(tickets[j]["main_numbers"])) <= max_ov
+
+
+def test_fast_draw_checker_parses_existing_cloud_json() -> None:
+    """Verify fast pre-pip draw checker parses Lottolyzer HTML and compares against cloud JSON."""
+    from scripts.check_live_draws_fast import detect_unswept_games, parse_latest_draw_number
+
+    sample_html = """
+    <table>
+      <tr><th>Draw</th><th>Date</th><th>Winning No.</th></tr>
+      <tr><td>4789</td><td>2026-12-02</td><td>1,2,3,4,5,6</td></tr>
+    </table>
+    """
+    assert parse_latest_draw_number(sample_html) == 4789
+
+    cloud_path = OUTPUT_DIR / "cloud_predictions.json"
+    doc = json.loads(cloud_path.read_text(encoding="utf-8"))
+    stale_live = {k: int(v["target_draw"]) - 1 for k, v in doc["games"].items()}
+    assert detect_unswept_games(cloud_path, stale_live) == []
+
+    ww_target = int(doc["games"]["weekday_windfall"]["target_draw"])
+    advanced_live = dict(stale_live)
+    advanced_live["weekday_windfall"] = ww_target
+    assert detect_unswept_games(cloud_path, advanced_live) == ["weekday_windfall"]

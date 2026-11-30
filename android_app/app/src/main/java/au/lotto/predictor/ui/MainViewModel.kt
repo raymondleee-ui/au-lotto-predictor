@@ -110,9 +110,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _uiState.update { it.copy(isSyncing = true) }
             runCatching {
                 repo.syncLiveAndRecompute(forceRecompute = forceRecompute)
-            }.onSuccess { (state, added) ->
+            }.onSuccess { res ->
+                val state = res.state
+                val added = res.newlyAddedDraws
+                val upgraded = res.cloudFeedUpgraded
                 val msg = when {
+                    added > 0 && upgraded -> "Updated $added new draw(s) + fresh 100% Cloud Scan picks!"
                     added > 0 -> "Updated $added new draw result(s) and refreshed upcoming picks."
+                    upgraded -> "100% Cloud Scan picks updated for upcoming draws!"
                     !silent -> "All 5 lotteries are up to date with the latest draw results."
                     else -> null
                 }
@@ -120,7 +125,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     it.copy(
                         isSyncing = false,
                         snapshots = state.snapshots,
-                        customOverrides = if (added > 0 || forceRecompute) emptyMap() else it.customOverrides,
+                        customOverrides = if (added > 0 || upgraded || forceRecompute) emptyMap() else it.customOverrides,
                         savedTickets = state.savedTickets,
                         lastSyncIso = state.lastSyncIso,
                         cloudLabel = state.cloudLabel,
@@ -179,6 +184,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val updated = repo.deleteTicket(id)
             _uiState.update { it.copy(savedTickets = updated) }
+        }
+    }
+
+    fun deleteSavedTickets(ids: Set<String>, bannerMsg: String? = null) {
+        if (ids.isEmpty()) return
+        viewModelScope.launch {
+            val updated = repo.deleteTickets(ids)
+            _uiState.update {
+                it.copy(
+                    savedTickets = updated,
+                    statusBanner = bannerMsg ?: it.statusBanner
+                )
+            }
         }
     }
 

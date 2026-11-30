@@ -40,6 +40,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -202,7 +204,8 @@ fun LottoAppRoot(viewModel: MainViewModel) {
                             game = game,
                             draws = snap.draws,
                             savedTickets = state.savedTickets.filter { it.game == game },
-                            onDeleteSaved = viewModel::deleteSavedTicket
+                            onDeleteSaved = viewModel::deleteSavedTicket,
+                            onDeleteBatch = viewModel::deleteSavedTickets
                         )
                     }
                     2 -> if (snap != null) {
@@ -589,24 +592,129 @@ private fun MyTicketsAndResultsScreen(
     game: GameType,
     draws: List<DrawRecord>,
     savedTickets: List<SavedTicket>,
-    onDeleteSaved: (String) -> Unit
+    onDeleteSaved: (String) -> Unit,
+    onDeleteBatch: (Set<String>, String?) -> Unit
 ) {
     val drawsByNum = remember(draws) { draws.associateBy { it.drawNumber } }
     val drawsByDate = remember(draws) { draws.associateBy { it.drawDate } }
     val recentDraws = remember(draws) { draws.asReversed().take(25) }
+
+    var selectionMode by remember(game) { mutableStateOf(false) }
+    var selectedIds by remember(game, savedTickets.size) { mutableStateOf(emptySet<String>()) }
+    var pendingConfirmDelete by remember { mutableStateOf<Pair<Set<String>, String>?>(null) }
+
+    val pastTicketIds = remember(savedTickets, drawsByNum, drawsByDate) {
+        savedTickets.filter { (drawsByNum[it.targetDrawNumber] ?: drawsByDate[it.targetDrawDate]) != null }
+            .map { it.id }
+            .toSet()
+    }
+    val groupedByDraw = remember(savedTickets) {
+        savedTickets.groupBy { it.targetDrawNumber }.entries.sortedByDescending { it.key }
+    }
 
     LazyColumn(
         contentPadding = PaddingValues(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item {
-            Text(
-                text = "Saved Lucky Tickets (${savedTickets.size})",
-                fontWeight = FontWeight.Bold,
-                fontSize = 16.sp,
-                color = TextPrimary
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Saved Lucky Tickets (${savedTickets.size})",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 16.sp,
+                    color = TextPrimary
+                )
+                if (savedTickets.isNotEmpty()) {
+                    TextButton(
+                        onClick = {
+                            selectionMode = !selectionMode
+                            if (!selectionMode) selectedIds = emptySet()
+                        }
+                    ) {
+                        Text(
+                            text = if (selectionMode) "Done" else "Select",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = GoldAccent
+                        )
+                    }
+                }
+            }
         }
+
+        if (savedTickets.isNotEmpty()) {
+            if (!selectionMode && pastTicketIds.isNotEmpty()) {
+                item {
+                    OutlinedButton(
+                        onClick = {
+                            pendingConfirmDelete = pastTicketIds to "Delete all ${pastTicketIds.size} completed past-draw ticket(s) for ${game.displayName}?"
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        border = BorderStroke(1.dp, Color(0xFFF87171).copy(alpha = 0.55f))
+                    ) {
+                        Icon(
+                            Icons.Default.Delete,
+                            contentDescription = null,
+                            tint = Color(0xFFF87171),
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = "Clear All Past Draws (${pastTicketIds.size})",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color(0xFFF87171)
+                        )
+                    }
+                }
+            } else if (selectionMode) {
+                item {
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = ElevatedSlate),
+                        border = BorderStroke(1.dp, GoldAccent.copy(alpha = 0.45f))
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 10.dp, vertical = 6.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                TextButton(onClick = { selectedIds = savedTickets.map { it.id }.toSet() }) {
+                                    Text("Select All (${savedTickets.size})", fontSize = 12.sp, color = GoldAccent)
+                                }
+                                if (selectedIds.isNotEmpty()) {
+                                    TextButton(onClick = { selectedIds = emptySet() }) {
+                                        Text("Clear", fontSize = 12.sp, color = TextSecondary)
+                                    }
+                                }
+                            }
+                            Button(
+                                enabled = selectedIds.isNotEmpty(),
+                                onClick = {
+                                    pendingConfirmDelete = selectedIds to "Delete ${selectedIds.size} selected ticket(s)?"
+                                },
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444)),
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                            ) {
+                                Text(
+                                    text = "Delete (${selectedIds.size})",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         if (savedTickets.isEmpty()) {
             item {
                 Card(
@@ -623,44 +731,134 @@ private fun MyTicketsAndResultsScreen(
                 }
             }
         } else {
-            items(savedTickets, key = { it.id }) { ticket ->
-                val matchedDraw = drawsByNum[ticket.targetDrawNumber] ?: drawsByDate[ticket.targetDrawDate]
-                val grade = matchedDraw?.let { evaluatePrizeDivision(ticket.mainNumbers, ticket.powerball, it, game) }
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = CardSlate),
-                    border = BorderStroke(1.dp, if (grade?.division != null) EmeraldAccent else BorderSubtle)
-                ) {
-                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column {
+            groupedByDraw.forEach { (drawNum, drawTickets) ->
+                val sampleDate = drawTickets.first().targetDrawDate
+                val groupMatched = drawsByNum[drawNum] ?: drawsByDate[sampleDate]
+                val statusTag = if (groupMatched != null) "Completed" else "Upcoming"
+                val drawIds = drawTickets.map { it.id }.toSet()
+
+                item(key = "draw_hdr_$drawNum") {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 4.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Draw #$drawNum (${friendlyDate(sampleDate)}) · $statusTag (${drawTickets.size})",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = if (groupMatched != null) GoldAccent else EmeraldAccent,
+                            modifier = Modifier.weight(1f)
+                        )
+                        if (selectionMode) {
+                            val allDrawSelected = drawIds.all { it in selectedIds }
+                            TextButton(
+                                onClick = {
+                                    selectedIds = if (allDrawSelected) selectedIds - drawIds else selectedIds + drawIds
+                                },
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                            ) {
                                 Text(
-                                    text = "Draw #${ticket.targetDrawNumber} (${friendlyDate(ticket.targetDrawDate)}) · ${ticket.portfolioLabel}",
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = TextPrimary
-                                )
-                                Text(
-                                    text = grade?.label ?: "Waiting for draw results",
-                                    fontSize = 12.sp,
-                                    color = if (grade?.division != null) EmeraldAccent else GoldAccent,
-                                    fontWeight = FontWeight.Bold
+                                    text = if (allDrawSelected) "Unselect Draw" else "Select Draw",
+                                    fontSize = 11.sp,
+                                    color = GoldAccent
                                 )
                             }
-                            IconButton(onClick = { onDeleteSaved(ticket.id) }, modifier = Modifier.size(28.dp)) {
-                                Icon(Icons.Default.Delete, contentDescription = "Delete", tint = TextSecondary, modifier = Modifier.size(17.dp))
+                        } else {
+                            TextButton(
+                                onClick = {
+                                    pendingConfirmDelete = drawIds to "Delete all ${drawTickets.size} ticket(s) for Draw #$drawNum (${friendlyDate(sampleDate)})?"
+                                },
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                            ) {
+                                Text(
+                                    text = "Delete Draw (${drawTickets.size})",
+                                    fontSize = 11.sp,
+                                    color = Color(0xFFF87171)
+                                )
                             }
                         }
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            ticket.mainNumbers.forEach { n ->
-                                val hit = grade != null && (n in grade.mainMatches || n in grade.suppMatches)
-                                GlossyLottoBall(number = n, highlightedHit = hit, size = 35.dp)
+                    }
+                }
+
+                items(drawTickets, key = { it.id }) { ticket ->
+                    val matchedDraw = drawsByNum[ticket.targetDrawNumber] ?: drawsByDate[ticket.targetDrawDate]
+                    val grade = matchedDraw?.let { evaluatePrizeDivision(ticket.mainNumbers, ticket.powerball, it, game) }
+                    val isSelected = ticket.id in selectedIds
+                    Card(
+                        modifier = if (selectionMode) {
+                            Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    selectedIds = if (isSelected) selectedIds - ticket.id else selectedIds + ticket.id
+                                }
+                        } else {
+                            Modifier.fillMaxWidth()
+                        },
+                        colors = CardDefaults.cardColors(containerColor = CardSlate),
+                        border = BorderStroke(
+                            1.dp,
+                            when {
+                                selectionMode && isSelected -> GoldAccent
+                                grade?.division != null -> EmeraldAccent
+                                else -> BorderSubtle
                             }
-                            if (ticket.powerball != null) {
-                                GlossyLottoBall(number = ticket.powerball, isPowerball = true, highlightedHit = grade?.pbMatched == true, size = 35.dp)
+                        )
+                    ) {
+                        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(
+                                    modifier = Modifier.weight(1f),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    if (selectionMode) {
+                                        Checkbox(
+                                            checked = isSelected,
+                                            onCheckedChange = { checked ->
+                                                selectedIds = if (checked) selectedIds + ticket.id else selectedIds - ticket.id
+                                            },
+                                            colors = CheckboxDefaults.colors(
+                                                checkedColor = GoldAccent,
+                                                checkmarkColor = Color(0xFF1C1917)
+                                            )
+                                        )
+                                    }
+                                    Column {
+                                        Text(
+                                            text = "${ticket.portfolioLabel} · Draw #${ticket.targetDrawNumber}",
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = TextPrimary
+                                        )
+                                        Text(
+                                            text = grade?.label ?: "Waiting for draw results",
+                                            fontSize = 12.sp,
+                                            color = if (grade?.division != null) EmeraldAccent else GoldAccent,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                }
+                                if (!selectionMode) {
+                                    IconButton(onClick = { onDeleteSaved(ticket.id) }, modifier = Modifier.size(28.dp)) {
+                                        Icon(Icons.Default.Delete, contentDescription = "Delete", tint = TextSecondary, modifier = Modifier.size(17.dp))
+                                    }
+                                }
+                            }
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                ticket.mainNumbers.forEach { n ->
+                                    val hit = grade != null && (n in grade.mainMatches || n in grade.suppMatches)
+                                    GlossyLottoBall(number = n, highlightedHit = hit, size = 35.dp)
+                                }
+                                if (ticket.powerball != null) {
+                                    GlossyLottoBall(number = ticket.powerball, isPowerball = true, highlightedHit = grade?.pbMatched == true, size = 35.dp)
+                                }
                             }
                         }
                     }
@@ -698,7 +896,34 @@ private fun MyTicketsAndResultsScreen(
             }
         }
     }
+
+    pendingConfirmDelete?.let { (idsToDelete, dialogMessage) ->
+        AlertDialog(
+            onDismissRequest = { pendingConfirmDelete = null },
+            containerColor = CardSlate,
+            title = { Text("Confirm Delete", fontWeight = FontWeight.Bold, color = GoldAccent) },
+            text = { Text(text = messageOrDefault(dialogMessage), fontSize = 13.sp, color = TextSecondary) },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        onDeleteBatch(idsToDelete, "Deleted ${idsToDelete.size} ticket(s).")
+                        selectionMode = false
+                        selectedIds = emptySet()
+                        pendingConfirmDelete = null
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444))
+                ) {
+                    Text("Delete", fontWeight = FontWeight.Bold, color = Color.White)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingConfirmDelete = null }) { Text("Cancel") }
+            }
+        )
+    }
 }
+
+private fun messageOrDefault(msg: String): String = msg.ifBlank { "Delete selected tickets?" }
 
 @Composable
 private fun HotAndRareStatsScreen(
@@ -904,7 +1129,7 @@ private fun AutoUpdateScreen(
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("100% Cloud Scan Active", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = GoldAccent)
                     Text(
-                        text = "About 1 hour after each evening draw closes, our automated cloud engine scans every possible combination across all 5 Australian lotteries and updates your app automatically.",
+                        text = "Minutes after each evening draw result is published, our automated cloud engine scans every possible combination across all 5 Australian lotteries and updates your app automatically.",
                         fontSize = 12.sp,
                         color = TextSecondary,
                         lineHeight = 16.sp
