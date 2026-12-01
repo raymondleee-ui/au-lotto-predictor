@@ -4,6 +4,7 @@ import au.lotto.predictor.domain.BallStats
 import au.lotto.predictor.domain.BarrelAnalytics
 import au.lotto.predictor.domain.DrawRecord
 import au.lotto.predictor.domain.GameType
+import au.lotto.predictor.domain.POWERHIT_PB_SENTINEL
 import au.lotto.predictor.domain.PortfolioBundle
 import au.lotto.predictor.domain.TicketPick
 import kotlinx.coroutines.Dispatchers
@@ -985,8 +986,21 @@ object PredictionEngine {
         val wheelQuotas = sampleHighQuotas(game, 8, smartTilt, quotaRng)
 
         val spinRng = Random(randomSeed xor (antiCrowdStrength * 1000.0).toLong())
-        val sysA = buildBalancedSystemPool(m, dk + 1, mainProbs, cw, antiCrowdStrength, spinRng, dk, q15, q85)
-        val sysB = buildBalancedSystemPool(m, dk + 2, mainProbs, cw, antiCrowdStrength, spinRng, dk, q15, q85)
+        val sysMap = if (game.supportsSystemEntries) {
+            game.supportedSystemSizes.associateWith { sz ->
+                buildBalancedSystemPool(m, sz, mainProbs, cw, antiCrowdStrength, spinRng, dk, q15, q85)
+            }
+        } else {
+            emptyMap()
+        }
+        val sysA = sysMap[dk + 1].orEmpty()
+        val sysB = sysMap[dk + 2].orEmpty()
+        val smartTop = toTickets(pickStratified({ it.evObj }, smartQuotas, 5), pbEvOrd)
+        val phTop5 = if (game == GameType.POWERBALL) {
+            smartTop.map { it.copy(powerball = POWERHIT_PB_SENTINEL) }
+        } else {
+            emptyList()
+        }
 
         PortfolioBundle(
             game = game,
@@ -998,11 +1012,13 @@ object PredictionEngine {
             combinationsEvaluated = candidateCount.toLong(),
             validCombinations = totalValid,
             sumGateRange = Pair(qLo, qHi),
-            smartJackpotTop5 = toTickets(pickStratified({ it.evObj }, smartQuotas, 5), pbEvOrd),
+            smartJackpotTop5 = smartTop,
             balancedPosteriorTop5 = toTickets(pickStratified({ it.postScore }, classicQuotas, 5), pbPostOrd),
             wideWheel8 = toTickets(pickStratifiedWheel(8, wheelQuotas), pbEvOrd),
             systemPoolA = sysA,
-            systemPoolB = sysB
+            systemPoolB = sysB,
+            powerHitTop5 = phTop5,
+            systemPools = sysMap
         )
     }
 
@@ -1027,11 +1043,18 @@ object PredictionEngine {
         val logP = DoubleArray(poolMax) { b -> ln(mainProbs[b].coerceIn(1e-7, 1.0 - 1e-7)) }
         val logCw = DoubleArray(poolMax) { b -> ln(max(cw[b], 1e-3)) }
         val minSpan = (0.50 * poolMax).toInt()
-        val maxOdd = kPool - 2
-        val minSysHigh = if (poolMax <= 35) 1 else 2
-        val maxSysHigh = if (poolMax <= 35) 2 else if (kPool <= 7) 3 else 4
-        val minSysMid = if (kPool >= 8) 3 else 2
-        val maxSysLow = if (kPool >= 8) 4 else 3
+        val maxConsec = if (kPool <= 9) 2 else if (kPool <= 11) 3 else 4
+        val minOdd = max(2, kPool / 3)
+        val maxOdd = kPool - minOdd
+        val minSysLow = if (kPool <= 9) 1 else 2
+        val maxSysLow = if (poolMax <= 35) min(6, kPool / 2 + 1) else max(3, kPool / 2)
+        val minSysMid = if (kPool <= 7) 2 else if (kPool <= 9) 3 else 4
+        val minSysHigh = if (poolMax <= 35) 1 else if (kPool <= 9) 2 else 3
+        val maxSysHigh = if (poolMax <= 35) {
+            if (kPool <= 9) 2 else 3
+        } else {
+            min(6, kPool / 2)
+        }
 
         var bestStrict: IntArray? = null
         var bestStrictScore = Double.NEGATIVE_INFINITY
@@ -1041,7 +1064,7 @@ object PredictionEngine {
         var bestRelaxedScore = Double.NEGATIVE_INFINITY
         val scoresBuf = DoubleArray(poolMax)
 
-        for (trial in 0 until 4_000) {
+        for (trial in 0 until 5_000) {
             for (b in 0 until poolMax) {
                 scoresBuf[b] = logTilt[b] - 1.15 * ln(-ln(rng.nextDouble().coerceIn(1e-9, 1.0 - 1e-9)))
             }
@@ -1087,11 +1110,11 @@ object PredictionEngine {
             val meanSubSum = (ballSum.toDouble() / kPool) * drawK
             val zSum = (meanSubSum - meanSum) / stdSum
             val sumPen = 0.35 * zSum * zSum
-            val obj = lp - (0.20 * antiCrowdStrength) * cwSum - 0.15 * consecPairs - sumPen + rng.nextGaussian() * 0.015
+            val obj = lp - (0.20 * antiCrowdStrength) * cwSum - 0.15 * consecPairs - sumPen + rng.nextGaussian() * 0.005
 
-            if (consecPairs <= 2 && odds in 2..maxOdd && span >= minSpan &&
-                lows in 1..maxSysLow && mids >= minSysMid && highs in minSysHigh..maxSysHigh &&
-                meanSubSum >= effQ15 + 6.0 && meanSubSum <= effQ85 - 6.0
+            if (consecPairs <= maxConsec && odds in minOdd..maxOdd && span >= minSpan &&
+                lows in minSysLow..maxSysLow && mids >= minSysMid && highs in minSysHigh..maxSysHigh &&
+                meanSubSum >= effQ15 + 4.0 && meanSubSum <= effQ85 - 4.0
             ) {
                 if (obj > bestStrictScore) {
                     bestStrictScore = obj

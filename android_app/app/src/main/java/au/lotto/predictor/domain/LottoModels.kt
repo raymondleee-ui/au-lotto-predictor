@@ -3,6 +3,9 @@ package au.lotto.predictor.domain
 import java.time.DayOfWeek
 import kotlin.math.roundToInt
 
+const val POWERHIT_PB_SENTINEL = 0
+const val POWERHIT_SINGLE_LABEL = "PowerHit (20 Games)"
+
 enum class GameType(
     val key: String,
     val slug: String,
@@ -98,7 +101,13 @@ enum class GameType(
         winnerCap = 4,
         crowdDensityLambda = 2.6,
         div1OddsLabel = "1 in 38,320,568"
-    )
+    );
+
+    val supportsSystemEntries: Boolean
+        get() = this != SET_FOR_LIFE
+
+    val supportedSystemSizes: List<Int>
+        get() = if (!supportsSystemEntries) emptyList() else ((mainCount + 1)..12).toList()
 }
 
 data class DrawRecord(
@@ -126,7 +135,11 @@ data class TicketPick(
 
     fun formatLine(): String {
         val mainStr = mainNumbers.joinToString(", ")
-        return if (powerball != null) "$mainStr  +  PB $powerball" else mainStr
+        return when {
+            powerball == POWERHIT_PB_SENTINEL -> "$mainStr  +  PH"
+            powerball != null -> "$mainStr  +  PB $powerball"
+            else -> mainStr
+        }
     }
 }
 
@@ -144,7 +157,9 @@ data class PortfolioBundle(
     val balancedPosteriorTop5: List<TicketPick>,
     val wideWheel8: List<TicketPick>,
     val systemPoolA: List<Int>,
-    val systemPoolB: List<Int>
+    val systemPoolB: List<Int>,
+    val powerHitTop5: List<TicketPick> = emptyList(),
+    val systemPools: Map<Int, List<Int>> = emptyMap()
 )
 
 data class BallStats(
@@ -200,27 +215,66 @@ fun comboCount(n: Int, k: Int): Int {
     return res.toInt()
 }
 
-fun systemPortfolioLabel(poolSize: Int, drawK: Int): String =
-    "System $poolSize (${comboCount(poolSize, drawK)} Games)"
+fun systemPortfolioLabel(poolSize: Int, drawK: Int, isPowerHit: Boolean = false): String {
+    val games = comboCount(poolSize, drawK) * (if (isPowerHit) 20 else 1)
+    val prefix = if (isPowerHit) "PowerHit System" else "System"
+    return "$prefix $poolSize ($games Games)"
+}
 
-private fun generateCombinations(pool: List<Int>, k: Int): List<List<Int>> {
-    if (k <= 0 || k > pool.size) return emptyList()
-    val out = mutableListOf<List<Int>>()
-    val current = ArrayList<Int>(k)
-    fun backtrack(start: Int) {
-        if (current.size == k) {
-            out.add(current.toList())
-            return
+private fun singleDivisionNumber(game: GameType, m: Int, s: Int, pbHit: Boolean): Int? {
+    return when (game) {
+        GameType.OZ_LOTTO -> when {
+            m == 7 -> 1
+            m == 6 && s >= 1 -> 2
+            m == 6 -> 3
+            m == 5 && s >= 1 -> 4
+            m == 5 -> 5
+            m == 4 -> 6
+            m == 3 && s >= 1 -> 7
+            else -> null
         }
-        val needed = k - current.size
-        for (i in start..(pool.size - needed)) {
-            current.add(pool[i])
-            backtrack(i + 1)
-            current.removeAt(current.size - 1)
+        GameType.POWERBALL -> when {
+            m == 7 && pbHit -> 1
+            m == 7 -> 2
+            m == 6 && pbHit -> 3
+            m == 6 -> 4
+            m == 5 && pbHit -> 5
+            m == 4 && pbHit -> 6
+            m == 5 -> 7
+            m == 3 && pbHit -> 8
+            m == 2 && pbHit -> 9
+            else -> null
+        }
+        GameType.SATURDAY_LOTTO -> when {
+            m == 6 -> 1
+            m == 5 && s >= 1 -> 2
+            m == 5 -> 3
+            m == 4 -> 4
+            m == 3 && s >= 1 -> 5
+            m == 3 -> 6
+            else -> null
+        }
+        GameType.WEEKDAY_WINDFALL -> when {
+            m == 6 -> 1
+            m == 5 && s >= 1 -> 2
+            m == 5 -> 3
+            m == 4 -> 4
+            m == 3 && s >= 1 -> 5
+            (m == 1 || m == 2) && s == 2 -> 6
+            else -> null
+        }
+        GameType.SET_FOR_LIFE -> when {
+            m == 7 -> 1
+            m == 6 && s >= 1 -> 2
+            m == 6 -> 3
+            m == 5 && s >= 1 -> 4
+            m == 5 -> 5
+            m == 4 && s >= 1 -> 6
+            m == 4 -> 7
+            m == 3 && s >= 1 -> 8
+            else -> null
         }
     }
-    backtrack(0)
-    return out
 }
 
 fun evaluatePrizeDivision(
@@ -229,24 +283,54 @@ fun evaluatePrizeDivision(
     draw: DrawRecord,
     game: GameType
 ): PrizeDivisionResult {
-    if (ticketMain.size <= game.mainCount) {
+    val isPowerHit = (game == GameType.POWERBALL && ticketPb == POWERHIT_PB_SENTINEL)
+    if (ticketMain.size <= game.mainCount && !isPowerHit) {
         return evaluateSingleTicketPrizeDivision(ticketMain, ticketPb, draw, game)
     }
-    val subCombos = generateCombinations(ticketMain, game.mainCount)
-    val divCounts = mutableMapOf<Int, Int>()
-    for (sub in subCombos) {
-        val res = evaluateSingleTicketPrizeDivision(sub, ticketPb, draw, game)
-        val d = res.division
-        if (d != null) {
-            divCounts[d] = (divCounts[d] ?: 0) + 1
-        }
-    }
+
+    val dk = game.mainCount
+    val poolSize = ticketMain.size
     val drawMainSet = draw.mainNumbers.toSet()
     val drawSuppSet = draw.suppNumbers.toSet()
     val mainMatches = ticketMain.filter { it in drawMainSet }.toSet()
     val suppMatches = if (game == GameType.POWERBALL) emptySet() else ticketMain.filter { it in drawSuppSet }.toSet()
-    val pbHit = game == GameType.POWERBALL && ticketPb != null && draw.powerball != null && ticketPb == draw.powerball
+    val mHit = mainMatches.size
+    val sHit = suppMatches.size
+    val missCount = poolSize - mHit - sHit
 
+    val divCounts = mutableMapOf<Int, Int>()
+    val pbHit = if (isPowerHit) {
+        true
+    } else {
+        game == GameType.POWERBALL && ticketPb != null && draw.powerball != null && ticketPb == draw.powerball
+    }
+
+    if (isPowerHit) {
+        for (m in 0..minOf(dk, mHit)) {
+            val ways = comboCount(mHit, m) * comboCount(poolSize - mHit, dk - m)
+            if (ways <= 0) continue
+            singleDivisionNumber(game, m, 0, true)?.let { d ->
+                divCounts[d] = (divCounts[d] ?: 0) + ways
+            }
+            singleDivisionNumber(game, m, 0, false)?.let { d ->
+                divCounts[d] = (divCounts[d] ?: 0) + 19 * ways
+            }
+        }
+    } else {
+        for (m in 0..minOf(dk, mHit)) {
+            for (s in 0..minOf(dk - m, sHit)) {
+                val rem = dk - m - s
+                if (rem < 0 || rem > missCount) continue
+                val ways = comboCount(mHit, m) * comboCount(sHit, s) * comboCount(missCount, rem)
+                if (ways <= 0) continue
+                singleDivisionNumber(game, m, s, pbHit)?.let { d ->
+                    divCounts[d] = (divCounts[d] ?: 0) + ways
+                }
+            }
+        }
+    }
+
+    val totalGames = comboCount(poolSize, dk) * (if (isPowerHit) 20 else 1)
     return if (divCounts.isNotEmpty()) {
         val bestDiv = divCounts.keys.minOrNull()
         val totalWins = divCounts.values.sum()
@@ -258,19 +342,17 @@ fun evaluatePrizeDivision(
         }
         PrizeDivisionResult(bestDiv, label, mainMatches, suppMatches, pbHit)
     } else {
-        val totalGames = comboCount(ticketMain.size, game.mainCount)
-        val suffix = when {
-            pbHit -> " + PB"
-            suppMatches.isNotEmpty() -> " + ${suppMatches.size} Bonus"
-            else -> ""
+        val label = if (isPowerHit) {
+            "No Prize ($mHit/$poolSize Matched + Guaranteed PH · $totalGames games)"
+        } else {
+            val suffix = when {
+                pbHit -> " + PB"
+                suppMatches.isNotEmpty() -> " + ${suppMatches.size} Bonus"
+                else -> ""
+            }
+            "No Prize ($mHit/$poolSize Pool Matched$suffix · $totalGames games)"
         }
-        PrizeDivisionResult(
-            null,
-            "No Prize (${mainMatches.size}/${ticketMain.size} Pool Matched$suffix · $totalGames games)",
-            mainMatches,
-            suppMatches,
-            pbHit
-        )
+        PrizeDivisionResult(null, label, mainMatches, suppMatches, pbHit)
     }
 }
 
@@ -283,79 +365,12 @@ private fun evaluateSingleTicketPrizeDivision(
     val drawMainSet = draw.mainNumbers.toSet()
     val drawSuppSet = draw.suppNumbers.toSet()
     val mainMatches = ticketMain.filter { it in drawMainSet }.toSet()
-    val suppMatches = ticketMain.filter { it in drawSuppSet }.toSet()
+    val suppMatches = if (game == GameType.POWERBALL) emptySet() else ticketMain.filter { it in drawSuppSet }.toSet()
     val m = mainMatches.size
     val s = suppMatches.size
-
-    return when (game) {
-        GameType.OZ_LOTTO -> {
-            val div = when {
-                m == 7 -> 1
-                m == 6 && s >= 1 -> 2
-                m == 6 -> 3
-                m == 5 && s >= 1 -> 4
-                m == 5 -> 5
-                m == 4 -> 6
-                m == 3 && s >= 1 -> 7
-                else -> null
-            }
-            PrizeDivisionResult(div, formatMatchLabel(div, m, s, false), mainMatches, suppMatches, false)
-        }
-        GameType.POWERBALL -> {
-            val pbHit = ticketPb != null && draw.powerball != null && ticketPb == draw.powerball
-            val div = when {
-                m == 7 && pbHit -> 1
-                m == 7 -> 2
-                m == 6 && pbHit -> 3
-                m == 6 -> 4
-                m == 5 && pbHit -> 5
-                m == 4 && pbHit -> 6
-                m == 5 -> 7
-                m == 3 && pbHit -> 8
-                m == 2 && pbHit -> 9
-                else -> null
-            }
-            PrizeDivisionResult(div, formatMatchLabel(div, m, 0, pbHit), mainMatches, emptySet(), pbHit)
-        }
-        GameType.SATURDAY_LOTTO -> {
-            val div = when {
-                m == 6 -> 1
-                m == 5 && s >= 1 -> 2
-                m == 5 -> 3
-                m == 4 -> 4
-                m == 3 && s >= 1 -> 5
-                m == 3 -> 6
-                else -> null
-            }
-            PrizeDivisionResult(div, formatMatchLabel(div, m, s, false), mainMatches, suppMatches, false)
-        }
-        GameType.WEEKDAY_WINDFALL -> {
-            val div = when {
-                m == 6 -> 1
-                m == 5 && s >= 1 -> 2
-                m == 5 -> 3
-                m == 4 -> 4
-                m == 3 && s >= 1 -> 5
-                (m == 1 || m == 2) && s == 2 -> 6
-                else -> null
-            }
-            PrizeDivisionResult(div, formatMatchLabel(div, m, s, false), mainMatches, suppMatches, false)
-        }
-        GameType.SET_FOR_LIFE -> {
-            val div = when {
-                m == 7 -> 1
-                m == 6 && s >= 1 -> 2
-                m == 6 -> 3
-                m == 5 && s >= 1 -> 4
-                m == 5 -> 5
-                m == 4 && s >= 1 -> 6
-                m == 4 -> 7
-                m == 3 && s >= 1 -> 8
-                else -> null
-            }
-            PrizeDivisionResult(div, formatMatchLabel(div, m, s, false), mainMatches, suppMatches, false)
-        }
-    }
+    val pbHit = game == GameType.POWERBALL && ticketPb != null && draw.powerball != null && ticketPb == draw.powerball
+    val div = singleDivisionNumber(game, m, s, pbHit)
+    return PrizeDivisionResult(div, formatMatchLabel(div, m, s, pbHit), mainMatches, suppMatches, pbHit)
 }
 
 private fun formatMatchLabel(div: Int?, m: Int, s: Int, pbHit: Boolean): String {

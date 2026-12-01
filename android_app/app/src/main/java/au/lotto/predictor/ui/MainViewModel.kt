@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import au.lotto.predictor.data.GameSnapshot
 import au.lotto.predictor.data.LottoRepository
 import au.lotto.predictor.domain.GameType
+import au.lotto.predictor.domain.POWERHIT_PB_SENTINEL
 import au.lotto.predictor.domain.PortfolioBundle
 import au.lotto.predictor.domain.SavedTicket
 import au.lotto.predictor.domain.TicketPick
@@ -25,6 +26,11 @@ enum class PortfolioTab(
         shortTitle = "Smart Jackpot",
         badgeText = "Best Choice",
         plainDescription = "Picks balanced lines using rare high numbers (32+) that crowds skip — so if you win, you keep more of the prize."
+    ),
+    POWER_HIT(
+        shortTitle = "PowerHit (PH)",
+        badgeText = "All 20 PB",
+        plainDescription = "Picks top 7-ball lines paired with PH (covers all 20 Powerballs = 20 games per line) — guaranteeing the Powerball!"
     ),
     CLASSIC_MIX(
         shortTitle = "Classic Mix",
@@ -86,7 +92,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun selectGame(game: GameType) {
-        _uiState.update { it.copy(selectedGame = game) }
+        _uiState.update {
+            val nextTab = if (game != GameType.POWERBALL && it.selectedPortfolioTab == PortfolioTab.POWER_HIT) {
+                PortfolioTab.SMART_JACKPOT
+            } else {
+                it.selectedPortfolioTab
+            }
+            it.copy(selectedGame = game, selectedPortfolioTab = nextTab)
+        }
     }
 
     fun selectPortfolioTab(tab: PortfolioTab) {
@@ -230,14 +243,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         )
     }
 
-    fun saveSystemPools(pools: List<List<Int>>) {
+    fun saveSystemPools(pools: List<List<Int>>, usePowerHit: Boolean = false) {
         val cleanPools = pools.filter { it.isNotEmpty() }
         if (cleanPools.isEmpty()) return
         val game = _uiState.value.selectedGame
         val bundle = _uiState.value.customOverrides[game] ?: _uiState.value.snapshots[game]?.portfolio ?: return
-        val sysPb = if (game.pbMax != null) bundle.smartJackpotTop5.firstOrNull()?.powerball ?: 1 else null
+        val effectivePh = game.pbMax != null && usePowerHit
+        val sysPb = when {
+            game.pbMax == null -> null
+            effectivePh -> POWERHIT_PB_SENTINEL
+            else -> bundle.smartJackpotTop5.firstOrNull()?.powerball ?: 1
+        }
         val labeled = cleanPools.map { pool ->
-            buildSystemTicketPick(pool, sysPb) to systemPortfolioLabel(pool.size, game.mainCount)
+            buildSystemTicketPick(pool, sysPb) to systemPortfolioLabel(pool.size, game.mainCount, isPowerHit = effectivePh)
         }
         viewModelScope.launch {
             val (updated, added) = repo.saveLabeledTickets(

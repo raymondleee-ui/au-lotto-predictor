@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.sp
 import au.lotto.predictor.R
 import au.lotto.predictor.data.GameSnapshot
 import au.lotto.predictor.domain.GameType
+import au.lotto.predictor.domain.POWERHIT_PB_SENTINEL
 import au.lotto.predictor.ui.theme.CardSlate
 import au.lotto.predictor.ui.theme.DeepNavy
 import au.lotto.predictor.ui.theme.ElevatedSlate
@@ -329,6 +330,7 @@ fun GlossyLottoBall(
         }
         Text(
             text = when {
+                isPowerball && number == POWERHIT_PB_SENTINEL -> "PH"
                 isPowerball -> "P$number"
                 isSupp -> "B$number"
                 else -> number.toString()

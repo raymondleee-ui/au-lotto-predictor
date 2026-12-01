@@ -81,6 +81,7 @@ import au.lotto.predictor.data.GameSnapshot
 import au.lotto.predictor.domain.BallStats
 import au.lotto.predictor.domain.DrawRecord
 import au.lotto.predictor.domain.GameType
+import au.lotto.predictor.domain.POWERHIT_PB_SENTINEL
 import au.lotto.predictor.domain.PortfolioBundle
 import au.lotto.predictor.domain.SavedTicket
 import au.lotto.predictor.domain.TicketPick
@@ -200,7 +201,7 @@ fun LottoAppRoot(viewModel: MainViewModel) {
                             onSelectTab = viewModel::selectPortfolioTab,
                             onSavePick = { pick -> viewModel.saveTicket(pick, state.selectedPortfolioTab.shortTitle) },
                             onSaveAllPicks = { picks -> viewModel.saveAllCurrentTabTickets(picks, state.selectedPortfolioTab.shortTitle) },
-                            onSaveSystemPools = viewModel::saveSystemPools,
+                            onSaveSystemPools = { pools, usePh -> viewModel.saveSystemPools(pools, usePh) },
                             onOpenCustom = { showCustomDialog = true },
                             onRevert = viewModel::revertToPrimaryPortfolio
                         )
@@ -302,7 +303,7 @@ private fun LuckyPicksScreen(
     onSelectTab: (PortfolioTab) -> Unit,
     onSavePick: (TicketPick) -> Unit,
     onSaveAllPicks: (List<TicketPick>) -> Unit,
-    onSaveSystemPools: (List<List<Int>>) -> Unit,
+    onSaveSystemPools: (List<List<Int>>, Boolean) -> Unit,
     onOpenCustom: () -> Unit,
     onRevert: () -> Unit
 ) {
@@ -311,6 +312,7 @@ private fun LuckyPicksScreen(
 
     val activeList = when (selectedTab) {
         PortfolioTab.SMART_JACKPOT -> bundle.smartJackpotTop5
+        PortfolioTab.POWER_HIT -> bundle.powerHitTop5
         PortfolioTab.CLASSIC_MIX -> bundle.balancedPosteriorTop5
         PortfolioTab.WIDE_NET -> bundle.wideWheel8
     }
@@ -439,7 +441,12 @@ private fun LuckyPicksScreen(
                         .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    PortfolioTab.entries.forEach { tab ->
+                    val visibleTabs = if (bundle.game == GameType.POWERBALL) {
+                        PortfolioTab.entries
+                    } else {
+                        PortfolioTab.entries.filter { it != PortfolioTab.POWER_HIT }
+                    }
+                    visibleTabs.forEach { tab ->
                         val active = selectedTab == tab
                         Surface(
                             modifier = Modifier
@@ -593,84 +600,112 @@ private fun LuckyPicksScreen(
             }
         }
 
-        // Plain-English System Entry Helper
-        item {
-            val sysPb = if (bundle.game.pbMax != null) bundle.smartJackpotTop5.firstOrNull()?.powerball else null
-            val sysALabel = systemPortfolioLabel(bundle.systemPoolA.size, bundle.game.mainCount)
-            val sysBLabel = systemPortfolioLabel(bundle.systemPoolB.size, bundle.game.mainCount)
-            val isSysASaved = remember(savedTicketsForDraw, bundle.systemPoolA, sysPb, sysALabel) {
-                val sortedA = bundle.systemPoolA.sorted()
-                savedTicketsForDraw.any {
-                    it.portfolioLabel == sysALabel && it.mainNumbers.sorted() == sortedA && it.powerball == sysPb
-                }
-            }
-            val isSysBSaved = remember(savedTicketsForDraw, bundle.systemPoolB, sysPb, sysBLabel) {
-                val sortedB = bundle.systemPoolB.sorted()
-                savedTicketsForDraw.any {
-                    it.portfolioLabel == sysBLabel && it.mainNumbers.sorted() == sortedB && it.powerball == sysPb
-                }
-            }
-            val bothSysSaved = isSysASaved && isSysBSaved
-            Card(
-                colors = CardDefaults.cardColors(containerColor = CardSlate),
-                border = BorderStroke(1.dp, GoldAccent.copy(alpha = 0.35f))
-            ) {
-                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(
-                        text = "System Ticket Helper",
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 15.sp,
-                        color = GoldAccent
-                    )
-                    Text(
-                        text = "Playing a System ticket? Save any pool below to My Tickets as one compact entry — we automatically grade all combinations inside it after the draw:",
-                        fontSize = 12.sp,
-                        color = TextSecondary,
-                        lineHeight = 16.sp
-                    )
-                    if (bothSysSaved) {
-                        OutlinedButton(
-                            onClick = {},
-                            enabled = false,
-                            modifier = Modifier.fillMaxWidth(),
-                            border = BorderStroke(1.dp, EmeraldAccent.copy(alpha = 0.55f))
-                        ) {
-                            Icon(Icons.Default.CheckCircle, contentDescription = null, modifier = Modifier.size(16.dp), tint = EmeraldAccent)
-                            Spacer(Modifier.width(6.dp))
-                            Text("Both System Pools Saved", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = EmeraldAccent)
-                        }
+        // Plain-English System Entry Helper (only shown for lotteries supporting official System entries)
+        if (bundle.game.supportsSystemEntries) {
+            item {
+                val displayPools = remember(bundle.systemPools, bundle.systemPoolA, bundle.systemPoolB) {
+                    if (bundle.systemPools.isNotEmpty()) {
+                        bundle.systemPools.entries.sortedBy { it.key }.map { it.value }
                     } else {
-                        val poolsBtnLabel = if (!isSysASaved && !isSysBSaved) {
-                            "Add Both System Pools to My Tickets"
-                        } else {
-                            "Add Remaining System Pool to My Tickets"
-                        }
-                        OutlinedButton(
-                            onClick = { onSaveSystemPools(listOf(bundle.systemPoolA, bundle.systemPoolB)) },
-                            modifier = Modifier.fillMaxWidth(),
-                            border = BorderStroke(1.dp, GoldAccent.copy(alpha = 0.65f))
-                        ) {
-                            Icon(Icons.Default.BookmarkAdd, contentDescription = null, modifier = Modifier.size(16.dp), tint = GoldAccent)
-                            Spacer(Modifier.width(6.dp))
-                            Text(poolsBtnLabel, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = GoldAccent)
+                        listOf(bundle.systemPoolA, bundle.systemPoolB).filter { it.isNotEmpty() }
+                    }
+                }
+                if (displayPools.isNotEmpty()) {
+                    var usePowerHitSys by remember(bundle.game) { mutableStateOf(false) }
+                    val effectivePh = (bundle.game == GameType.POWERBALL) && usePowerHitSys
+                    val sysPb = when {
+                        bundle.game.pbMax == null -> null
+                        effectivePh -> POWERHIT_PB_SENTINEL
+                        else -> bundle.smartJackpotTop5.firstOrNull()?.powerball
+                    }
+                    val allSysSaved = remember(savedTicketsForDraw, displayPools, sysPb, effectivePh, bundle.game) {
+                        displayPools.all { pool ->
+                            val lbl = systemPortfolioLabel(pool.size, bundle.game.mainCount, isPowerHit = effectivePh)
+                            val sortedP = pool.sorted()
+                            savedTicketsForDraw.any {
+                                it.portfolioLabel == lbl && it.mainNumbers.sorted() == sortedP && it.powerball == sysPb
+                            }
                         }
                     }
-                    SystemPoolRow(
-                        title = sysALabel,
-                        numbers = bundle.systemPoolA,
-                        powerball = sysPb,
-                        isSaved = isSysASaved,
-                        onCopy = { clipboard.setText(AnnotatedString(bundle.systemPoolA.joinToString(", "))) },
-                        onSave = { onSaveSystemPools(listOf(bundle.systemPoolA)) }
-                    )
-                    SystemPoolRow(
-                        title = sysBLabel,
-                        numbers = bundle.systemPoolB,
-                        powerball = sysPb,
-                        isSaved = isSysBSaved,
-                        onCopy = { clipboard.setText(AnnotatedString(bundle.systemPoolB.joinToString(", "))) },
-                        onSave = { onSaveSystemPools(listOf(bundle.systemPoolB)) }
-                    )
+
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = CardSlate),
+                        border = BorderStroke(1.dp, GoldAccent.copy(alpha = 0.35f))
+                    ) {
+                        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text(
+                                text = "System Ticket Helper",
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 15.sp,
+                                color = GoldAccent
+                            )
+                            Text(
+                                text = "Choose a System pool size (${bundle.game.mainCount + 1} to 12 numbers) below. Larger pools bring in extra top-rated numbers, and saved entries are graded across every combination automatically:",
+                                fontSize = 12.sp,
+                                color = TextSecondary,
+                                lineHeight = 16.sp
+                            )
+                            if (bundle.game == GameType.POWERBALL) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    FilterChip(
+                                        selected = !usePowerHitSys,
+                                        onClick = { usePowerHitSys = false },
+                                        label = { Text("Standard System (+PB)", fontSize = 11.sp) }
+                                    )
+                                    FilterChip(
+                                        selected = usePowerHitSys,
+                                        onClick = { usePowerHitSys = true },
+                                        label = { Text("PowerHit System (+PH)", fontSize = 11.sp) }
+                                    )
+                                }
+                            }
+                            if (allSysSaved) {
+                                OutlinedButton(
+                                    onClick = {},
+                                    enabled = false,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    border = BorderStroke(1.dp, EmeraldAccent.copy(alpha = 0.55f))
+                                ) {
+                                    Icon(Icons.Default.CheckCircle, contentDescription = null, modifier = Modifier.size(16.dp), tint = EmeraldAccent)
+                                    Spacer(Modifier.width(6.dp))
+                                    Text("All System Pools Saved", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = EmeraldAccent)
+                                }
+                            } else {
+                                OutlinedButton(
+                                    onClick = { onSaveSystemPools(displayPools, effectivePh) },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    border = BorderStroke(1.dp, GoldAccent.copy(alpha = 0.65f))
+                                ) {
+                                    Icon(Icons.Default.BookmarkAdd, contentDescription = null, modifier = Modifier.size(16.dp), tint = GoldAccent)
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(
+                                        text = if (effectivePh) "Add All ${displayPools.size} PowerHit Systems" else "Add All ${displayPools.size} System Pools to My Tickets",
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = GoldAccent
+                                    )
+                                }
+                            }
+                            displayPools.forEach { pool ->
+                                val lbl = systemPortfolioLabel(pool.size, bundle.game.mainCount, isPowerHit = effectivePh)
+                                val sortedP = pool.sorted()
+                                val isPoolSaved = savedTicketsForDraw.any {
+                                    it.portfolioLabel == lbl && it.mainNumbers.sorted() == sortedP && it.powerball == sysPb
+                                }
+                                SystemPoolRow(
+                                    title = lbl,
+                                    numbers = pool,
+                                    powerball = sysPb,
+                                    isSaved = isPoolSaved,
+                                    onCopy = {
+                                        val txt = pool.joinToString(", ") + if (effectivePh) " + PH" else ""
+                                        clipboard.setText(AnnotatedString(txt))
+                                    },
+                                    onSave = { onSaveSystemPools(listOf(pool), effectivePh) }
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }

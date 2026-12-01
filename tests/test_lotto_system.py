@@ -192,18 +192,31 @@ def test_five_game_cloud_predictions_exhaustive() -> None:
         assert len(pf["smart_jackpot_top5"]) == 5
         assert len(pf["balanced_posterior_top5"]) == 5
         assert len(pf["wide_wheel_8"]) == 8
-        assert len(pf["system_pool_a"]) == spec.main_count + 1
-        assert len(pf["system_pool_b"]) == spec.main_count + 2
-        max_sys_high = 2 if spec.main_max <= 35 else 4
-        for sp_key in ("system_pool_a", "system_pool_b"):
-            sp = pf[sp_key]
-            assert sp == sorted(set(sp))
-            diffs = [sp[k + 1] - sp[k] for k in range(len(sp) - 1)]
-            has_run3 = any(diffs[k] == 1 and diffs[k + 1] == 1 for k in range(len(diffs) - 1))
-            assert not has_run3, f"{gkey}.{sp_key} contains 3-in-a-row run: {sp}"
-            assert sum(1 for x in sp if x <= 12) >= 1
-            assert sum(1 for x in sp if 13 <= x <= 31) >= 2
-            assert sum(1 for x in sp if x >= 32) <= max_sys_high, f"{gkey}.{sp_key} high overload: {sp}"
+        if gkey == "set_for_life":
+            assert pf["system_pools"] == {}
+            assert pf["system_pool_a"] == []
+            assert pf["system_pool_b"] == []
+        else:
+            expected_sizes = {str(sz) for sz in range(spec.main_count + 1, 13)}
+            assert set(pf["system_pools"].keys()) == expected_sizes
+            assert len(pf["system_pool_a"]) == spec.main_count + 1
+            assert len(pf["system_pool_b"]) == spec.main_count + 2
+            for sz_str, sp in pf["system_pools"].items():
+                sz_int = int(sz_str)
+                assert len(sp) == sz_int
+                assert sp == sorted(set(sp))
+                diffs = [sp[k + 1] - sp[k] for k in range(len(sp) - 1)]
+                has_run3 = any(diffs[k] == 1 and diffs[k + 1] == 1 for k in range(len(diffs) - 1))
+                assert not has_run3, f"{gkey}.system_{sz_str} contains 3-in-a-row run: {sp}"
+                assert sum(1 for x in sp if x <= 12) >= 1
+                assert sum(1 for x in sp if 13 <= x <= 31) >= 2
+                max_sys_high = (2 if sz_int <= 9 else 3) if spec.main_max <= 35 else min(6, sz_int // 2)
+                assert sum(1 for x in sp if x >= 32) <= max_sys_high, f"{gkey}.system_{sz_str} high overload: {sp}"
+        if gkey == "powerball":
+            assert len(pf["powerhit_top5"]) == 5
+            assert all(t["powerball"] == 0 for t in pf["powerhit_top5"])
+        else:
+            assert pf["powerhit_top5"] == []
         max_ov = 3 if spec.main_count >= 7 else 2
         max_line_high = 2 if spec.main_max <= 35 else 4
         for pname in ("smart_jackpot_top5", "balanced_posterior_top5", "wide_wheel_8"):

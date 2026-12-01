@@ -47,7 +47,7 @@ class LottoRepository(
     private val liveService: LottoLiveService = LottoLiveService()
 ) {
     private val cacheDrawsFile = File(context.filesDir, "cached_draws.json")
-    private val computedCacheFile = File(context.filesDir, "computed_portfolios_v2.json")
+    private val computedCacheFile = File(context.filesDir, "computed_portfolios_v3.json")
     private val cachedCloudFile = File(context.filesDir, "cached_cloud_predictions.json")
     private val savedTicketsFile = File(context.filesDir, "saved_tickets.json")
     private val prefs = context.getSharedPreferences("au_lotto_prefs", Context.MODE_PRIVATE)
@@ -457,8 +457,27 @@ class LottoRepository(
             val smartTop = parseTicketArray(pf.getJSONArray("smart_jackpot_top5"), game)
             val balancedTop = parseTicketArray(pf.getJSONArray("balanced_posterior_top5"), game)
             val wheel8 = parseTicketArray(pf.getJSONArray("wide_wheel_8"), game)
-            val sysA = parseIntArray(pf.optJSONArray("system_pool_a")) ?: emptyList()
-            val sysB = parseIntArray(pf.optJSONArray("system_pool_b")) ?: emptyList()
+            val phRaw = pf.optJSONArray("powerhit_top5")?.let { parseTicketArray(it, game) } ?: emptyList()
+            val phTop = if (game == GameType.POWERBALL && phRaw.isEmpty()) {
+                smartTop.map { it.copy(powerball = au.lotto.predictor.domain.POWERHIT_PB_SENTINEL) }
+            } else {
+                phRaw
+            }
+            val sysPools = if (game.supportsSystemEntries) {
+                parseSystemPools(pf.optJSONObject("system_pools"), game, pf)
+            } else {
+                emptyMap()
+            }
+            val sysA = if (game.supportsSystemEntries) {
+                sysPools[game.mainCount + 1] ?: (parseIntArray(pf.optJSONArray("system_pool_a")) ?: emptyList())
+            } else {
+                emptyList()
+            }
+            val sysB = if (game.supportsSystemEntries) {
+                sysPools[game.mainCount + 2] ?: (parseIntArray(pf.optJSONArray("system_pool_b")) ?: emptyList())
+            } else {
+                emptyList()
+            }
 
             val totalComb = cloudGame.optLong("full_tickets_evaluated", cloudGame.optLong("total_combinations_evaluated", 0L))
             val validComb = cloudGame.optLong("structurally_valid_combinations", 0L)
@@ -483,7 +502,9 @@ class LottoRepository(
                 balancedPosteriorTop5 = balancedTop,
                 wideWheel8 = wheel8,
                 systemPoolA = sysA,
-                systemPoolB = sysB
+                systemPoolB = sysB,
+                powerHitTop5 = phTop,
+                systemPools = sysPools
             )
         }
 
@@ -587,6 +608,32 @@ class LottoRepository(
         return List(arr.length()) { arr.getInt(it) }
     }
 
+    private fun parseSystemPools(obj: JSONObject?, game: GameType, pfFallback: JSONObject?): Map<Int, List<Int>> {
+        if (!game.supportsSystemEntries) return emptyMap()
+        val out = linkedMapOf<Int, List<Int>>()
+        if (obj != null) {
+            for (sz in game.supportedSystemSizes) {
+                val arr = obj.optJSONArray(sz.toString())
+                if (arr != null && arr.length() == sz) {
+                    out[sz] = List(arr.length()) { arr.getInt(it) }
+                }
+            }
+        }
+        if (out.isEmpty() && pfFallback != null) {
+            parseIntArray(pfFallback.optJSONArray("system_pool_a"))?.let { out[it.size] = it }
+            parseIntArray(pfFallback.optJSONArray("system_pool_b"))?.let { out[it.size] = it }
+        }
+        return out
+    }
+
+    private fun encodeSystemPools(map: Map<Int, List<Int>>): JSONObject {
+        val obj = JSONObject()
+        for ((sz, pool) in map) {
+            obj.put(sz.toString(), JSONArray(pool))
+        }
+        return obj
+    }
+
     private fun parseDoubleArray(arr: JSONArray?): DoubleArray? {
         if (arr == null || arr.length() == 0) return null
         return DoubleArray(arr.length()) { arr.getDouble(it) }
@@ -672,8 +719,10 @@ class LottoRepository(
                 put("smart_jackpot", encodeTicketArray(p.smartJackpotTop5))
                 put("balanced_posterior", encodeTicketArray(p.balancedPosteriorTop5))
                 put("wheel", encodeTicketArray(p.wideWheel8))
+                put("powerhit", encodeTicketArray(p.powerHitTop5))
                 put("sysA", JSONArray(p.systemPoolA))
                 put("sysB", JSONArray(p.systemPoolB))
+                put("system_pools", encodeSystemPools(p.systemPools))
             })
         }
         computedCacheFile.writeText(root.toString())
@@ -684,6 +733,13 @@ class LottoRepository(
         if (o.optInt("latest_draw_num", -1) != expectedLatestDraw) return null
         return runCatching {
             val drawsPlaceholder = DrawRecord(expectedLatestDraw, "", emptyList(), emptyList(), null)
+            val wheel8 = parseTicketArray(o.getJSONArray("wheel"), game)
+            val smart5 = parseTicketArray(o.getJSONArray("smart_jackpot"), game)
+            val ph5 = o.optJSONArray("powerhit")?.let { parseTicketArray(it, game) }
+                ?: if (game == GameType.POWERBALL) smart5.map { it.copy(powerball = au.lotto.predictor.domain.POWERHIT_PB_SENTINEL) } else emptyList()
+            val sysPools = if (game.supportsSystemEntries) parseSystemPools(o.optJSONObject("system_pools"), game, o) else emptyMap()
+            val sysA = if (game.supportsSystemEntries) o.getJSONArray("sysA").let { a -> List(a.length()) { a.getInt(it) } } else emptyList()
+            val sysB = if (game.supportsSystemEntries) o.getJSONArray("sysB").let { a -> List(a.length()) { a.getInt(it) } } else emptyList()
             PortfolioBundle(
                 game = game,
                 targetDrawNumber = o.getInt("target_draw_num"),
@@ -694,11 +750,13 @@ class LottoRepository(
                 combinationsEvaluated = o.getLong("combinations_evaluated"),
                 validCombinations = o.getLong("valid_combinations"),
                 sumGateRange = Pair(o.getInt("sum_gate_lo"), o.getInt("sum_gate_hi")),
-                smartJackpotTop5 = parseTicketArray(o.getJSONArray("smart_jackpot"), game),
+                smartJackpotTop5 = smart5,
                 balancedPosteriorTop5 = parseTicketArray(o.getJSONArray("balanced_posterior"), game),
-                wideWheel8 = parseTicketArray(o.getJSONArray("wheel"), game),
-                systemPoolA = o.getJSONArray("sysA").let { a -> List(a.length()) { a.getInt(it) } },
-                systemPoolB = o.getJSONArray("sysB").let { a -> List(a.length()) { a.getInt(it) } }
+                wideWheel8 = wheel8,
+                systemPoolA = sysA,
+                systemPoolB = sysB,
+                powerHitTop5 = ph5,
+                systemPools = sysPools
             )
         }.getOrNull()
     }

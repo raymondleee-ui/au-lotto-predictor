@@ -278,10 +278,22 @@ class PredictionEngineTest {
                     assertTrue("${game.name} line $nums zone bad", lowC in 1..3 && midC >= 2)
                 }
             }
-            for (sysPool in listOf(bundle.systemPoolA, bundle.systemPoolB)) {
-                assertTrue("${game.name} sys $sysPool low < 1", sysPool.count { it <= 12 } >= 1)
-                assertTrue("${game.name} sys $sysPool mid < 2", sysPool.count { it in 13..31 } >= 2)
-                assertTrue("${game.name} sys $sysPool high > $maxSysHigh", sysPool.count { it >= 32 } <= maxSysHigh)
+            if (game.supportsSystemEntries) {
+                assertEquals(game.supportedSystemSizes.toSet(), bundle.systemPools.keys)
+                for (sysPool in bundle.systemPools.values) {
+                    assertTrue("${game.name} sys $sysPool low < 1", sysPool.count { it <= 12 } >= 1)
+                    assertTrue("${game.name} sys $sysPool mid < 2", sysPool.count { it in 13..31 } >= 2)
+                }
+            } else {
+                assertTrue("Set for Life must have empty systemPools", bundle.systemPools.isEmpty())
+                assertTrue("Set for Life must have empty systemPoolA", bundle.systemPoolA.isEmpty())
+                assertTrue("Set for Life must have empty systemPoolB", bundle.systemPoolB.isEmpty())
+            }
+            if (game == GameType.POWERBALL) {
+                assertEquals(5, bundle.powerHitTop5.size)
+                assertTrue(bundle.powerHitTop5.all { it.powerball == au.lotto.predictor.domain.POWERHIT_PB_SENTINEL })
+            } else {
+                assertTrue(bundle.powerHitTop5.isEmpty())
             }
         }
         for (g in GameType.entries) {
@@ -417,5 +429,32 @@ class PredictionEngineTest {
         val sys8Lose = evaluatePrizeDivision(listOf(1, 2, 3, 4, 5, 6, 7, 18), 1, pbDraw, GameType.POWERBALL)
         assertNull(sys8Lose.division)
         assertTrue("Unexpected losing sys label: ${sys8Lose.label}", "1/8 Pool Matched" in sys8Lose.label && "8 games" in sys8Lose.label)
+    }
+
+    @Test
+    fun powerHitAndExpandedSystemGradingMatchOfficialRules() {
+        val pbDraw = DrawRecord(1593, "2026-11-26", listOf(18, 19, 24, 25, 31, 32, 34), emptyList(), 8)
+        val phSentinel = au.lotto.predictor.domain.POWERHIT_PB_SENTINEL
+
+        // 1. Standard PowerHit matching 5 main balls: 1x Div 5 + 19x Div 7 (20 games)
+        val ph5Match = evaluatePrizeDivision(listOf(18, 19, 24, 25, 31, 1, 2), phSentinel, pbDraw, GameType.POWERBALL)
+        assertEquals(5, ph5Match.division)
+        assertTrue("Expected 1x Div 5 + 19x Div 7, got ${ph5Match.label}", "1× Div 5" in ph5Match.label && "19× Div 7" in ph5Match.label)
+
+        // 2. Standard PowerHit matching 2 main balls: 1x Div 9
+        val ph2Match = evaluatePrizeDivision(listOf(18, 19, 1, 2, 3, 4, 5), phSentinel, pbDraw, GameType.POWERBALL)
+        assertEquals(9, ph2Match.division)
+        assertTrue("Expected 1x Div 9, got ${ph2Match.label}", "1× Div 9" in ph2Match.label)
+
+        // 3. PowerHit System 8 matching 3 main balls across 160 games -> 5x Div 8 + 3x Div 9
+        val phSys8 = evaluatePrizeDivision(listOf(1, 2, 3, 4, 5, 18, 19, 24), phSentinel, pbDraw, GameType.POWERBALL)
+        assertEquals(8, phSys8.division)
+        assertTrue("Expected 5x Div 8 + 3x Div 9, got ${phSys8.label}", "5× Div 8" in phSys8.label && "3× Div 9" in phSys8.label)
+
+        // 4. Oz Lotto System 11 (330 games) matching 7 winning balls + 4 misses grades via hypergeometric formula
+        val ozDraw = DrawRecord(1710, "2026-11-24", listOf(5, 7, 19, 24, 29, 35, 36), listOf(1, 4, 33), null)
+        val ozSys11 = evaluatePrizeDivision(listOf(1, 4, 5, 7, 10, 11, 19, 24, 29, 35, 36), null, ozDraw, GameType.OZ_LOTTO)
+        assertEquals(1, ozSys11.division)
+        assertTrue("Expected 1x Div 1, got ${ozSys11.label}", "1× Div 1" in ozSys11.label)
     }
 }

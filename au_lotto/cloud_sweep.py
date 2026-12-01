@@ -79,8 +79,8 @@ def _select_balanced_system_pool(
     q15: int | None = None,
     q85: int | None = None,
 ) -> list[int]:
-    """Select a realistic anti-crowd System pool free of >=3 runs and over-packed zones."""
-    rng = np.random.default_rng(RANDOM_SEED + target_draw * 37 + k_pool)
+    """Select the highest-rated realistic anti-crowd System pool up to System 12."""
+    rng = np.random.default_rng(RANDOM_SEED + target_draw * 37)
     sums_grid, sum_pmf = exact_sum_pmf(pool_max, draw_k)
     cdf = np.cumsum(sum_pmf)
     if q15 is None:
@@ -93,7 +93,7 @@ def _select_balanced_system_pool(
     tilt = p_main / np.power(crowd_w, 0.38)
     tilt /= np.sum(tilt)
     log_tilt = np.log(np.clip(tilt, 1e-8, 1.0))[None, :]
-    n_trials = 20_000
+    n_trials = 25_000
     gumbel = -np.log(-np.log(np.clip(rng.random((n_trials, pool_max)), 1e-9, 1.0 - 1e-9)))
     cands = np.sort(np.argpartition(log_tilt + gumbel * 1.15, -k_pool, axis=1)[:, -k_pool:] + 1, axis=1)
     cands = np.unique(cands, axis=0)
@@ -110,24 +110,35 @@ def _select_balanced_system_pool(
     highs = (cands >= 32).sum(axis=1)
     mean_sub_sum = cands.mean(axis=1) * float(draw_k)
 
-    min_sys_high = 1 if pool_max <= 35 else 2
-    max_sys_high = 2 if pool_max <= 35 else (3 if k_pool <= 7 else 4)
-    min_sys_mid = 3 if k_pool >= 8 else 2
-    max_sys_low = 4 if k_pool >= 8 else 3
+    max_consec = 2 if k_pool <= 9 else (3 if k_pool <= 11 else 4)
+    min_odd = max(2, k_pool // 3)
+    max_odd = k_pool - min_odd
+    if pool_max <= 35:
+        min_sys_high = 1
+        max_sys_high = 2 if k_pool <= 9 else 3
+        min_sys_low = 1 if k_pool <= 9 else 2
+        max_sys_low = min(6, k_pool // 2 + 1)
+        min_sys_mid = 3 if k_pool <= 9 else 4
+    else:
+        min_sys_high = 2 if k_pool <= 9 else 3
+        max_sys_high = min(6, k_pool // 2)
+        min_sys_low = 1 if k_pool <= 9 else 2
+        max_sys_low = max(3, k_pool // 2)
+        min_sys_mid = 2 if k_pool <= 7 else (3 if k_pool <= 9 else 4)
 
     valid_mask = (
         (~has_run3)
-        & (consec_pairs <= 2)
-        & (odds >= 2)
-        & (odds <= k_pool - 2)
+        & (consec_pairs <= max_consec)
+        & (odds >= min_odd)
+        & (odds <= max_odd)
         & (spans >= min_span)
-        & (lows >= 1)
+        & (lows >= min_sys_low)
         & (lows <= max_sys_low)
         & (mids >= min_sys_mid)
         & (highs >= min_sys_high)
         & (highs <= max_sys_high)
-        & (mean_sub_sum >= q15 + 6)
-        & (mean_sub_sum <= q85 - 6)
+        & (mean_sub_sum >= q15 + 4)
+        & (mean_sub_sum <= q85 - 4)
     )
     pool = cands[valid_mask]
     pool_consec = consec_pairs[valid_mask]
@@ -142,7 +153,7 @@ def _select_balanced_system_pool(
 
     log_p = np.log(np.clip(p_main, 1e-7, 1.0 - 1e-7))
     log_cw = np.log(np.maximum(crowd_w, 1e-3))
-    jitter = rng.normal(0.0, 0.015, size=len(pool))
+    jitter = rng.normal(0.0, 0.005, size=len(pool))
     sum_pen = 0.35 * np.square((pool_sub_sum - mean_sum) / std_sum)
     scores = np.sum(log_p[pool - 1], axis=1) - 0.35 * np.sum(log_cw[pool - 1], axis=1) - 0.15 * pool_consec - sum_pen + jitter
     best_idx = int(np.argmax(scores))
@@ -504,11 +515,11 @@ def exhaustive_game_sweep(
         pb_post_ord = []
         pb_ev_ord = []
 
-    def _fmt_list(indices: list[int], pb_ord: list[int]) -> list[dict[str, Any]]:
+    def _fmt_list(indices: list[int], pb_ord: list[int], pb_override: int | None = None) -> list[dict[str, Any]]:
         out: list[dict[str, Any]] = []
         for pos, ci in enumerate(indices):
             arr = [int(x) for x in all_c[ci]]
-            pb_val = int(pb_ord[pos % len(pb_ord)]) if pb_ord else None
+            pb_val = pb_override if pb_override is not None else (int(pb_ord[pos % len(pb_ord)]) if pb_ord else None)
             out.append(
                 {
                     "main_numbers": arr,
@@ -523,8 +534,21 @@ def exhaustive_game_sweep(
         return out
 
     target_draw_num = int(audit["upcoming_target"]["draw_number"])
-    sys_pool_a = _select_balanced_system_pool(draw_k + 1, pool_max, p_main, crowd_w, target_draw_num, draw_k=draw_k, q15=q15, q85=q85)
-    sys_pool_b = _select_balanced_system_pool(draw_k + 2, pool_max, p_main, crowd_w, target_draw_num, draw_k=draw_k, q15=q15, q85=q85)
+    if spec.key == "set_for_life":
+        system_pools: dict[str, list[int]] = {}
+        sys_pool_a: list[int] = []
+        sys_pool_b: list[int] = []
+    else:
+        system_pools = {
+            str(sz): _select_balanced_system_pool(
+                sz, pool_max, p_main, crowd_w, target_draw_num, draw_k=draw_k, q15=q15, q85=q85
+            )
+            for sz in range(draw_k + 1, 13)
+        }
+        sys_pool_a = system_pools[str(draw_k + 1)]
+        sys_pool_b = system_pools[str(draw_k + 2)]
+
+    powerhit_list = _fmt_list(idx_ev, pb_ev_ord, pb_override=0) if spec.key == "powerball" else []
 
     return {
         "game_key": spec.key,
@@ -553,8 +577,10 @@ def exhaustive_game_sweep(
             "smart_jackpot_top5": _fmt_list(idx_ev, pb_ev_ord),
             "balanced_posterior_top5": _fmt_list(idx_post, pb_post_ord),
             "wide_wheel_8": _fmt_list(idx_wheel, pb_ev_ord),
+            "powerhit_top5": powerhit_list,
             "system_pool_a": sys_pool_a,
             "system_pool_b": sys_pool_b,
+            "system_pools": system_pools,
         },
     }
 
