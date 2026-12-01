@@ -9,6 +9,7 @@ import au.lotto.predictor.domain.GameType
 import au.lotto.predictor.domain.PortfolioBundle
 import au.lotto.predictor.domain.SavedTicket
 import au.lotto.predictor.domain.TicketPick
+import au.lotto.predictor.domain.systemPortfolioLabel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -206,6 +207,49 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 added == picks.size -> "Saved all $added $portfolioLabel lines for ${game.displayName} Draw #${bundle.targetDrawNumber}!"
                 added > 0 -> "Saved $added new $portfolioLabel line(s) for ${game.displayName} Draw #${bundle.targetDrawNumber}."
                 else -> "All ${picks.size} $portfolioLabel lines are already saved in My Tickets."
+            }
+            _uiState.update {
+                it.copy(
+                    savedTickets = updated,
+                    statusBanner = msg
+                )
+            }
+        }
+    }
+
+    private fun buildSystemTicketPick(pool: List<Int>, pb: Int?): TicketPick {
+        val nums = pool.sorted()
+        return TicketPick(
+            mainNumbers = nums,
+            powerball = pb,
+            sum = nums.sum(),
+            span = if (nums.size >= 2) nums.last() - nums.first() else 0,
+            oddCount = nums.count { (it and 1) == 1 },
+            crowdRelativePopularity = 0.45,
+            unsharedEvIndex = 1.12
+        )
+    }
+
+    fun saveSystemPools(pools: List<List<Int>>) {
+        val cleanPools = pools.filter { it.isNotEmpty() }
+        if (cleanPools.isEmpty()) return
+        val game = _uiState.value.selectedGame
+        val bundle = _uiState.value.customOverrides[game] ?: _uiState.value.snapshots[game]?.portfolio ?: return
+        val sysPb = if (game.pbMax != null) bundle.smartJackpotTop5.firstOrNull()?.powerball ?: 1 else null
+        val labeled = cleanPools.map { pool ->
+            buildSystemTicketPick(pool, sysPb) to systemPortfolioLabel(pool.size, game.mainCount)
+        }
+        viewModelScope.launch {
+            val (updated, added) = repo.saveLabeledTickets(
+                game = game,
+                targetDrawNumber = bundle.targetDrawNumber,
+                targetDrawDate = bundle.targetDrawDate,
+                labeledPicks = labeled
+            )
+            val msg = when {
+                added == 1 && labeled.size == 1 -> "Saved ${labeled.first().second} for ${game.displayName} Draw #${bundle.targetDrawNumber}!"
+                added > 0 -> "Saved $added System pool(s) for ${game.displayName} Draw #${bundle.targetDrawNumber}!"
+                else -> "System pool(s) already saved in My Tickets."
             }
             _uiState.update {
                 it.copy(

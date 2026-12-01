@@ -189,7 +189,92 @@ data class PrizeDivisionResult(
     val pbMatched: Boolean
 )
 
+fun comboCount(n: Int, k: Int): Int {
+    if (k < 0 || k > n) return 0
+    if (k == 0 || k == n) return 1
+    var res = 1L
+    val effK = minOf(k, n - k)
+    for (i in 1..effK) {
+        res = (res * (n - effK + i)) / i
+    }
+    return res.toInt()
+}
+
+fun systemPortfolioLabel(poolSize: Int, drawK: Int): String =
+    "System $poolSize (${comboCount(poolSize, drawK)} Games)"
+
+private fun generateCombinations(pool: List<Int>, k: Int): List<List<Int>> {
+    if (k <= 0 || k > pool.size) return emptyList()
+    val out = mutableListOf<List<Int>>()
+    val current = ArrayList<Int>(k)
+    fun backtrack(start: Int) {
+        if (current.size == k) {
+            out.add(current.toList())
+            return
+        }
+        val needed = k - current.size
+        for (i in start..(pool.size - needed)) {
+            current.add(pool[i])
+            backtrack(i + 1)
+            current.removeAt(current.size - 1)
+        }
+    }
+    backtrack(0)
+    return out
+}
+
 fun evaluatePrizeDivision(
+    ticketMain: List<Int>,
+    ticketPb: Int?,
+    draw: DrawRecord,
+    game: GameType
+): PrizeDivisionResult {
+    if (ticketMain.size <= game.mainCount) {
+        return evaluateSingleTicketPrizeDivision(ticketMain, ticketPb, draw, game)
+    }
+    val subCombos = generateCombinations(ticketMain, game.mainCount)
+    val divCounts = mutableMapOf<Int, Int>()
+    for (sub in subCombos) {
+        val res = evaluateSingleTicketPrizeDivision(sub, ticketPb, draw, game)
+        val d = res.division
+        if (d != null) {
+            divCounts[d] = (divCounts[d] ?: 0) + 1
+        }
+    }
+    val drawMainSet = draw.mainNumbers.toSet()
+    val drawSuppSet = draw.suppNumbers.toSet()
+    val mainMatches = ticketMain.filter { it in drawMainSet }.toSet()
+    val suppMatches = if (game == GameType.POWERBALL) emptySet() else ticketMain.filter { it in drawSuppSet }.toSet()
+    val pbHit = game == GameType.POWERBALL && ticketPb != null && draw.powerball != null && ticketPb == draw.powerball
+
+    return if (divCounts.isNotEmpty()) {
+        val bestDiv = divCounts.keys.minOrNull()
+        val totalWins = divCounts.values.sum()
+        val breakdown = divCounts.entries.sortedBy { it.key }.joinToString(", ") { "${it.value}× Div ${it.key}" }
+        val label = if (divCounts.size == 1 && totalWins == 1) {
+            "Winner — $breakdown"
+        } else {
+            "Winner ($totalWins Games) — $breakdown"
+        }
+        PrizeDivisionResult(bestDiv, label, mainMatches, suppMatches, pbHit)
+    } else {
+        val totalGames = comboCount(ticketMain.size, game.mainCount)
+        val suffix = when {
+            pbHit -> " + PB"
+            suppMatches.isNotEmpty() -> " + ${suppMatches.size} Bonus"
+            else -> ""
+        }
+        PrizeDivisionResult(
+            null,
+            "No Prize (${mainMatches.size}/${ticketMain.size} Pool Matched$suffix · $totalGames games)",
+            mainMatches,
+            suppMatches,
+            pbHit
+        )
+    }
+}
+
+private fun evaluateSingleTicketPrizeDivision(
     ticketMain: List<Int>,
     ticketPb: Int?,
     draw: DrawRecord,

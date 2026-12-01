@@ -85,6 +85,7 @@ import au.lotto.predictor.domain.PortfolioBundle
 import au.lotto.predictor.domain.SavedTicket
 import au.lotto.predictor.domain.TicketPick
 import au.lotto.predictor.domain.evaluatePrizeDivision
+import au.lotto.predictor.domain.systemPortfolioLabel
 import au.lotto.predictor.ui.theme.BorderSubtle
 import au.lotto.predictor.ui.theme.CardSlate
 import au.lotto.predictor.ui.theme.DeepNavy
@@ -199,6 +200,7 @@ fun LottoAppRoot(viewModel: MainViewModel) {
                             onSelectTab = viewModel::selectPortfolioTab,
                             onSavePick = { pick -> viewModel.saveTicket(pick, state.selectedPortfolioTab.shortTitle) },
                             onSaveAllPicks = { picks -> viewModel.saveAllCurrentTabTickets(picks, state.selectedPortfolioTab.shortTitle) },
+                            onSaveSystemPools = viewModel::saveSystemPools,
                             onOpenCustom = { showCustomDialog = true },
                             onRevert = viewModel::revertToPrimaryPortfolio
                         )
@@ -300,6 +302,7 @@ private fun LuckyPicksScreen(
     onSelectTab: (PortfolioTab) -> Unit,
     onSavePick: (TicketPick) -> Unit,
     onSaveAllPicks: (List<TicketPick>) -> Unit,
+    onSaveSystemPools: (List<List<Int>>) -> Unit,
     onOpenCustom: () -> Unit,
     onRevert: () -> Unit
 ) {
@@ -592,8 +595,22 @@ private fun LuckyPicksScreen(
 
         // Plain-English System Entry Helper
         item {
-            val sysALabel = "System ${bundle.game.mainCount + 1}"
-            val sysBLabel = "System ${bundle.game.mainCount + 2}"
+            val sysPb = if (bundle.game.pbMax != null) bundle.smartJackpotTop5.firstOrNull()?.powerball else null
+            val sysALabel = systemPortfolioLabel(bundle.systemPoolA.size, bundle.game.mainCount)
+            val sysBLabel = systemPortfolioLabel(bundle.systemPoolB.size, bundle.game.mainCount)
+            val isSysASaved = remember(savedTicketsForDraw, bundle.systemPoolA, sysPb, sysALabel) {
+                val sortedA = bundle.systemPoolA.sorted()
+                savedTicketsForDraw.any {
+                    it.portfolioLabel == sysALabel && it.mainNumbers.sorted() == sortedA && it.powerball == sysPb
+                }
+            }
+            val isSysBSaved = remember(savedTicketsForDraw, bundle.systemPoolB, sysPb, sysBLabel) {
+                val sortedB = bundle.systemPoolB.sorted()
+                savedTicketsForDraw.any {
+                    it.portfolioLabel == sysBLabel && it.mainNumbers.sorted() == sortedB && it.powerball == sysPb
+                }
+            }
+            val bothSysSaved = isSysASaved && isSysBSaved
             Card(
                 colors = CardDefaults.cardColors(containerColor = CardSlate),
                 border = BorderStroke(1.dp, GoldAccent.copy(alpha = 0.35f))
@@ -606,20 +623,53 @@ private fun LuckyPicksScreen(
                         color = GoldAccent
                     )
                     Text(
-                        text = "Playing a System ticket? Pick one of these lucky number pools to cover every combination inside them while avoiding popular birthdays:",
+                        text = "Playing a System ticket? Save any pool below to My Tickets as one compact entry — we automatically grade all combinations inside it after the draw:",
                         fontSize = 12.sp,
                         color = TextSecondary,
                         lineHeight = 16.sp
                     )
+                    if (bothSysSaved) {
+                        OutlinedButton(
+                            onClick = {},
+                            enabled = false,
+                            modifier = Modifier.fillMaxWidth(),
+                            border = BorderStroke(1.dp, EmeraldAccent.copy(alpha = 0.55f))
+                        ) {
+                            Icon(Icons.Default.CheckCircle, contentDescription = null, modifier = Modifier.size(16.dp), tint = EmeraldAccent)
+                            Spacer(Modifier.width(6.dp))
+                            Text("Both System Pools Saved", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = EmeraldAccent)
+                        }
+                    } else {
+                        val poolsBtnLabel = if (!isSysASaved && !isSysBSaved) {
+                            "Add Both System Pools to My Tickets"
+                        } else {
+                            "Add Remaining System Pool to My Tickets"
+                        }
+                        OutlinedButton(
+                            onClick = { onSaveSystemPools(listOf(bundle.systemPoolA, bundle.systemPoolB)) },
+                            modifier = Modifier.fillMaxWidth(),
+                            border = BorderStroke(1.dp, GoldAccent.copy(alpha = 0.65f))
+                        ) {
+                            Icon(Icons.Default.BookmarkAdd, contentDescription = null, modifier = Modifier.size(16.dp), tint = GoldAccent)
+                            Spacer(Modifier.width(6.dp))
+                            Text(poolsBtnLabel, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = GoldAccent)
+                        }
+                    }
                     SystemPoolRow(
                         title = sysALabel,
                         numbers = bundle.systemPoolA,
-                        onCopy = { clipboard.setText(AnnotatedString(bundle.systemPoolA.joinToString(", "))) }
+                        powerball = sysPb,
+                        isSaved = isSysASaved,
+                        onCopy = { clipboard.setText(AnnotatedString(bundle.systemPoolA.joinToString(", "))) },
+                        onSave = { onSaveSystemPools(listOf(bundle.systemPoolA)) }
                     )
                     SystemPoolRow(
                         title = sysBLabel,
                         numbers = bundle.systemPoolB,
-                        onCopy = { clipboard.setText(AnnotatedString(bundle.systemPoolB.joinToString(", "))) }
+                        powerball = sysPb,
+                        isSaved = isSysBSaved,
+                        onCopy = { clipboard.setText(AnnotatedString(bundle.systemPoolB.joinToString(", "))) },
+                        onSave = { onSaveSystemPools(listOf(bundle.systemPoolB)) }
                     )
                 }
             }
@@ -629,22 +679,49 @@ private fun LuckyPicksScreen(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun SystemPoolRow(title: String, numbers: List<Int>, onCopy: () -> Unit) {
+private fun SystemPoolRow(
+    title: String,
+    numbers: List<Int>,
+    powerball: Int?,
+    isSaved: Boolean,
+    onCopy: () -> Unit,
+    onSave: () -> Unit
+) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(text = "$title Pool", fontWeight = FontWeight.SemiBold, fontSize = 12.sp, color = TextPrimary)
-            TextButton(onClick = onCopy, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
-                Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(13.dp), tint = EmeraldAccent)
-                Spacer(Modifier.width(4.dp))
-                Text("Copy", fontSize = 11.sp, color = EmeraldAccent)
+            Text(text = title, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, color = TextPrimary)
+            Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = onCopy, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
+                    Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(13.dp), tint = EmeraldAccent)
+                    Spacer(Modifier.width(4.dp))
+                    Text("Copy", fontSize = 11.sp, color = EmeraldAccent)
+                }
+                TextButton(onClick = onSave, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
+                    Icon(
+                        imageVector = if (isSaved) Icons.Default.CheckCircle else Icons.Default.BookmarkAdd,
+                        contentDescription = null,
+                        modifier = Modifier.size(14.dp),
+                        tint = if (isSaved) EmeraldAccent else GoldAccent
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Text(
+                        text = if (isSaved) "Saved" else "Save",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (isSaved) EmeraldAccent else GoldAccent
+                    )
+                }
             }
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             numbers.forEach { n -> GlossyLottoBall(number = n, size = 32.dp) }
+            if (powerball != null) {
+                GlossyLottoBall(number = powerball, isPowerball = true, size = 32.dp)
+            }
         }
     }
 }
@@ -914,13 +991,14 @@ private fun MyTicketsAndResultsScreen(
                                     }
                                 }
                             }
+                            val ballSize = if (ticket.mainNumbers.size > game.mainCount) 32.dp else 35.dp
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 ticket.mainNumbers.forEach { n ->
                                     val hit = grade != null && (n in grade.mainMatches || n in grade.suppMatches)
-                                    GlossyLottoBall(number = n, highlightedHit = hit, size = 35.dp)
+                                    GlossyLottoBall(number = n, highlightedHit = hit, size = ballSize)
                                 }
                                 if (ticket.powerball != null) {
-                                    GlossyLottoBall(number = ticket.powerball, isPowerball = true, highlightedHit = grade?.pbMatched == true, size = 35.dp)
+                                    GlossyLottoBall(number = ticket.powerball, isPowerball = true, highlightedHit = grade?.pbMatched == true, size = ballSize)
                                 }
                             }
                         }

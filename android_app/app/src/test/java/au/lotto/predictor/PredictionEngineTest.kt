@@ -395,4 +395,27 @@ class PredictionEngineTest {
         assertEquals(5, addedWide)
         assertEquals(10, wideSaved.size)
     }
+
+    @Test
+    fun systemTicketEvaluatesMultiDivisionCombinationsCompactly() {
+        val satDraw = DrawRecord(4733, "2026-11-28", listOf(8, 14, 24, 28, 33, 42), listOf(7, 39), null)
+        // Pool has 4 winning main + 1 supp + 2 misses => C(7,6)=7 combos:
+        // dropping a miss leaves Div 4 (3 combos), dropping a main keeps Div 5 (4 combos)
+        val sys7 = evaluatePrizeDivision(listOf(1, 2, 7, 8, 14, 24, 28), null, satDraw, GameType.SATURDAY_LOTTO)
+        assertEquals(4, sys7.division)
+        assertTrue("Unexpected Sat label: ${sys7.label}", "3× Div 4" in sys7.label && "4× Div 5" in sys7.label)
+        assertEquals(setOf(8, 14, 24, 28), sys7.mainMatches)
+        assertEquals(setOf(7), sys7.suppMatches)
+
+        val pbDraw = DrawRecord(1593, "2026-11-26", listOf(18, 19, 24, 25, 31, 32, 34), emptyList(), 8)
+        // Pool has 3 winning main + 5 misses + PB 8 => C(8,7)=8 combos:
+        // dropping a miss -> 3 main+PB (Div 8, 5 combos); dropping a main -> 2 main+PB (Div 9, 3 combos)
+        val sys8Win = evaluatePrizeDivision(listOf(1, 2, 3, 4, 5, 18, 19, 24), 8, pbDraw, GameType.POWERBALL)
+        assertEquals(8, sys8Win.division)
+        assertTrue("Unexpected PB label: ${sys8Win.label}", "5× Div 8" in sys8Win.label && "3× Div 9" in sys8Win.label)
+
+        val sys8Lose = evaluatePrizeDivision(listOf(1, 2, 3, 4, 5, 6, 7, 18), 1, pbDraw, GameType.POWERBALL)
+        assertNull(sys8Lose.division)
+        assertTrue("Unexpected losing sys label: ${sys8Lose.label}", "1/8 Pool Matched" in sys8Lose.label && "8 games" in sys8Lose.label)
+    }
 }

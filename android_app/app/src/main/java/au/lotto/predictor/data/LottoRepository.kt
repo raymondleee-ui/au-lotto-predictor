@@ -131,13 +131,29 @@ class LottoRepository(
             picks: List<TicketPick>,
             portfolioLabel: String,
             createdAtIso: String
+        ): Pair<List<SavedTicket>, Int> = mergeNewLabeledTickets(
+            existing = existing,
+            game = game,
+            targetDrawNumber = targetDrawNumber,
+            targetDrawDate = targetDrawDate,
+            labeledPicks = picks.map { it to portfolioLabel },
+            createdAtIso = createdAtIso
+        )
+
+        fun mergeNewLabeledTickets(
+            existing: List<SavedTicket>,
+            game: GameType,
+            targetDrawNumber: Int,
+            targetDrawDate: String,
+            labeledPicks: List<Pair<TicketPick, String>>,
+            createdAtIso: String
         ): Pair<List<SavedTicket>, Int> {
             val seen = existing.map {
                 ticketSignature(it.game, it.targetDrawNumber, it.portfolioLabel, it.mainNumbers, it.powerball)
             }.toMutableSet()
             val newEntries = mutableListOf<SavedTicket>()
-            for (pick in picks) {
-                val sig = ticketSignature(game, targetDrawNumber, portfolioLabel, pick.mainNumbers, pick.powerball)
+            for ((pick, label) in labeledPicks) {
+                val sig = ticketSignature(game, targetDrawNumber, label, pick.mainNumbers, pick.powerball)
                 if (seen.add(sig)) {
                     newEntries.add(
                         SavedTicket(
@@ -147,7 +163,7 @@ class LottoRepository(
                             targetDrawDate = targetDrawDate,
                             mainNumbers = pick.mainNumbers,
                             powerball = pick.powerball,
-                            portfolioLabel = portfolioLabel,
+                            portfolioLabel = label,
                             unsharedEvIndex = pick.unsharedEvIndex,
                             createdAtIso = createdAtIso
                         )
@@ -339,15 +355,26 @@ class LottoRepository(
         targetDrawDate: String,
         picks: List<TicketPick>,
         portfolioLabel: String
+    ): Pair<List<SavedTicket>, Int> = saveLabeledTickets(
+        game = game,
+        targetDrawNumber = targetDrawNumber,
+        targetDrawDate = targetDrawDate,
+        labeledPicks = picks.map { it to portfolioLabel }
+    )
+
+    suspend fun saveLabeledTickets(
+        game: GameType,
+        targetDrawNumber: Int,
+        targetDrawDate: String,
+        labeledPicks: List<Pair<TicketPick, String>>
     ): Pair<List<SavedTicket>, Int> = withContext(Dispatchers.IO) {
         val current = loadSavedTickets()
-        val (updated, added) = mergeNewTickets(
+        val (updated, added) = mergeNewLabeledTickets(
             existing = current,
             game = game,
             targetDrawNumber = targetDrawNumber,
             targetDrawDate = targetDrawDate,
-            picks = picks,
-            portfolioLabel = portfolioLabel,
+            labeledPicks = labeledPicks,
             createdAtIso = nowSydneyIso()
         )
         if (added > 0) {
