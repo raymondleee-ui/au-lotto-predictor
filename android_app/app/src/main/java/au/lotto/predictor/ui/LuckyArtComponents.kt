@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -393,31 +394,46 @@ fun LuckyHowItWorksDialog(onDismiss: () -> Unit) {
         containerColor = CardSlate,
         title = {
             Text(
-                text = "How Lucky Picks Work",
+                text = "User Guide — How Everything Works",
                 fontWeight = FontWeight.Bold,
+                fontSize = 18.sp,
                 color = GoldAccent
             )
         },
         text = {
             Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
+                modifier = Modifier
+                    .heightIn(max = 470.dp)
+                    .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                GuideRow(
-                    title = "1. Every ball has an equal draw chance",
-                    body = "Our audits prove Australian lotto barrels are fair. No app can predict exact winning balls — every combination has the same odds of winning."
+                GuideSectionCard(
+                    title = "1. Fair Barrels & Real Odds",
+                    body = "Statistical audits confirm Australian lottery barrels are fair: every combination has the exact same chance of winning, and balls have no memory (an overdue ball has the same odds tonight as any other number). While no app can alter barrel odds, which numbers you choose controls how many strangers split your prize if you win."
                 )
-                GuideRow(
-                    title = "2. Why Smart Jackpot picks Rare numbers (32+)",
-                    body = "Most people play birthdays (1 to 31). When those win, many winners split the prize. Picking rare numbers (32+) keeps up to +19% more payout in your pocket if you win!"
+                GuideSectionCard(
+                    title = "2. Rare High Numbers (32+) & Real Draw Balance",
+                    body = "• Most players crowd around calendar dates (1–31). Including rare high balls (32+) lowers crowd overlap and keeps up to +19% more jackpot share when you win.\n• Powerball (1–35): Naturally carries 0–2 high balls per line.\n• 44/45/47-Ball Games: Match real historical rates — including 3 or 4 high balls on Oz Lotto, Saturday Lotto, Weekday Windfall, and Set for Life, where 3+ high balls land in 28%–46% of real draws."
                 )
-                GuideRow(
-                    title = "3. Choose a style that suits your budget",
-                    body = "• Smart Jackpot: Best 5 balanced lines with bigger jackpot share.\n• Classic Mix: 5 smooth lines across the full number pool.\n• Wide Net (8): 8 lines spread wide to catch more small & mid prizes."
+                GuideSectionCard(
+                    title = "3. Picking Styles (Lucky Picks Tab)",
+                    body = "• Smart Jackpot (5 lines): Top overall balance of historical spread and +Prize Share edge.\n• PowerHit / PH (5 lines, Powerball only): Pairs 7 top-rated main numbers with PH — covering all 20 Powerballs (20 standard games per line) so the winning Powerball is guaranteed.\n• Classic Mix (5 lines): Pure history-proportioned low/mid/high spread without anti-crowd weighting.\n• Wide Net (8 lines): Coordinates number pairs across 8 games to catch more small & mid-tier prizes."
                 )
-                GuideRow(
-                    title = "4. Ball Colors",
-                    body = "• Green = Rare High Numbers (32+)\n• Blue = Classic Birthday Numbers (1–31)\n• Gold = Powerball Number\n• Grey (B#) = Supplementary Bonus Ball"
+                GuideSectionCard(
+                    title = "4. System Ticket Helper (7–12 Numbers)",
+                    body = "• Covers every standard combination inside a larger pool (System 7–12 on 6-ball games; System 8–12 on Powerball & Oz Lotto, from 7 up to 924 games).\n• Larger System sizes naturally keep your highest-rated core numbers and add the next best candidates.\n• On Powerball, toggle between Standard System (+PB) and PowerHit System (+PH, ×20 games).\n• Set for Life only uses standard 7-number lines (played across 7 daily draws) and has no System entries."
+                )
+                GuideSectionCard(
+                    title = "5. 100% Cloud Scan vs Fresh Lucky Spin",
+                    body = "• 100% Cloud Scan (Green Badge): Shortly after each evening draw closes, our cloud engine evaluates every possible combination across 5 statistical models and updates next-draw picks automatically.\n• Smart AI / Fresh Lucky Spin: Tap Fresh Lucky Spin anytime (or right after a draw before the cloud scan finishes) to generate a fresh high-scoring spin directly on your phone."
+                )
+                GuideSectionCard(
+                    title = "6. My Tickets & Automatic Prize Grading",
+                    body = "• Save single lines with the bookmark icon, save an entire strategy in one tap with Add All, or tap Save in System Ticket Helper to store a System or PowerHit entry as one compact card.\n• Once draw results publish, every card is graded automatically — including exact multi-division win counts across all combinations inside System and PowerHit cards.\n• Clean up past draws anytime with Clear All Past Draws, Delete Draw on a draw header, or Select for multi-ticket delete."
+                )
+                GuideSectionCard(
+                    title = "7. Ball Colors & Hot & Rare Tab",
+                    body = "• Green Ball: Rare High Number (32+) — lower crowd overlap, higher prize share.\n• Blue Ball: Popular Calendar Number (1–31).\n• Gold Ball: P# = single Powerball (1–20) · PH = PowerHit (all 20 Powerballs).\n• Grey Ball (B#): Supplementary / Bonus ball in draw results.\n• Open Hot & Rare to explore draw counts, droughts, barrel fairness checks, and per-ball prize edge."
                 )
             }
         },
@@ -430,9 +446,30 @@ fun LuckyHowItWorksDialog(onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun GuideRow(title: String, body: String) {
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(text = title, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = TextPrimary)
-        Text(text = body, fontSize = 12.sp, color = TextSecondary, lineHeight = 16.sp)
+private fun GuideSectionCard(title: String, body: String) {
+    Surface(
+        color = ElevatedSlate.copy(alpha = 0.55f),
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(1.dp, Color(0xFF213B4D))
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            Text(
+                text = title,
+                fontWeight = FontWeight.Bold,
+                fontSize = 13.sp,
+                color = TextPrimary
+            )
+            Text(
+                text = body,
+                fontSize = 12.sp,
+                color = TextSecondary,
+                lineHeight = 17.sp
+            )
+        }
     }
 }
