@@ -192,6 +192,8 @@ def test_five_game_cloud_predictions_exhaustive() -> None:
         assert len(pf["smart_jackpot_top5"]) == 5
         assert len(pf["balanced_posterior_top5"]) == 5
         assert len(pf["wide_wheel_8"]) == 8
+        assert len(pf["smart_pool_60"]) >= 40
+        assert len(pf["classic_pool_60"]) >= 40
         if gkey == "set_for_life":
             assert pf["system_pools"] == {}
             assert pf["system_pool_a"] == []
@@ -201,6 +203,10 @@ def test_five_game_cloud_predictions_exhaustive() -> None:
             assert set(pf["system_pools"].keys()) == expected_sizes
             assert len(pf["system_pool_a"]) == spec.main_count + 1
             assert len(pf["system_pool_b"]) == spec.main_count + 2
+            for sz_int in range(spec.main_count + 2, 13):
+                prev_sp = set(pf["system_pools"][str(sz_int - 1)])
+                cur_sp = set(pf["system_pools"][str(sz_int)])
+                assert prev_sp.issubset(cur_sp), f"{gkey}.system_{sz_int} dropped core balls from {sz_int - 1}"
             for sz_str, sp in pf["system_pools"].items():
                 sz_int = int(sz_str)
                 assert len(sp) == sz_int

@@ -160,6 +160,129 @@ def _select_balanced_system_pool(
     return [int(x) for x in pool[best_idx]]
 
 
+def _build_nested_system_pools(
+    pool_max: int,
+    p_main: np.ndarray,
+    crowd_w: np.ndarray,
+    target_draw: int,
+    draw_k: int = 7,
+    q15: int | None = None,
+    q85: int | None = None,
+) -> dict[str, list[int]]:
+    """Build strictly nested System pools (draw_k+1 .. 12) keeping all smaller-pool balls."""
+    base_k = draw_k + 1
+    pools: dict[str, list[int]] = {
+        str(base_k): _select_balanced_system_pool(
+            base_k, pool_max, p_main, crowd_w, target_draw, draw_k=draw_k, q15=q15, q85=q85
+        )
+    }
+    sums_grid, sum_pmf = exact_sum_pmf(pool_max, draw_k)
+    mean_sum = float(draw_k * (pool_max + 1) / 2.0)
+    std_sum = max(float(np.sqrt(np.sum(sum_pmf * (sums_grid - mean_sum) ** 2))), 1.0)
+    log_p = np.log(np.clip(p_main, 1e-7, 1.0 - 1e-7))
+    log_cw = np.log(np.maximum(crowd_w, 1e-3))
+
+    for sz in range(base_k + 1, 13):
+        cur = list(pools[str(sz - 1)])
+        cur_set = set(cur)
+        cur_sum = sum(cur)
+        low_count = sum(1 for x in cur if x <= 12)
+        mid_count = sum(1 for x in cur if 13 <= x <= 31)
+        high_count = sum(1 for x in cur if x >= 32)
+        max_sys_high = (2 if sz <= 9 else 3) if pool_max <= 35 else min(6, sz // 2)
+
+        def _pick_next(enforce_high_cap: bool, enforce_no_run3: bool) -> int | None:
+            best_ball: int | None = None
+            best_score = -1e18
+            for b in range(1, pool_max + 1):
+                if b in cur_set:
+                    continue
+                if enforce_high_cap and b >= 32 and high_count + 1 > max_sys_high:
+                    continue
+                if enforce_no_run3 and (
+                    ((b - 2) in cur_set and (b - 1) in cur_set)
+                    or ((b - 1) in cur_set and (b + 1) in cur_set)
+                    or ((b + 1) in cur_set and (b + 2) in cur_set)
+                ):
+                    continue
+                new_adj = int((b - 1) in cur_set) + int((b + 1) in cur_set)
+                sub_mean_sum = ((cur_sum + b) / float(sz)) * float(draw_k)
+                sum_pen = 0.35 * (((sub_mean_sum - mean_sum) / std_sum) ** 2)
+                zone_bonus = 0.0
+                if sz >= 10 and low_count < 2 and b <= 12:
+                    zone_bonus += 0.30
+                elif mid_count < 4 and 13 <= b <= 31:
+                    zone_bonus += 0.30
+                elif pool_max > 35 and sz >= 10 and high_count < 3 and b >= 32:
+                    zone_bonus += 0.30
+                sc = (
+                    float(log_p[b - 1])
+                    - 0.35 * float(log_cw[b - 1])
+                    - 0.15 * float(new_adj)
+                    - sum_pen
+                    + zone_bonus
+                )
+                if sc > best_score:
+                    best_score = sc
+                    best_ball = b
+            return best_ball
+
+        nxt = (
+            _pick_next(enforce_high_cap=True, enforce_no_run3=True)
+            or _pick_next(enforce_high_cap=False, enforce_no_run3=True)
+            or _pick_next(enforce_high_cap=False, enforce_no_run3=False)
+        )
+        if nxt is not None:
+            cur.append(nxt)
+            cur.sort()
+        pools[str(sz)] = cur
+    return pools
+
+
+def _select_elite_pool(
+    all_c: np.ndarray,
+    scores: np.ndarray,
+    all_high: np.ndarray,
+    max_high: int,
+    n_pool: int = 60,
+    max_overlap: int = 4,
+) -> list[int]:
+    """Select an elite pool of top diverse lines for anti-self-crowding device rotation."""
+    order = np.argsort(scores)[::-1]
+    selected: list[int] = []
+    selected_set: set[int] = set()
+    selected_sets: list[set[int]] = []
+    bucket_counts = {h: 0 for h in range(max_high + 1)}
+    per_bucket_cap = 18
+
+    for ci in order:
+        idx = int(ci)
+        h = int(all_high[idx])
+        if bucket_counts.get(h, 0) >= per_bucket_cap:
+            continue
+        cset = set(int(x) for x in all_c[idx])
+        if all(len(cset & s) <= max_overlap for s in selected_sets):
+            selected.append(idx)
+            selected_set.add(idx)
+            selected_sets.append(cset)
+            bucket_counts[h] = bucket_counts.get(h, 0) + 1
+            if len(selected) >= n_pool:
+                return selected
+
+    for ci in order:
+        idx = int(ci)
+        if idx in selected_set:
+            continue
+        cset = set(int(x) for x in all_c[idx])
+        if all(len(cset & s) <= max_overlap + 1 for s in selected_sets):
+            selected.append(idx)
+            selected_set.add(idx)
+            selected_sets.append(cset)
+            if len(selected) >= n_pool:
+                return selected
+    return selected
+
+
 def _game_high_quotas(game_key: str) -> tuple[dict[int, int], dict[int, int], dict[int, int]]:
     """Return empirical (smart_top5, classic_top5, wheel_8) quotas over 32+ high ball counts."""
     if game_key == "powerball":
@@ -505,6 +628,8 @@ def exhaustive_game_sweep(
     idx_ev = _select_stratified_portfolio(all_c, all_obj, all_high, smart_q, n_pick=5, max_overlap=max_ov)
     idx_post = _select_stratified_portfolio(all_c, all_post_obj, all_high, classic_q, n_pick=5, max_overlap=max_ov)
     idx_wheel = _select_stratified_wheel(all_c, all_obj, all_high, wheel_q, n_games=8)
+    idx_smart_60 = _select_elite_pool(all_c, all_obj, all_high, max_high, n_pool=60, max_overlap=max(draw_k - 2, 1))
+    idx_classic_60 = _select_elite_pool(all_c, all_post_obj, all_high, max_high, n_pool=60, max_overlap=max(draw_k - 2, 1))
 
     if spec.pb_max is not None and pb_probs is not None:
         pb_p = np.asarray(pb_probs, dtype=np.float64)
@@ -539,12 +664,9 @@ def exhaustive_game_sweep(
         sys_pool_a: list[int] = []
         sys_pool_b: list[int] = []
     else:
-        system_pools = {
-            str(sz): _select_balanced_system_pool(
-                sz, pool_max, p_main, crowd_w, target_draw_num, draw_k=draw_k, q15=q15, q85=q85
-            )
-            for sz in range(draw_k + 1, 13)
-        }
+        system_pools = _build_nested_system_pools(
+            pool_max, p_main, crowd_w, target_draw_num, draw_k=draw_k, q15=q15, q85=q85
+        )
         sys_pool_a = system_pools[str(draw_k + 1)]
         sys_pool_b = system_pools[str(draw_k + 2)]
 
@@ -577,6 +699,8 @@ def exhaustive_game_sweep(
             "smart_jackpot_top5": _fmt_list(idx_ev, pb_ev_ord),
             "balanced_posterior_top5": _fmt_list(idx_post, pb_post_ord),
             "wide_wheel_8": _fmt_list(idx_wheel, pb_ev_ord),
+            "smart_pool_60": _fmt_list(idx_smart_60, pb_ev_ord),
+            "classic_pool_60": _fmt_list(idx_classic_60, pb_post_ord),
             "powerhit_top5": powerhit_list,
             "system_pool_a": sys_pool_a,
             "system_pool_b": sys_pool_b,

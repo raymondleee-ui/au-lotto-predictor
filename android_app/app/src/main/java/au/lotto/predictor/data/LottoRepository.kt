@@ -4,6 +4,7 @@ import android.content.Context
 import au.lotto.predictor.domain.BarrelAnalytics
 import au.lotto.predictor.domain.DrawRecord
 import au.lotto.predictor.domain.GameType
+import au.lotto.predictor.domain.POWERHIT_PB_SENTINEL
 import au.lotto.predictor.domain.PortfolioBundle
 import au.lotto.predictor.domain.SavedTicket
 import au.lotto.predictor.domain.TicketPick
@@ -20,7 +21,12 @@ import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
+import java.util.Random
 import java.util.UUID
+import kotlin.math.abs
+import kotlin.math.ln
+import kotlin.math.max
+import kotlin.math.min
 
 data class GameSnapshot(
     val draws: List<DrawRecord>,
@@ -47,7 +53,7 @@ class LottoRepository(
     private val liveService: LottoLiveService = LottoLiveService()
 ) {
     private val cacheDrawsFile = File(context.filesDir, "cached_draws.json")
-    private val computedCacheFile = File(context.filesDir, "computed_portfolios_v3.json")
+    private val computedCacheFile = File(context.filesDir, "computed_portfolios_v4.json")
     private val cachedCloudFile = File(context.filesDir, "cached_cloud_predictions.json")
     private val savedTicketsFile = File(context.filesDir, "saved_tickets.json")
     private val prefs = context.getSharedPreferences("au_lotto_prefs", Context.MODE_PRIVATE)
@@ -172,6 +178,135 @@ class LottoRepository(
             }
             return Pair(newEntries + existing, newEntries.size)
         }
+
+        fun selectPersonalizedCloudPortfolio(
+            elitePool: List<TicketPick>,
+            fallbackTop: List<TicketPick>,
+            game: GameType,
+            targetDraw: Int,
+            deviceSeed: Long,
+            count: Int,
+            isWheel: Boolean = false
+        ): List<TicketPick> {
+            if (elitePool.size <= count || deviceSeed == 0L) return fallbackTop
+            val seed = deviceSeed xor (targetDraw.toLong() * 2654435761L) xor game.key.hashCode().toLong()
+            val rng = Random(seed)
+            val scored = elitePool.mapIndexed { idx, pick ->
+                val rankScore = (elitePool.size - idx).toDouble() / elitePool.size.toDouble()
+                val gumbel = -ln(-ln(rng.nextDouble().coerceIn(1e-6, 0.999999)))
+                Pair(pick, rankScore + 0.35 * gumbel)
+            }.sortedByDescending { it.second }.map { it.first }
+
+            val maxOverlap = if (game.mainCount >= 7) 3 else 2
+            val chosen = mutableListOf<TicketPick>()
+            val chosenSets = mutableListOf<Set<Int>>()
+            val seenKeys = HashSet<String>()
+
+            if (isWheel) {
+                val pairSets = scored.map { pick ->
+                    val arr = pick.mainNumbers
+                    buildSet {
+                        for (i in arr.indices) for (j in (i + 1) until arr.size) add(arr[i] * 100 + arr[j])
+                    }
+                }
+                val coveredPairs = HashSet<Int>()
+                val used = BooleanArray(scored.size)
+                val quotas = PredictionEngine.sampleHighQuotas(game, count, 0.20, rng).toMutableMap()
+                repeat(min(count, scored.size)) {
+                    val hasOpen = quotas.values.any { it > 0 }
+                    var bestIdx = -1
+                    var bestGain = Double.NEGATIVE_INFINITY
+                    for (i in scored.indices) {
+                        if (used[i]) continue
+                        val h = scored[i].rareHighCount
+                        if (hasOpen && (quotas[h] ?: 0) <= 0) continue
+                        val gain = pairSets[i].count { it !in coveredPairs }.toDouble() +
+                            ((scored.size - i).toDouble() / scored.size.toDouble()) * 0.5
+                        if (gain > bestGain) {
+                            bestGain = gain
+                            bestIdx = i
+                        }
+                    }
+                    if (bestIdx < 0 && hasOpen) {
+                        for (i in scored.indices) {
+                            if (used[i]) continue
+                            val gain = pairSets[i].count { it !in coveredPairs }.toDouble()
+                            if (gain > bestGain) {
+                                bestGain = gain
+                                bestIdx = i
+                            }
+                        }
+                    }
+                    if (bestIdx >= 0) {
+                        used[bestIdx] = true
+                        coveredPairs.addAll(pairSets[bestIdx])
+                        val p = scored[bestIdx]
+                        chosen.add(p)
+                        val qRem = quotas[p.rareHighCount] ?: 0
+                        if (qRem > 0) quotas[p.rareHighCount] = qRem - 1
+                    }
+                }
+            } else {
+                val quotas = PredictionEngine.sampleHighQuotas(game, count, 0.25, rng).toMutableMap()
+                for (p in scored) {
+                    val h = p.rareHighCount
+                    val rem = quotas[h] ?: 0
+                    if (rem <= 0) continue
+                    val key = p.mainNumbers.joinToString(",")
+                    if (key in seenKeys) continue
+                    val s = p.mainNumbers.toSet()
+                    if (chosenSets.all { prev -> s.count { it in prev } <= maxOverlap }) {
+                        chosen.add(p)
+                        chosenSets.add(s)
+                        seenKeys.add(key)
+                        quotas[h] = rem - 1
+                        if (chosen.size >= count) break
+                    }
+                }
+                if (chosen.size < count) {
+                    for (p in scored) {
+                        val key = p.mainNumbers.joinToString(",")
+                        if (key in seenKeys) continue
+                        val s = p.mainNumbers.toSet()
+                        if (chosenSets.all { prev -> s.count { it in prev } <= maxOverlap }) {
+                            chosen.add(p)
+                            chosenSets.add(s)
+                            seenKeys.add(key)
+                            if (chosen.size >= count) break
+                        }
+                    }
+                }
+                if (chosen.size < count) {
+                    for (p in scored) {
+                        val key = p.mainNumbers.joinToString(",")
+                        if (seenKeys.add(key)) {
+                            chosen.add(p)
+                            if (chosen.size >= count) break
+                        }
+                    }
+                }
+            }
+
+            if (chosen.isEmpty()) return fallbackTop
+            val pbChoices = elitePool.mapNotNull { it.powerball }
+                .filter { it != POWERHIT_PB_SENTINEL && game.pbMax != null && it in 1..game.pbMax }
+                .distinct()
+            if (pbChoices.isNotEmpty()) {
+                val pbOffset = abs(rng.nextInt()) % pbChoices.size
+                return chosen.mapIndexed { idx, p ->
+                    p.copy(powerball = pbChoices[(pbOffset + idx) % pbChoices.size])
+                }
+            }
+            return chosen
+        }
+    }
+
+    fun getOrCreateDeviceSeed(): Long {
+        val saved = prefs.getLong("device_install_seed", 0L)
+        if (saved != 0L) return saved
+        val created = (UUID.randomUUID().mostSignificantBits and Long.MAX_VALUE).coerceAtLeast(1L)
+        prefs.edit().putLong("device_install_seed", created).apply()
+        return created
     }
 
     fun getCloudFeedUrl(): String =
@@ -314,12 +449,17 @@ class LottoRepository(
     suspend fun generateCustomPortfolio(
         game: GameType,
         draws: List<DrawRecord>,
-        antiCrowdStrength: Double
+        antiCrowdStrength: Double,
+        lockedMain: Set<Int> = emptySet(),
+        excludedMain: Set<Int> = emptySet(),
+        lockedPowerball: Int? = null
     ): PortfolioBundle = withContext(Dispatchers.Default) {
         val (legacyCounts, legacyDraws, _) = loadMergedDraws()
         val (legC, legN) = if (game == GameType.POWERBALL) Pair(legacyCounts, legacyDraws) else Pair(null, 0)
         val posteriors = PredictionEngine.fitCausalPosteriors(draws, game, legC, legN)
+        val hasFilters = lockedMain.isNotEmpty() || excludedMain.isNotEmpty() || lockedPowerball != null
         val label = when {
+            hasFilters -> "Custom Locked Numbers (On Phone)"
             antiCrowdStrength <= 0.4 -> "Classic Balanced Mix (On Phone)"
             antiCrowdStrength >= 2.7 -> "Max Rare Numbers (On Phone)"
             else -> "Smart Anti-Birthday (On Phone)"
@@ -331,7 +471,10 @@ class LottoRepository(
             pbProbs = posteriors.pbProbs,
             candidateCount = 100_000,
             antiCrowdStrength = antiCrowdStrength,
-            randomSeed = System.currentTimeMillis()
+            randomSeed = System.currentTimeMillis(),
+            lockedMain = lockedMain,
+            excludedMain = excludedMain,
+            lockedPowerball = lockedPowerball
         ).copy(sourceLabel = label)
     }
 
@@ -454,14 +597,47 @@ class LottoRepository(
         val cloudGame = cloudRoot.optJSONObject("games")?.optJSONObject(game.key)
         if (cloudGame != null && cloudGame.optInt("target_draw", -1) == targetNum) {
             val pf = cloudGame.getJSONObject("portfolios")
-            val smartTop = parseTicketArray(pf.getJSONArray("smart_jackpot_top5"), game)
-            val balancedTop = parseTicketArray(pf.getJSONArray("balanced_posterior_top5"), game)
-            val wheel8 = parseTicketArray(pf.getJSONArray("wide_wheel_8"), game)
-            val phRaw = pf.optJSONArray("powerhit_top5")?.let { parseTicketArray(it, game) } ?: emptyList()
-            val phTop = if (game == GameType.POWERBALL && phRaw.isEmpty()) {
-                smartTop.map { it.copy(powerball = au.lotto.predictor.domain.POWERHIT_PB_SENTINEL) }
+            val smartTopRaw = parseTicketArray(pf.getJSONArray("smart_jackpot_top5"), game)
+            val balancedTopRaw = parseTicketArray(pf.getJSONArray("balanced_posterior_top5"), game)
+            val wheel8Raw = parseTicketArray(pf.getJSONArray("wide_wheel_8"), game)
+            val smartPool60 = pf.optJSONArray("smart_pool_60")?.let { parseTicketArray(it, game) }.orEmpty()
+            val classicPool60 = pf.optJSONArray("classic_pool_60")?.let { parseTicketArray(it, game) }.orEmpty()
+            val devSeed = getOrCreateDeviceSeed()
+            val smartTop = selectPersonalizedCloudPortfolio(
+                elitePool = smartPool60,
+                fallbackTop = smartTopRaw,
+                game = game,
+                targetDraw = targetNum,
+                deviceSeed = devSeed,
+                count = 5,
+                isWheel = false
+            )
+            val balancedTop = selectPersonalizedCloudPortfolio(
+                elitePool = classicPool60,
+                fallbackTop = balancedTopRaw,
+                game = game,
+                targetDraw = targetNum,
+                deviceSeed = devSeed,
+                count = 5,
+                isWheel = false
+            )
+            val wheel8 = if (smartPool60.size >= 20) {
+                selectPersonalizedCloudPortfolio(
+                    elitePool = smartPool60,
+                    fallbackTop = wheel8Raw,
+                    game = game,
+                    targetDraw = targetNum,
+                    deviceSeed = devSeed xor 0x9E3779B9L,
+                    count = 8,
+                    isWheel = true
+                )
             } else {
-                phRaw
+                wheel8Raw
+            }
+            val phTop = if (game == GameType.POWERBALL) {
+                smartTop.map { it.copy(powerball = POWERHIT_PB_SENTINEL) }
+            } else {
+                pf.optJSONArray("powerhit_top5")?.let { parseTicketArray(it, game) } ?: emptyList()
             }
             val sysPools = if (game.supportsSystemEntries) {
                 parseSystemPools(pf.optJSONObject("system_pools"), game, pf)

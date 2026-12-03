@@ -1,6 +1,8 @@
 package au.lotto.predictor.domain
 
+import java.text.NumberFormat
 import java.time.DayOfWeek
+import java.util.Locale
 import kotlin.math.roundToInt
 
 const val POWERHIT_PB_SENTINEL = 0
@@ -11,6 +13,8 @@ enum class GameType(
     val slug: String,
     val displayName: String,
     val scheduleBadge: String,
+    val regionalSubtitle: String,
+    val approxAudPerGame: Double,
     val jackpotTag: String,
     val mainCount: Int,
     val mainMax: Int,
@@ -27,6 +31,8 @@ enum class GameType(
         slug = "powerball",
         displayName = "Powerball",
         scheduleBadge = "Thu",
+        regionalSubtitle = "National Thu Draw · All AU States",
+        approxAudPerGame = 1.58,
         jackpotTag = "Huge Thursday Jackpots",
         mainCount = 7,
         mainMax = 35,
@@ -43,6 +49,8 @@ enum class GameType(
         slug = "oz-lotto",
         displayName = "Oz Lotto",
         scheduleBadge = "Tue",
+        regionalSubtitle = "National Tue Draw · All AU States",
+        approxAudPerGame = 1.50,
         jackpotTag = "Big Tuesday Jackpots",
         mainCount = 7,
         mainMax = 47,
@@ -58,7 +66,9 @@ enum class GameType(
         key = "saturday_lotto",
         slug = "tattslotto",
         displayName = "Saturday Lotto",
-        scheduleBadge = "Sat",
+        scheduleBadge = "Sat · Gold / X",
+        regionalSubtitle = "National Sat · Gold (QLD) · X (SA) · VIC · WA",
+        approxAudPerGame = 0.95,
         jackpotTag = "Weekend Superdraws",
         mainCount = 6,
         mainMax = 45,
@@ -74,7 +84,9 @@ enum class GameType(
         key = "weekday_windfall",
         slug = "weekday-windfall",
         displayName = "Weekday Windfall",
-        scheduleBadge = "Mon·Wed·Fri",
+        scheduleBadge = "Mon·Wed·Fri · Medley",
+        regionalSubtitle = "Mon·Wed·Fri · WA Millionaire Medley",
+        approxAudPerGame = 0.70,
         jackpotTag = "$1M (Up to 6 Winners)",
         mainCount = 6,
         mainMax = 45,
@@ -91,6 +103,8 @@ enum class GameType(
         slug = "set-for-life",
         displayName = "Set for Life",
         scheduleBadge = "Daily",
+        regionalSubtitle = "National Daily Draw · 7-Day Entry",
+        approxAudPerGame = 5.50,
         jackpotTag = "$20K/mo for 20 Years",
         mainCount = 7,
         mainMax = 44,
@@ -219,6 +233,31 @@ fun systemPortfolioLabel(poolSize: Int, drawK: Int, isPowerHit: Boolean = false)
     val games = comboCount(poolSize, drawK) * (if (isPowerHit) 20 else 1)
     val prefix = if (isPowerHit) "PowerHit System" else "System"
     return "$prefix $poolSize ($games Games)"
+}
+
+fun ticketGamesCount(game: GameType, mainSize: Int, isPowerHit: Boolean = false): Int {
+    val combos = comboCount(maxOf(mainSize, game.mainCount), game.mainCount)
+    return combos * (if (game == GameType.POWERBALL && isPowerHit) 20 else 1)
+}
+
+fun formatApproxAud(game: GameType, gamesCount: Int): String {
+    val raw = gamesCount * game.approxAudPerGame
+    return if (raw < 50.0) {
+        val txt = String.format(Locale.US, "%.1f", raw).removeSuffix(".0")
+        "~$$txt"
+    } else {
+        val intFmt = NumberFormat.getIntegerInstance(Locale.US)
+        "~$${intFmt.format(raw.roundToInt())}"
+    }
+}
+
+fun formatSystemClipboard(pool: List<Int>, powerball: Int?): String {
+    val base = pool.sorted().joinToString(", ")
+    return when {
+        powerball == POWERHIT_PB_SENTINEL -> "$base  +  PH"
+        powerball != null -> "$base  +  PB $powerball"
+        else -> base
+    }
 }
 
 private fun singleDivisionNumber(game: GameType, m: Int, s: Int, pbHit: Boolean): Int? {

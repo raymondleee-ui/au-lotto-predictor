@@ -25,8 +25,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -191,7 +194,7 @@ fun GameCarouselRow(
     snapshots: Map<GameType, GameSnapshot>,
     onSelect: (GameType) -> Unit
 ) {
-    val today = LocalDate.now(ZoneId.of("Australia/Sydney"))
+    val today = LocalDate.now(ZoneId.systemDefault())
     val todayIso = today.toString()
 
     Row(
@@ -367,8 +370,8 @@ fun PrizeEdgeBadge(edgePercent: Int) {
         else -> TextSecondary
     }
     val label = when {
-        positive -> "+$edgePercent% Prize Share"
-        mild -> "+$edgePercent% Edge"
+        positive -> "Est. +$edgePercent% Share"
+        mild -> "Est. +$edgePercent% Edge"
         else -> "Standard Share"
     }
 
@@ -385,6 +388,163 @@ fun PrizeEdgeBadge(edgePercent: Int) {
             color = fg
         )
     }
+}
+
+@Composable
+fun PlaySlipGridDialog(
+    title: String,
+    game: GameType,
+    mainNumbers: List<Int>,
+    powerball: Int?,
+    onCopy: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val mainSet = mainNumbers.toSet()
+    val mainRows = (1..game.mainMax).chunked(5)
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = CardSlate,
+        title = {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(text = title, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = GoldAccent)
+                Text(
+                    text = "${game.displayName} Play-Slip Grid · Tap squares on your paper or screen slip",
+                    fontSize = 12.sp,
+                    color = TextSecondary
+                )
+            }
+        },
+        text = {
+            Column(
+                modifier = Modifier
+                    .heightIn(max = 460.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                mainRows.forEach { rowNums ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        for (col in 0 until 5) {
+                            val num = rowNums.getOrNull(col)
+                            if (num != null) {
+                                val selected = num in mainSet
+                                val bg = when {
+                                    selected && num >= 32 -> EmeraldAccent
+                                    selected -> SkyBlueBall
+                                    else -> ElevatedSlate.copy(alpha = 0.50f)
+                                }
+                                val fg = if (selected) Color(0xFF062033) else TextSecondary.copy(alpha = 0.75f)
+                                val borderCol = when {
+                                    selected && num >= 32 -> Color(0xFF6EE7B7)
+                                    selected -> Color(0xFFBAE6FD)
+                                    else -> Color(0xFF213B4D)
+                                }
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(38.dp)
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .background(bg)
+                                        .border(if (selected) 1.5.dp else 1.dp, borderCol, RoundedCornerShape(8.dp)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = num.toString(),
+                                        fontFamily = FontFamily.Monospace,
+                                        fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
+                                        fontSize = 14.sp,
+                                        color = fg
+                                    )
+                                }
+                            } else {
+                                Spacer(modifier = Modifier.weight(1f))
+                            }
+                        }
+                    }
+                }
+
+                if (game == GameType.POWERBALL && powerball != null) {
+                    Spacer(Modifier.height(4.dp))
+                    if (powerball == POWERHIT_PB_SENTINEL) {
+                        Surface(
+                            color = GoldAccent.copy(alpha = 0.18f),
+                            shape = RoundedCornerShape(10.dp),
+                            border = BorderStroke(1.dp, GoldAccent)
+                        ) {
+                            Text(
+                                text = "PowerHit (PH) Selected — Covers All 20 Powerballs (1–20)",
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(10.dp),
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 13.sp,
+                                color = GoldAccent
+                            )
+                        }
+                    } else {
+                        Text(
+                            text = "Powerball Barrel (1–20): Mark P$powerball",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 13.sp,
+                            color = GoldAccent
+                        )
+                        (1..20).chunked(5).forEach { pbRow ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                pbRow.forEach { pbNum ->
+                                    val sel = pbNum == powerball
+                                    Box(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .height(34.dp)
+                                            .clip(RoundedCornerShape(8.dp))
+                                            .background(if (sel) GoldAccent else ElevatedSlate.copy(alpha = 0.45f))
+                                            .border(
+                                                if (sel) 1.5.dp else 1.dp,
+                                                if (sel) Color(0xFFFEF3C7) else Color(0xFF213B4D),
+                                                RoundedCornerShape(8.dp)
+                                            ),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            text = "P$pbNum",
+                                            fontFamily = FontFamily.Monospace,
+                                            fontWeight = if (sel) FontWeight.ExtraBold else FontWeight.Medium,
+                                            fontSize = 12.sp,
+                                            color = if (sel) Color(0xFF1C1917) else TextSecondary.copy(alpha = 0.75f)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    onCopy()
+                    onDismiss()
+                },
+                colors = ButtonDefaults.buttonColors(containerColor = EmeraldAccent)
+            ) {
+                Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(15.dp), tint = Color(0xFF052E16))
+                Spacer(Modifier.width(6.dp))
+                Text("Copy Numbers", fontWeight = FontWeight.Bold, color = Color(0xFF052E16))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Done", color = GoldAccent, fontWeight = FontWeight.Bold)
+            }
+        }
+    )
 }
 
 @Composable
@@ -409,31 +569,31 @@ fun LuckyHowItWorksDialog(onDismiss: () -> Unit) {
             ) {
                 GuideSectionCard(
                     title = "1. Fair Barrels & Real Odds",
-                    body = "Statistical audits confirm Australian lottery barrels are fair: every combination has the exact same chance of winning, and balls have no memory (an overdue ball has the same odds tonight as any other number). While no app can alter barrel odds, which numbers you choose controls how many strangers split your prize if you win."
+                    body = "Statistical audits confirm Australian lottery barrels are fair: every combination has the exact same draw chance, and balls have no memory (overdue numbers have the exact same odds tonight as any other number). While no app changes barrel odds, avoiding crowded birthday choices controls how many winners split a prize if you win."
                 )
                 GuideSectionCard(
-                    title = "2. Rare High Numbers (32+) & Real Draw Balance",
-                    body = "• Most players crowd around calendar dates (1–31). Including rare high balls (32+) lowers crowd overlap and keeps up to +19% more jackpot share when you win.\n• Powerball (1–35): Naturally carries 0–2 high balls per line.\n• 44/45/47-Ball Games: Match real historical rates — including 3 or 4 high balls on Oz Lotto, Saturday Lotto, Weekday Windfall, and Set for Life, where 3+ high balls land in 28%–46% of real draws."
+                    title = "2. All 5 National Draws Across Every AU State",
+                    body = "• Covers all 5 major national draws across NSW, VIC, QLD, SA, WA, TAS, ACT & NT.\n• Saturday Lotto is the same national draw as Gold Lotto (QLD) & X Lotto (SA).\n• Weekday Windfall is the same Mon·Wed·Fri draw as Millionaire Medley (WA).\n• Crowds cluster on 1–31 calendar dates; blending rare 32+ high balls lowers overlap (shown as Est. +Share)."
                 )
                 GuideSectionCard(
-                    title = "3. Picking Styles (Lucky Picks Tab)",
-                    body = "• Smart Jackpot (5 lines): Top overall balance of historical spread and +Prize Share edge.\n• PowerHit / PH (5 lines, Powerball only): Pairs 7 top-rated main numbers with PH — covering all 20 Powerballs (20 standard games per line) so the winning Powerball is guaranteed.\n• Classic Mix (5 lines): Pure history-proportioned low/mid/high spread without anti-crowd weighting.\n• Wide Net (8 lines): Coordinates number pairs across 8 games to catch more small & mid-tier prizes."
+                    title = "3. Picking Styles & Unique Device Rotation",
+                    body = "• Smart Jackpot (5 lines): Best balance of historical spread & crowd-avoidance, rotated across an elite Top-60 Cloud pool so app users don't all play identical lines.\n• PowerHit / PH (5 lines, Powerball only): Pairs 7 main numbers with PH (all 20 Powerballs = 20 games/line).\n• Classic Mix (5 lines): Pure history-proportioned mix across the full drum.\n• Wide Net (8 lines): Coordinated pairs across 8 games for mid & lower divisions."
                 )
                 GuideSectionCard(
-                    title = "4. System Ticket Helper (7–12 Numbers)",
-                    body = "• Covers every standard combination inside a larger pool (System 7–12 on 6-ball games; System 8–12 on Powerball & Oz Lotto, from 7 up to 924 games).\n• Larger System sizes naturally keep your highest-rated core numbers and add the next best candidates.\n• On Powerball, toggle between Standard System (+PB) and PowerHit System (+PH, ×20 games).\n• Set for Life only uses standard 7-number lines (played across 7 daily draws) and has no System entries."
+                    title = "4. Strictly Nested System 7–12 & Cost Estimates",
+                    body = "• System Helper (7–12 on 6-ball draws; 8–12 on Powerball & Oz Lotto) builds upward cleanly: each bigger System keeps every ball from smaller sizes and adds the next best candidate.\n• Every card shows its game count and approximate AUD ticket estimate before you buy.\n• Powerball toggles Standard (+PB) or PowerHit System (+PH, ×20 games). Set for Life uses standard 7-ball lines only."
                 )
                 GuideSectionCard(
-                    title = "5. 100% Cloud Scan vs Fresh Lucky Spin",
-                    body = "• 100% Cloud Scan (Green Badge): Shortly after each evening draw closes, our cloud engine evaluates every possible combination across 5 statistical models and updates next-draw picks automatically.\n• Smart AI / Fresh Lucky Spin: Tap Fresh Lucky Spin anytime (or right after a draw before the cloud scan finishes) to generate a fresh high-scoring spin directly on your phone."
+                    title = "5. Spin / Lock Lucky Numbers & Play-Slip Grid",
+                    body = "• Tap Spin / Lock Numbers to lock up to 4 personal favourite numbers (plus optional Powerball) or exclude numbers — the phone builds balanced anti-crowd lines around your locks.\n• Tap Slip Grid on any line or System pool to view a clean 5-column coupon layout matching physical slips."
                 )
                 GuideSectionCard(
-                    title = "6. My Tickets & Automatic Prize Grading",
-                    body = "• Save single lines with the bookmark icon, save an entire strategy in one tap with Add All, or tap Save in System Ticket Helper to store a System or PowerHit entry as one compact card.\n• Once draw results publish, every card is graded automatically — including exact multi-division win counts across all combinations inside System and PowerHit cards.\n• Clean up past draws anytime with Clear All Past Draws, Delete Draw on a draw header, or Select for multi-ticket delete."
+                    title = "6. My Tickets & Manual Slip Checker",
+                    body = "• Save single lines, use Add All, save compact System/PowerHit cards, or tap + Add My Own Ticket to enter any paper or kiosk slip manually.\n• Once draw results land, every card grades automatically across all divisions — plus Clear All Past Draws, Delete Draw, and Select multi-delete."
                 )
                 GuideSectionCard(
-                    title = "7. Ball Colors & Hot & Rare Tab",
-                    body = "• Green Ball: Rare High Number (32+) — lower crowd overlap, higher prize share.\n• Blue Ball: Popular Calendar Number (1–31).\n• Gold Ball: P# = single Powerball (1–20) · PH = PowerHit (all 20 Powerballs).\n• Grey Ball (B#): Supplementary / Bonus ball in draw results.\n• Open Hot & Rare to explore draw counts, droughts, barrel fairness checks, and per-ball prize edge."
+                    title = "7. Ball Colors & Hot & Rare Stats",
+                    body = "• Green = Rare High (32+) · Blue = Calendar (1–31) · Gold = Powerball (P#) or PowerHit (PH) · Grey = Bonus (B#).\n• Hot & Rare shows each ball's true historical Hit Rate %, draw count, drought, and crowd edge without misleading future-win predictions."
                 )
             }
         },
@@ -461,14 +621,14 @@ private fun GuideSectionCard(title: String, body: String) {
             Text(
                 text = title,
                 fontWeight = FontWeight.Bold,
-                fontSize = 13.sp,
+                fontSize = 14.sp,
                 color = TextPrimary
             )
             Text(
                 text = body,
-                fontSize = 12.sp,
+                fontSize = 13.sp,
                 color = TextSecondary,
-                lineHeight = 17.sp
+                lineHeight = 18.sp
             )
         }
     }

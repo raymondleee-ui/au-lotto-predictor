@@ -457,4 +457,114 @@ class PredictionEngineTest {
         assertEquals(1, ozSys11.division)
         assertTrue("Expected 1x Div 1, got ${ozSys11.label}", "1× Div 1" in ozSys11.label)
     }
+
+    @Test
+    fun nestedSystemPoolsStrictlyContainSmallerPoolsAcrossAllGames() {
+        for (game in GameType.entries) {
+            if (!game.supportsSystemEntries) continue
+            val m = game.mainMax
+            val probs = DoubleArray(m) { game.mainCount.toDouble() / m.toDouble() }
+            val cw = PredictionEngine.crowdBallWeights(m)
+            val pools = PredictionEngine.buildNestedSystemPools(
+                poolMax = m,
+                drawK = game.mainCount,
+                sizes = game.supportedSystemSizes,
+                mainProbs = probs,
+                cw = cw,
+                antiCrowdStrength = 2.0,
+                rng = java.util.Random(77L)
+            )
+            val sizes = game.supportedSystemSizes.sorted()
+            assertEquals(sizes, pools.keys.sorted())
+            for (idx in 1 until sizes.size) {
+                val prev = pools[sizes[idx - 1]]!!
+                val cur = pools[sizes[idx]]!!
+                assertEquals(sizes[idx], cur.size)
+                assertEquals(cur.sorted(), cur)
+                assertTrue(
+                    "${game.name} System ${sizes[idx]} dropped balls from ${sizes[idx - 1]}: $prev -> $cur",
+                    cur.containsAll(prev)
+                )
+            }
+        }
+    }
+
+    @Test
+    fun lockedAndExcludedNumbersAreHonoredInPortfoliosAndSystems() = runTest {
+        val game = GameType.WEEKDAY_WINDFALL
+        val baseDraws = (1..50).map { idx ->
+            DrawRecord(4700 + idx, LocalDate.of(2026, 6, 1).plusDays(idx.toLong()).toString(), listOf(2, 11, 18, 25, 34, 41), listOf(3, 9), null)
+        }
+        val probs = DoubleArray(game.mainMax) { game.mainCount.toDouble() / game.mainMax.toDouble() }
+        val locked = setOf(7, 14, 29)
+        val excluded = setOf(1, 2, 3, 4)
+        val bundle = PredictionEngine.generatePortfolios(
+            draws = baseDraws,
+            game = game,
+            mainProbs = probs,
+            pbProbs = null,
+            candidateCount = 12_000,
+            antiCrowdStrength = 2.0,
+            randomSeed = 123L,
+            lockedMain = locked,
+            excludedMain = excluded
+        )
+        for (pick in bundle.smartJackpotTop5 + bundle.balancedPosteriorTop5 + bundle.wideWheel8) {
+            assertEquals(game.mainCount, pick.mainNumbers.size)
+            assertTrue("Locked $locked missing in ${pick.mainNumbers}", pick.mainNumbers.containsAll(locked))
+            assertTrue("Excluded $excluded present in ${pick.mainNumbers}", pick.mainNumbers.none { it in excluded })
+        }
+        for ((sz, pool) in bundle.systemPools) {
+            assertEquals(sz, pool.size)
+            assertTrue("Locked missing in system $sz: $pool", pool.containsAll(locked))
+            assertTrue("Excluded present in system $sz: $pool", pool.none { it in excluded })
+        }
+    }
+
+    @Test
+    fun personalizedCloudPortfolioDiversifiesAcrossDeviceSeeds() {
+        val elitePool = (0 until 60).map { idx ->
+            val a = 1 + (idx % 12)
+            val b = 13 + ((idx * 3) % 10)
+            val c = 15 + ((idx * 5) % 15)
+            val d = 22 + ((idx * 7) % 10)
+            val e = 32 + (idx % 3)
+            val f = 33 + ((idx + 1) % 3)
+            val g = 34 + ((idx + 2) % 2)
+            val nums = listOf(a, b, c, d, e, f, g).distinct().sorted().toMutableList()
+            var k = 1
+            while (nums.size < 7) {
+                if (k !in nums) nums.add(k)
+                k++
+            }
+            nums.sort()
+            au.lotto.predictor.domain.TicketPick(
+                mainNumbers = nums,
+                powerball = (idx % 20) + 1,
+                sum = nums.sum(),
+                span = nums.last() - nums.first(),
+                oddCount = nums.count { (it and 1) == 1 },
+                crowdRelativePopularity = 0.5,
+                unsharedEvIndex = 1.15 - idx * 0.001
+            )
+        }
+        val fallback = elitePool.take(5)
+        val devA = LottoRepository.selectPersonalizedCloudPortfolio(elitePool, fallback, GameType.POWERBALL, 1595, 111111L, 5)
+        val devA2 = LottoRepository.selectPersonalizedCloudPortfolio(elitePool, fallback, GameType.POWERBALL, 1595, 111111L, 5)
+        val devB = LottoRepository.selectPersonalizedCloudPortfolio(elitePool, fallback, GameType.POWERBALL, 1595, 999999L, 5)
+
+        assertEquals(5, devA.size)
+        assertEquals(5, devB.size)
+        assertEquals("Same deviceSeed + draw must be deterministic", devA, devA2)
+        assertTrue("Different devices should receive diversified cloud picks", devA != devB)
+    }
+
+    @Test
+    fun systemClipboardAndAudEstimatorFormatCleanly() {
+        assertEquals("2, 5, 15, 17  +  PB 4", au.lotto.predictor.domain.formatSystemClipboard(listOf(17, 2, 15, 5), 4))
+        assertEquals("2, 5, 15, 17  +  PH", au.lotto.predictor.domain.formatSystemClipboard(listOf(17, 2, 15, 5), 0))
+        assertEquals(160, au.lotto.predictor.domain.ticketGamesCount(GameType.POWERBALL, 8, isPowerHit = true))
+        assertEquals(8, au.lotto.predictor.domain.ticketGamesCount(GameType.POWERBALL, 8, isPowerHit = false))
+        assertTrue(au.lotto.predictor.domain.formatApproxAud(GameType.POWERBALL, 20).startsWith("~$"))
+    }
 }

@@ -30,7 +30,7 @@ enum class PortfolioTab(
     POWER_HIT(
         shortTitle = "PowerHit (PH)",
         badgeText = "All 20 PB",
-        plainDescription = "Picks top 7-ball lines paired with PH (covers all 20 Powerballs = 20 games per line) — guaranteeing the Powerball!"
+        plainDescription = "Picks top 7-ball lines paired with PH (all 20 Powerballs = 20 games, Est. ~$31.5/line) — guaranteeing the Powerball!"
     ),
     CLASSIC_MIX(
         shortTitle = "Classic Mix",
@@ -46,7 +46,7 @@ enum class PortfolioTab(
 
 enum class BallSortMode(val label: String) {
     PRIZE_EDGE("Best Edge"),
-    CHANCE("Chance %"),
+    CHANCE("Trend Weight"),
     OVERDUE("Most Overdue"),
     MOST_DRAWN("Most Drawn"),
     NUMBER("Low → High")
@@ -61,6 +61,9 @@ data class LottoUiState(
     val ballSortMode: BallSortMode = BallSortMode.PRIZE_EDGE,
     val snapshots: Map<GameType, GameSnapshot> = emptyMap(),
     val customOverrides: Map<GameType, PortfolioBundle> = emptyMap(),
+    val lockedMainByGame: Map<GameType, Set<Int>> = emptyMap(),
+    val excludedMainByGame: Map<GameType, Set<Int>> = emptyMap(),
+    val lockedPbByGame: Map<GameType, Int?> = emptyMap(),
     val savedTickets: List<SavedTicket> = emptyList(),
     val lastSyncIso: String? = null,
     val cloudLabel: String = "Cloud 100% Sweep",
@@ -158,18 +161,47 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun generateCustomPicks() {
-        val game = _uiState.value.selectedGame
-        val snap = _uiState.value.snapshots[game] ?: return
-        if (_uiState.value.isGeneratingCustom) return
+    fun generateCustomPicks(
+        lockedMainOverride: Set<Int>? = null,
+        excludedMainOverride: Set<Int>? = null,
+        lockedPbOverride: Int? = null,
+        useFilterOverride: Boolean = false
+    ) {
+        val st = _uiState.value
+        val game = st.selectedGame
+        val snap = st.snapshots[game] ?: return
+        if (st.isGeneratingCustom) return
+        val lockedM = if (useFilterOverride) (lockedMainOverride ?: emptySet()) else (st.lockedMainByGame[game] ?: emptySet())
+        val excludedM = if (useFilterOverride) (excludedMainOverride ?: emptySet()) else (st.excludedMainByGame[game] ?: emptySet())
+        val lockedPb = if (useFilterOverride) lockedPbOverride else st.lockedPbByGame[game]
+
         viewModelScope.launch {
-            _uiState.update { it.copy(isGeneratingCustom = true) }
-            val custom = repo.generateCustomPortfolio(game, snap.draws, _uiState.value.antiCrowdStrength.toDouble())
+            _uiState.update {
+                it.copy(
+                    isGeneratingCustom = true,
+                    lockedMainByGame = it.lockedMainByGame + (game to lockedM),
+                    excludedMainByGame = it.excludedMainByGame + (game to excludedM),
+                    lockedPbByGame = if (lockedPb != null) it.lockedPbByGame + (game to lockedPb) else it.lockedPbByGame - game
+                )
+            }
+            val custom = repo.generateCustomPortfolio(
+                game = game,
+                draws = snap.draws,
+                antiCrowdStrength = st.antiCrowdStrength.toDouble(),
+                lockedMain = lockedM,
+                excludedMain = excludedM,
+                lockedPowerball = lockedPb
+            )
+            val filterNote = if (lockedM.isNotEmpty() || excludedM.isNotEmpty() || lockedPb != null) {
+                " with your custom numbers"
+            } else {
+                ""
+            }
             _uiState.update {
                 it.copy(
                     isGeneratingCustom = false,
                     customOverrides = it.customOverrides + (game to custom),
-                    statusBanner = "Spun fresh lucky ${game.displayName} picks for Draw #${custom.targetDrawNumber}."
+                    statusBanner = "Spun ${game.displayName} picks$filterNote for Draw #${custom.targetDrawNumber}."
                 )
             }
         }
@@ -177,7 +209,51 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun revertToPrimaryPortfolio() {
         val game = _uiState.value.selectedGame
-        _uiState.update { it.copy(customOverrides = it.customOverrides - game) }
+        _uiState.update {
+            it.copy(
+                customOverrides = it.customOverrides - game,
+                lockedMainByGame = it.lockedMainByGame - game,
+                excludedMainByGame = it.excludedMainByGame - game,
+                lockedPbByGame = it.lockedPbByGame - game
+            )
+        }
+    }
+
+    fun saveManualTicket(
+        targetDrawNumber: Int,
+        targetDrawDate: String,
+        mainNumbers: List<Int>,
+        powerball: Int?
+    ) {
+        val game = _uiState.value.selectedGame
+        val nums = mainNumbers.distinct().sorted()
+        if (nums.size < game.mainCount) return
+        val isPh = game == GameType.POWERBALL && powerball == POWERHIT_PB_SENTINEL
+        val label = when {
+            nums.size > game.mainCount -> "Manual ${systemPortfolioLabel(nums.size, game.mainCount, isPowerHit = isPh)}"
+            isPh -> "Manual PowerHit (20 Games)"
+            else -> "Manual Slip"
+        }
+        val pick = buildSystemTicketPick(nums, if (game.pbMax != null) powerball else null)
+        viewModelScope.launch {
+            val (updated, added) = repo.saveTickets(
+                game = game,
+                targetDrawNumber = targetDrawNumber,
+                targetDrawDate = targetDrawDate,
+                picks = listOf(pick),
+                portfolioLabel = label
+            )
+            _uiState.update {
+                it.copy(
+                    savedTickets = updated,
+                    statusBanner = if (added > 0) {
+                        "Saved $label for ${game.displayName} Draw #$targetDrawNumber."
+                    } else {
+                        "This slip is already saved in My Tickets."
+                    }
+                )
+            }
+        }
     }
 
     fun saveTicket(pick: TicketPick, portfolioLabel: String) {
