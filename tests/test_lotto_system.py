@@ -196,18 +196,23 @@ def test_five_game_cloud_predictions_exhaustive() -> None:
         assert len(pf["classic_pool_60"]) >= 40
         if gkey == "set_for_life":
             assert pf["system_pools"] == {}
+            assert pf["system_pool_candidates"] == {}
             assert pf["system_pool_a"] == []
             assert pf["system_pool_b"] == []
         else:
             expected_sizes = {str(sz) for sz in range(spec.main_count + 1, 13)}
             assert set(pf["system_pools"].keys()) == expected_sizes
+            assert set(pf["system_pool_candidates"].keys()) == expected_sizes
             assert len(pf["system_pool_a"]) == spec.main_count + 1
             assert len(pf["system_pool_b"]) == spec.main_count + 2
             for sz_int in range(spec.main_count + 2, 13):
                 prev_sp = set(pf["system_pools"][str(sz_int - 1)])
                 cur_sp = set(pf["system_pools"][str(sz_int)])
-                assert prev_sp.issubset(cur_sp), f"{gkey}.system_{sz_int} dropped core balls from {sz_int - 1}"
+                assert not prev_sp.issubset(cur_sp), f"{gkey}.system_{sz_int} should vary from {sz_int - 1}"
+            union_balls = set().union(*(pf["system_pools"].values()))
+            assert len(union_balls) >= 16, f"{gkey} system pools only covered {len(union_balls)} distinct balls"
             for sz_str, sp in pf["system_pools"].items():
+                assert len(pf["system_pool_candidates"][sz_str]) >= 4
                 sz_int = int(sz_str)
                 assert len(sp) == sz_int
                 assert sp == sorted(set(sp))

@@ -69,18 +69,19 @@ def _estimate_human_baseline(
     return float(np.median(np.prod(crowd_w[h_picks], axis=1)))
 
 
-def _select_balanced_system_pool(
+def _sample_ranked_system_pools(
     k_pool: int,
     pool_max: int,
     p_main: np.ndarray,
     crowd_w: np.ndarray,
-    target_draw: int,
+    seed: int,
     draw_k: int = 7,
     q15: int | None = None,
     q85: int | None = None,
-) -> list[int]:
-    """Select the highest-rated realistic anti-crowd System pool up to System 12."""
-    rng = np.random.default_rng(RANDOM_SEED + target_draw * 37)
+    usage_counts: np.ndarray | None = None,
+) -> list[list[int]]:
+    """Sample and rank structurally balanced anti-crowd System pools for size k_pool."""
+    rng = np.random.default_rng(seed)
     sums_grid, sum_pmf = exact_sum_pmf(pool_max, draw_k)
     cdf = np.cumsum(sum_pmf)
     if q15 is None:
@@ -90,7 +91,8 @@ def _select_balanced_system_pool(
     mean_sum = float(draw_k * (pool_max + 1) / 2.0)
     std_sum = max(float(np.sqrt(np.sum(sum_pmf * (sums_grid - mean_sum) ** 2))), 1.0)
 
-    tilt = p_main / np.power(crowd_w, 0.38)
+    usage_arr = np.zeros(pool_max, dtype=np.float64) if usage_counts is None else usage_counts
+    tilt = p_main / (np.power(crowd_w, 0.38) * np.exp(0.14 * usage_arr))
     tilt /= np.sum(tilt)
     log_tilt = np.log(np.clip(tilt, 1e-8, 1.0))[None, :]
     n_trials = 25_000
@@ -155,12 +157,21 @@ def _select_balanced_system_pool(
     log_cw = np.log(np.maximum(crowd_w, 1e-3))
     jitter = rng.normal(0.0, 0.005, size=len(pool))
     sum_pen = 0.35 * np.square((pool_sub_sum - mean_sum) / std_sum)
-    scores = np.sum(log_p[pool - 1], axis=1) - 0.35 * np.sum(log_cw[pool - 1], axis=1) - 0.15 * pool_consec - sum_pen + jitter
-    best_idx = int(np.argmax(scores))
-    return [int(x) for x in pool[best_idx]]
+    usage_pen = np.sum(usage_arr[pool - 1], axis=1)
+    scores = (
+        np.sum(log_p[pool - 1], axis=1)
+        - 0.35 * np.sum(log_cw[pool - 1], axis=1)
+        - 0.15 * pool_consec
+        - sum_pen
+        - 0.22 * usage_pen
+        + jitter
+    )
+    order = np.argsort(scores)[::-1]
+    return [[int(x) for x in pool[idx]] for idx in order[:400]]
 
 
-def _build_nested_system_pools(
+def _select_balanced_system_pool(
+    k_pool: int,
     pool_max: int,
     p_main: np.ndarray,
     crowd_w: np.ndarray,
@@ -168,75 +179,84 @@ def _build_nested_system_pools(
     draw_k: int = 7,
     q15: int | None = None,
     q85: int | None = None,
-) -> dict[str, list[int]]:
-    """Build strictly nested System pools (draw_k+1 .. 12) keeping all smaller-pool balls."""
-    base_k = draw_k + 1
-    pools: dict[str, list[int]] = {
-        str(base_k): _select_balanced_system_pool(
-            base_k, pool_max, p_main, crowd_w, target_draw, draw_k=draw_k, q15=q15, q85=q85
+) -> list[int]:
+    """Select the highest-rated realistic anti-crowd System pool up to System 12."""
+    ranked = _sample_ranked_system_pools(
+        k_pool, pool_max, p_main, crowd_w, RANDOM_SEED + target_draw * 37 + k_pool * 997, draw_k, q15, q85
+    )
+    return ranked[0]
+
+
+def _build_varied_system_pools(
+    pool_max: int,
+    p_main: np.ndarray,
+    crowd_w: np.ndarray,
+    target_draw: int,
+    draw_k: int = 7,
+    q15: int | None = None,
+    q85: int | None = None,
+) -> tuple[dict[str, list[int]], dict[str, list[list[int]]]]:
+    """Build varied top-rated System pools (draw_k+1 .. 12) + per-size candidate lists."""
+    pools: dict[str, list[int]] = {}
+    candidates_by_size: dict[str, list[list[int]]] = {}
+    usage_counts = np.zeros(pool_max, dtype=np.float64)
+    prev_set: set[int] | None = None
+
+    for sz in range(draw_k + 1, 13):
+        ranked = _sample_ranked_system_pools(
+            k_pool=sz,
+            pool_max=pool_max,
+            p_main=p_main,
+            crowd_w=crowd_w,
+            seed=RANDOM_SEED + target_draw * 37 + sz * 997,
+            draw_k=draw_k,
+            q15=q15,
+            q85=q85,
+            usage_counts=usage_counts,
         )
-    }
-    sums_grid, sum_pmf = exact_sum_pmf(pool_max, draw_k)
-    mean_sum = float(draw_k * (pool_max + 1) / 2.0)
-    std_sum = max(float(np.sqrt(np.sum(sum_pmf * (sums_grid - mean_sum) ** 2))), 1.0)
-    log_p = np.log(np.clip(p_main, 1e-7, 1.0 - 1e-7))
-    log_cw = np.log(np.maximum(crowd_w, 1e-3))
+        chosen: list[int] | None = None
+        if prev_set is not None:
+            max_ov = math.ceil(0.60 * len(prev_set))
+            for cand in ranked:
+                cset = set(cand)
+                if not prev_set.issubset(cset) and len(cset & prev_set) <= max_ov:
+                    chosen = cand
+                    break
+            if chosen is None:
+                for cand in ranked:
+                    if not prev_set.issubset(set(cand)):
+                        chosen = cand
+                        break
+        if chosen is None:
+            chosen = ranked[0]
 
-    for sz in range(base_k + 1, 13):
-        cur = list(pools[str(sz - 1)])
-        cur_set = set(cur)
-        cur_sum = sum(cur)
-        low_count = sum(1 for x in cur if x <= 12)
-        mid_count = sum(1 for x in cur if 13 <= x <= 31)
-        high_count = sum(1 for x in cur if x >= 32)
-        max_sys_high = (2 if sz <= 9 else 3) if pool_max <= 35 else min(6, sz // 2)
+        for b in chosen:
+            usage_counts[b - 1] += 1.0
+        pools[str(sz)] = chosen
+        prev_set = set(chosen)
 
-        def _pick_next(enforce_high_cap: bool, enforce_no_run3: bool) -> int | None:
-            best_ball: int | None = None
-            best_score = -1e18
-            for b in range(1, pool_max + 1):
-                if b in cur_set:
-                    continue
-                if enforce_high_cap and b >= 32 and high_count + 1 > max_sys_high:
-                    continue
-                if enforce_no_run3 and (
-                    ((b - 2) in cur_set and (b - 1) in cur_set)
-                    or ((b - 1) in cur_set and (b + 1) in cur_set)
-                    or ((b + 1) in cur_set and (b + 2) in cur_set)
-                ):
-                    continue
-                new_adj = int((b - 1) in cur_set) + int((b + 1) in cur_set)
-                sub_mean_sum = ((cur_sum + b) / float(sz)) * float(draw_k)
-                sum_pen = 0.35 * (((sub_mean_sum - mean_sum) / std_sum) ** 2)
-                zone_bonus = 0.0
-                if sz >= 10 and low_count < 2 and b <= 12:
-                    zone_bonus += 0.30
-                elif mid_count < 4 and 13 <= b <= 31:
-                    zone_bonus += 0.30
-                elif pool_max > 35 and sz >= 10 and high_count < 3 and b >= 32:
-                    zone_bonus += 0.30
-                sc = (
-                    float(log_p[b - 1])
-                    - 0.35 * float(log_cw[b - 1])
-                    - 0.15 * float(new_adj)
-                    - sum_pen
-                    + zone_bonus
-                )
-                if sc > best_score:
-                    best_score = sc
-                    best_ball = b
-            return best_ball
+        # Pick up to 12 diverse top candidates of size sz for device-level rotation
+        div_cands: list[list[int]] = [chosen]
+        div_sets: list[set[int]] = [set(chosen)]
+        max_self_ov = max(sz - 2, draw_k)
+        for cand in ranked:
+            cset = set(cand)
+            if cand == chosen:
+                continue
+            if all(len(cset & s) <= max_self_ov for s in div_sets):
+                div_cands.append(cand)
+                div_sets.append(cset)
+                if len(div_cands) >= 12:
+                    break
+        if len(div_cands) < 6:
+            for cand in ranked:
+                if cand not in div_cands:
+                    div_cands.append(cand)
+                    if len(div_cands) >= 6:
+                        break
+        candidates_by_size[str(sz)] = div_cands
 
-        nxt = (
-            _pick_next(enforce_high_cap=True, enforce_no_run3=True)
-            or _pick_next(enforce_high_cap=False, enforce_no_run3=True)
-            or _pick_next(enforce_high_cap=False, enforce_no_run3=False)
-        )
-        if nxt is not None:
-            cur.append(nxt)
-            cur.sort()
-        pools[str(sz)] = cur
-    return pools
+    return pools, candidates_by_size
 
 
 def _select_elite_pool(
@@ -661,10 +681,11 @@ def exhaustive_game_sweep(
     target_draw_num = int(audit["upcoming_target"]["draw_number"])
     if spec.key == "set_for_life":
         system_pools: dict[str, list[int]] = {}
+        system_pool_candidates: dict[str, list[list[int]]] = {}
         sys_pool_a: list[int] = []
         sys_pool_b: list[int] = []
     else:
-        system_pools = _build_nested_system_pools(
+        system_pools, system_pool_candidates = _build_varied_system_pools(
             pool_max, p_main, crowd_w, target_draw_num, draw_k=draw_k, q15=q15, q85=q85
         )
         sys_pool_a = system_pools[str(draw_k + 1)]
@@ -705,6 +726,7 @@ def exhaustive_game_sweep(
             "system_pool_a": sys_pool_a,
             "system_pool_b": sys_pool_b,
             "system_pools": system_pools,
+            "system_pool_candidates": system_pool_candidates,
         },
     }
 

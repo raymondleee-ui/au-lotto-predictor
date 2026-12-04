@@ -24,6 +24,7 @@ import java.util.Locale
 import java.util.Random
 import java.util.UUID
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.ln
 import kotlin.math.max
 import kotlin.math.min
@@ -53,7 +54,7 @@ class LottoRepository(
     private val liveService: LottoLiveService = LottoLiveService()
 ) {
     private val cacheDrawsFile = File(context.filesDir, "cached_draws.json")
-    private val computedCacheFile = File(context.filesDir, "computed_portfolios_v4.json")
+    private val computedCacheFile = File(context.filesDir, "computed_portfolios_v5.json")
     private val cachedCloudFile = File(context.filesDir, "cached_cloud_predictions.json")
     private val savedTicketsFile = File(context.filesDir, "saved_tickets.json")
     private val prefs = context.getSharedPreferences("au_lotto_prefs", Context.MODE_PRIVATE)
@@ -298,6 +299,44 @@ class LottoRepository(
                 }
             }
             return chosen
+        }
+
+        fun selectPersonalizedSystemPools(
+            candidatesBySize: Map<Int, List<List<Int>>>,
+            fallbackPools: Map<Int, List<Int>>,
+            targetDraw: Int,
+            deviceSeed: Long,
+            gameKey: String
+        ): Map<Int, List<Int>> {
+            if (candidatesBySize.isEmpty() || deviceSeed == 0L) return fallbackPools
+            val rng = Random(deviceSeed xor (targetDraw.toLong() * 2246822519L) xor gameKey.hashCode().toLong())
+            val out = linkedMapOf<Int, List<Int>>()
+            var prevSet: Set<Int>? = null
+            for (sz in candidatesBySize.keys.sorted()) {
+                val options = candidatesBySize[sz].orEmpty()
+                if (options.isEmpty()) {
+                    fallbackPools[sz]?.let {
+                        out[sz] = it
+                        prevSet = it.toSet()
+                    }
+                    continue
+                }
+                val startOffset = abs(rng.nextInt()) % options.size
+                val rotated = (0 until options.size).map { idx -> options[(startOffset + idx) % options.size] }
+                val picked = if (prevSet != null) {
+                    val maxOv = ceil(0.62 * prevSet!!.size).toInt()
+                    rotated.firstOrNull { cand ->
+                        val cset = cand.toSet()
+                        !cset.containsAll(prevSet!!) && cset.count { it in prevSet!! } <= maxOv
+                    } ?: rotated.firstOrNull { cand -> !cand.toSet().containsAll(prevSet!!) }
+                        ?: rotated.first()
+                } else {
+                    rotated.first()
+                }
+                out[sz] = picked
+                prevSet = picked.toSet()
+            }
+            return if (out.isEmpty()) fallbackPools else out
         }
     }
 
@@ -639,8 +678,18 @@ class LottoRepository(
             } else {
                 pf.optJSONArray("powerhit_top5")?.let { parseTicketArray(it, game) } ?: emptyList()
             }
-            val sysPools = if (game.supportsSystemEntries) {
+            val sysPoolsRaw = if (game.supportsSystemEntries) {
                 parseSystemPools(pf.optJSONObject("system_pools"), game, pf)
+            } else {
+                emptyMap()
+            }
+            val sysCands = if (game.supportsSystemEntries) {
+                parseSystemPoolCandidates(pf.optJSONObject("system_pool_candidates"), game)
+            } else {
+                emptyMap()
+            }
+            val sysPools = if (game.supportsSystemEntries) {
+                selectPersonalizedSystemPools(sysCands, sysPoolsRaw, targetNum, devSeed, game.key)
             } else {
                 emptyMap()
             }
@@ -798,6 +847,23 @@ class LottoRepository(
         if (out.isEmpty() && pfFallback != null) {
             parseIntArray(pfFallback.optJSONArray("system_pool_a"))?.let { out[it.size] = it }
             parseIntArray(pfFallback.optJSONArray("system_pool_b"))?.let { out[it.size] = it }
+        }
+        return out
+    }
+
+    private fun parseSystemPoolCandidates(obj: JSONObject?, game: GameType): Map<Int, List<List<Int>>> {
+        if (!game.supportsSystemEntries || obj == null) return emptyMap()
+        val out = linkedMapOf<Int, List<List<Int>>>()
+        for (sz in game.supportedSystemSizes) {
+            val outer = obj.optJSONArray(sz.toString()) ?: continue
+            val list = mutableListOf<List<Int>>()
+            for (i in 0 until outer.length()) {
+                val inner = outer.optJSONArray(i) ?: continue
+                if (inner.length() == sz) {
+                    list.add(List(inner.length()) { inner.getInt(it) })
+                }
+            }
+            if (list.isNotEmpty()) out[sz] = list
         }
         return out
     }

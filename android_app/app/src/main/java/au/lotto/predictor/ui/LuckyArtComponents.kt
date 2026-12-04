@@ -580,8 +580,8 @@ fun LuckyHowItWorksDialog(onDismiss: () -> Unit) {
                     body = "• Smart Jackpot (5 lines): Best balance of historical spread & crowd-avoidance, rotated across an elite Top-60 Cloud pool so app users don't all play identical lines.\n• PowerHit / PH (5 lines, Powerball only): Pairs 7 main numbers with PH (all 20 Powerballs = 20 games/line).\n• Classic Mix (5 lines): Pure history-proportioned mix across the full drum.\n• Wide Net (8 lines): Coordinated pairs across 8 games for mid & lower divisions."
                 )
                 GuideSectionCard(
-                    title = "4. Strictly Nested System 7–12 & Cost Estimates",
-                    body = "• System Helper (7–12 on 6-ball draws; 8–12 on Powerball & Oz Lotto) builds upward cleanly: each bigger System keeps every ball from smaller sizes and adds the next best candidate.\n• Every card shows its game count and approximate AUD ticket estimate before you buy.\n• Powerball toggles Standard (+PB) or PowerHit System (+PH, ×20 games). Set for Life uses standard 7-ball lines only."
+                    title = "4. Varied System 7–12 & Cost Estimates",
+                    body = "• System Helper (7–12 on 6-ball draws; 8–12 on Powerball & Oz Lotto) builds a distinct balanced mix of top-rated numbers for each System size — spreading coverage across 18–26+ numbers so one cold core doesn't sink every System.\n• Every card shows its game count and approximate AUD ticket estimate before you buy.\n• Powerball toggles Standard (+PB) or PowerHit System (+PH, ×20 games). Set for Life uses standard 7-ball lines only."
                 )
                 GuideSectionCard(
                     title = "5. Spin / Lock Lucky Numbers & Play-Slip Grid",

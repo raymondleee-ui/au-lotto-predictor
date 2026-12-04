@@ -16,6 +16,7 @@ import java.time.LocalDate
 import java.util.Random
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.ln
@@ -1034,7 +1035,7 @@ object PredictionEngine {
 
         val spinRng = Random(randomSeed xor (antiCrowdStrength * 1000.0).toLong())
         val sysMap = if (game.supportsSystemEntries) {
-            buildNestedSystemPools(
+            buildVariedSystemPools(
                 poolMax = m,
                 drawK = dk,
                 sizes = game.supportedSystemSizes,
@@ -1088,15 +1089,30 @@ object PredictionEngine {
         rng: Random,
         drawK: Int = 7,
         q15: Int? = null,
-        q85: Int? = null
+        q85: Int? = null,
+        lockedMain: Set<Int> = emptySet(),
+        excludedMain: Set<Int> = emptySet(),
+        usageCounts: IntArray? = null,
+        prevPool: List<Int>? = null
     ): List<Int> {
         val (effQ15, effQ85) = if (q15 != null && q85 != null) Pair(q15, q85) else sumQuantiles15to85(poolMax, drawK)
         val meanSum = drawK * (poolMax + 1) / 2.0
         val stdSum = sqrt((drawK * (poolMax - drawK) * (poolMax + 1)) / 12.0).coerceAtLeast(1.0)
         val tiltExp = (0.22 * antiCrowdStrength).coerceIn(0.0, 0.70)
-        val rawTilt = DoubleArray(poolMax) { b -> mainProbs[b] / cw[b].pow(tiltExp) }
+        val cleanLocked = lockedMain.filter { it in 1..poolMax }.sorted().take(kPool)
+        val cleanLockedSet = cleanLocked.toSet()
+        val cleanExcluded = excludedMain.filter { it in 1..poolMax && it !in cleanLockedSet }
+            .take(max(0, poolMax - kPool)).toSet()
+        val allowed = (1..poolMax).filter { it !in cleanLockedSet && it !in cleanExcluded }.toIntArray()
+        val need = kPool - cleanLocked.size
+
+        val rawTilt = DoubleArray(allowed.size) { i ->
+            val b = allowed[i] - 1
+            val useFactor = exp(0.14 * (usageCounts?.getOrNull(b) ?: 0))
+            mainProbs[b] / (cw[b].pow(tiltExp) * useFactor)
+        }
         val tiltSum = max(rawTilt.sum(), 1e-9)
-        val logTilt = DoubleArray(poolMax) { b -> ln((rawTilt[b] / tiltSum).coerceIn(1e-8, 1.0)) }
+        val logTiltAllowed = DoubleArray(allowed.size) { i -> ln((rawTilt[i] / tiltSum).coerceIn(1e-8, 1.0)) }
         val logP = DoubleArray(poolMax) { b -> ln(mainProbs[b].coerceIn(1e-7, 1.0 - 1e-7)) }
         val logCw = DoubleArray(poolMax) { b -> ln(max(cw[b], 1e-3)) }
         val minSpan = (0.50 * poolMax).toInt()
@@ -1113,20 +1129,29 @@ object PredictionEngine {
             min(6, kPool / 2)
         }
 
+        val prevUnlocked = prevPool?.filter { it !in cleanLockedSet }?.toSet()
+        val maxPrevOv = prevUnlocked?.let { ceil(0.60 * it.size).toInt() } ?: Int.MAX_VALUE
+
+        var bestVariedStrict: IntArray? = null
+        var bestVariedStrictScore = Double.NEGATIVE_INFINITY
         var bestStrict: IntArray? = null
         var bestStrictScore = Double.NEGATIVE_INFINITY
         var bestZoneFallback: IntArray? = null
         var bestZoneScore = Double.NEGATIVE_INFINITY
         var bestRelaxed: IntArray? = null
         var bestRelaxedScore = Double.NEGATIVE_INFINITY
-        val scoresBuf = DoubleArray(poolMax)
+        val scoresBuf = DoubleArray(allowed.size)
 
         for (trial in 0 until 5_000) {
-            for (b in 0 until poolMax) {
-                scoresBuf[b] = logTilt[b] - 1.15 * ln(-ln(rng.nextDouble().coerceIn(1e-9, 1.0 - 1e-9)))
+            val chosen = IntArray(kPool)
+            for (lj in cleanLocked.indices) chosen[lj] = cleanLocked[lj]
+            if (need > 0) {
+                for (i in allowed.indices) {
+                    scoresBuf[i] = logTiltAllowed[i] - 1.15 * ln(-ln(rng.nextDouble().coerceIn(1e-9, 1.0 - 1e-9)))
+                }
+                val picks = topKIndices(scoresBuf, need)
+                for (j in picks.indices) chosen[cleanLocked.size + j] = allowed[picks[j]]
             }
-            val chosen = topKIndices(scoresBuf, kPool)
-            for (j in chosen.indices) chosen[j] += 1
             chosen.sort()
 
             var odds = 0
@@ -1154,50 +1179,64 @@ object PredictionEngine {
                     }
                 }
             }
-            if (maxRun >= 3) continue
+            if (maxRun >= 3 && cleanLockedSet.isEmpty()) continue
             val span = chosen[kPool - 1] - chosen[0]
             var lp = 0.0
             var cwSum = 0.0
             var ballSum = 0
+            var usageSum = 0.0
             for (v in chosen) {
                 lp += logP[v - 1]
                 cwSum += logCw[v - 1]
                 ballSum += v
+                usageSum += (usageCounts?.getOrNull(v - 1) ?: 0).toDouble()
             }
             val meanSubSum = (ballSum.toDouble() / kPool) * drawK
             val zSum = (meanSubSum - meanSum) / stdSum
             val sumPen = 0.35 * zSum * zSum
-            val obj = lp - (0.20 * antiCrowdStrength) * cwSum - 0.15 * consecPairs - sumPen + rng.nextGaussian() * 0.005
+            val obj = lp - (0.20 * antiCrowdStrength) * cwSum - 0.15 * consecPairs - sumPen - 0.22 * usageSum + rng.nextGaussian() * 0.005
+
+            val variedEnough = if (prevUnlocked == null || prevUnlocked.isEmpty()) {
+                true
+            } else {
+                var ov = 0
+                for (v in chosen) if (v !in cleanLockedSet && v in prevUnlocked) ov += 1
+                ov < prevUnlocked.size && ov <= maxPrevOv
+            }
 
             if (consecPairs <= maxConsec && odds in minOdd..maxOdd && span >= minSpan &&
                 lows in minSysLow..maxSysLow && mids >= minSysMid && highs in minSysHigh..maxSysHigh &&
                 meanSubSum >= effQ15 + 4.0 && meanSubSum <= effQ85 - 4.0
             ) {
+                if (variedEnough && obj > bestVariedStrictScore) {
+                    bestVariedStrictScore = obj
+                    bestVariedStrict = chosen
+                }
                 if (obj > bestStrictScore) {
                     bestStrictScore = obj
                     bestStrict = chosen
                 }
             } else if (lows >= 1 && mids >= 2 && highs <= maxSysHigh) {
-                if (obj > bestZoneScore) {
-                    bestZoneScore = obj
+                val adjScore = obj - (if (variedEnough) 0.0 else 5.0)
+                if (adjScore > bestZoneScore) {
+                    bestZoneScore = adjScore
                     bestZoneFallback = chosen
                 }
-            } else if (obj > bestRelaxedScore) {
-                bestRelaxedScore = obj
-                bestRelaxed = chosen
+            } else {
+                val adjScore = obj - (if (variedEnough) 0.0 else 5.0) - (if (maxRun >= 3) 20.0 else 0.0)
+                if (adjScore > bestRelaxedScore) {
+                    bestRelaxedScore = adjScore
+                    bestRelaxed = chosen
+                }
             }
         }
 
-        val picked = bestStrict ?: bestZoneFallback ?: bestRelaxed
+        val picked = bestVariedStrict ?: bestStrict ?: bestZoneFallback ?: bestRelaxed
         if (picked != null) return picked.toList()
-        return (0 until poolMax)
-            .sortedByDescending { mainProbs[it] / cw[it].pow(tiltExp) }
-            .take(kPool)
-            .map { it + 1 }
-            .sorted()
+        return (cleanLocked + allowed.sortedByDescending { mainProbs[it - 1] / cw[it - 1].pow(tiltExp) }.take(need)).sorted()
     }
 
-    fun buildNestedSystemPools(
+    fun buildVariedSystemPools(
         poolMax: Int,
         drawK: Int,
         sizes: List<Int>,
@@ -1211,132 +1250,32 @@ object PredictionEngine {
         excludedMain: Set<Int> = emptySet()
     ): Map<Int, List<Int>> {
         if (sizes.isEmpty()) return emptyMap()
-        val sortedSizes = sizes.distinct().sorted()
-        val baseSize = sortedSizes.first()
-        val cleanLocked = lockedMain.filter { it in 1..poolMax }.sorted().take(baseSize)
-        val cleanLockedSet = cleanLocked.toSet()
-        val cleanExcluded = excludedMain.filter { it in 1..poolMax && it !in cleanLockedSet }
-            .take(max(0, poolMax - sortedSizes.last())).toSet()
-
-        val logP = DoubleArray(poolMax) { b -> ln(mainProbs[b].coerceIn(1e-7, 1.0 - 1e-7)) }
-        val logCw = DoubleArray(poolMax) { b -> ln(max(cw[b], 1e-3)) }
-        val tiltExp = (0.22 * antiCrowdStrength).coerceIn(0.0, 0.70)
-        val meanSum = drawK * (poolMax + 1) / 2.0
-        val stdSum = sqrt((drawK * (poolMax - drawK) * (poolMax + 1)) / 12.0).coerceAtLeast(1.0)
-
-        val basePool: List<Int> = if (cleanLockedSet.isEmpty() && cleanExcluded.isEmpty()) {
-            buildBalancedSystemPool(poolMax, baseSize, mainProbs, cw, antiCrowdStrength, rng, drawK, q15, q85)
-        } else {
-            val allowed = (1..poolMax).filter { it !in cleanLockedSet && it !in cleanExcluded }.toIntArray()
-            val need = baseSize - cleanLocked.size
-            val rawTilt = DoubleArray(allowed.size) { i ->
-                val b = allowed[i] - 1
-                mainProbs[b] / cw[b].pow(tiltExp)
-            }
-            val tSum = max(rawTilt.sum(), 1e-9)
-            val logTiltAllowed = DoubleArray(allowed.size) { i -> ln((rawTilt[i] / tSum).coerceIn(1e-8, 1.0)) }
-            val aBuf = DoubleArray(allowed.size)
-            var bestArr: IntArray? = null
-            var bestScore = Double.NEGATIVE_INFINITY
-            repeat(4_000) {
-                for (i in allowed.indices) {
-                    aBuf[i] = logTiltAllowed[i] - 1.15 * ln(-ln(rng.nextDouble().coerceIn(1e-9, 1.0 - 1e-9)))
-                }
-                val cand = IntArray(baseSize)
-                for (lj in cleanLocked.indices) cand[lj] = cleanLocked[lj]
-                if (need > 0) {
-                    val picks = topKIndices(aBuf, need)
-                    for (pj in picks.indices) cand[cleanLocked.size + pj] = allowed[picks[pj]]
-                }
-                cand.sort()
-                var maxRun = 1
-                var runLen = 1
-                var consecPairs = 0
-                var highs = 0
-                var lp = 0.0
-                var cwSum = 0.0
-                var ballSum = 0
-                for (j in cand.indices) {
-                    val v = cand[j]
-                    if (v >= 32) highs += 1
-                    lp += logP[v - 1]
-                    cwSum += logCw[v - 1]
-                    ballSum += v
-                    if (j > 0) {
-                        if (v - cand[j - 1] == 1) {
-                            consecPairs += 1
-                            runLen += 1
-                            if (runLen > maxRun) maxRun = runLen
-                        } else {
-                            runLen = 1
-                        }
-                    }
-                }
-                val maxSysHigh = if (poolMax <= 35) (if (baseSize <= 9) 2 else 3) else min(6, baseSize / 2)
-                val meanSubSum = (ballSum.toDouble() / baseSize) * drawK
-                val zSum = (meanSubSum - meanSum) / stdSum
-                val pen = (if (maxRun >= 3 && cleanLockedSet.isEmpty()) 25.0 else 0.0) +
-                    (if (highs > maxSysHigh) 8.0 * (highs - maxSysHigh) else 0.0)
-                val sc = lp - (0.20 * antiCrowdStrength) * cwSum - 0.15 * consecPairs - 0.35 * zSum * zSum - pen
-                if (sc > bestScore) {
-                    bestScore = sc
-                    bestArr = cand
-                }
-            }
-            bestArr?.toList() ?: (cleanLocked + allowed.sortedByDescending { mainProbs[it - 1] / cw[it - 1].pow(tiltExp) }.take(need)).sorted()
-        }
-
+        val usageCounts = IntArray(poolMax)
         val out = linkedMapOf<Int, List<Int>>()
-        out[baseSize] = basePool
-        for (sz in sortedSizes.drop(1)) {
-            val prev = out[sz - 1] ?: break
-            val cur = prev.toMutableList()
-            val curSet = cur.toSet()
-            val curSum = cur.sum()
-            val lowCount = cur.count { it <= 12 }
-            val midCount = cur.count { it in 13..31 }
-            val highCount = cur.count { it >= 32 }
-            val maxSysHigh = if (poolMax <= 35) (if (sz <= 9) 2 else 3) else min(6, sz / 2)
-
-            fun pickNext(enforceHighCap: Boolean, enforceNoRun3: Boolean): Int? {
-                var bestBall: Int? = null
-                var bestScore = Double.NEGATIVE_INFINITY
-                for (b in 1..poolMax) {
-                    if (b in curSet || b in cleanExcluded) continue
-                    if (enforceHighCap && b >= 32 && highCount + 1 > maxSysHigh) continue
-                    if (enforceNoRun3 && (
-                            ((b - 2) in curSet && (b - 1) in curSet) ||
-                                ((b - 1) in curSet && (b + 1) in curSet) ||
-                                ((b + 1) in curSet && (b + 2) in curSet)
-                            )
-                    ) {
-                        continue
-                    }
-                    val newAdj = (if ((b - 1) in curSet) 1 else 0) + (if ((b + 1) in curSet) 1 else 0)
-                    val subMeanSum = ((curSum + b) / sz.toDouble()) * drawK.toDouble()
-                    val zSum = (subMeanSum - meanSum) / stdSum
-                    var zoneBonus = 0.0
-                    if (sz >= 10 && lowCount < 2 && b <= 12) zoneBonus += 0.30
-                    else if (midCount < 4 && b in 13..31) zoneBonus += 0.30
-                    else if (poolMax > 35 && sz >= 10 && highCount < 3 && b >= 32) zoneBonus += 0.30
-                    val sc = logP[b - 1] - (0.20 * antiCrowdStrength) * logCw[b - 1] -
-                        0.15 * newAdj - 0.35 * zSum * zSum + zoneBonus
-                    if (sc > bestScore) {
-                        bestScore = sc
-                        bestBall = b
-                    }
-                }
-                return bestBall
+        var prevPool: List<Int>? = null
+        val baseSeed = rng.nextLong()
+        for (sz in sizes.distinct().sorted()) {
+            val sizeRng = Random(baseSeed xor (sz.toLong() * 10007L))
+            val pool = buildBalancedSystemPool(
+                poolMax = poolMax,
+                kPool = sz,
+                mainProbs = mainProbs,
+                cw = cw,
+                antiCrowdStrength = antiCrowdStrength,
+                rng = sizeRng,
+                drawK = drawK,
+                q15 = q15,
+                q85 = q85,
+                lockedMain = lockedMain,
+                excludedMain = excludedMain,
+                usageCounts = usageCounts,
+                prevPool = prevPool
+            )
+            for (b in pool) {
+                if (b in 1..poolMax) usageCounts[b - 1] += 1
             }
-
-            val nextBall = pickNext(enforceHighCap = true, enforceNoRun3 = true)
-                ?: pickNext(enforceHighCap = false, enforceNoRun3 = true)
-                ?: pickNext(enforceHighCap = false, enforceNoRun3 = false)
-            if (nextBall != null) {
-                cur.add(nextBall)
-                cur.sort()
-            }
-            out[sz] = cur
+            out[sz] = pool
+            prevPool = pool
         }
         return out
     }

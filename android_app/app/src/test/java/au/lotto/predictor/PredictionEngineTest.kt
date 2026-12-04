@@ -459,13 +459,13 @@ class PredictionEngineTest {
     }
 
     @Test
-    fun nestedSystemPoolsStrictlyContainSmallerPoolsAcrossAllGames() {
+    fun variedSystemPoolsSpreadCoverageAcrossSizesWithoutChaining() {
         for (game in GameType.entries) {
             if (!game.supportsSystemEntries) continue
             val m = game.mainMax
             val probs = DoubleArray(m) { game.mainCount.toDouble() / m.toDouble() }
             val cw = PredictionEngine.crowdBallWeights(m)
-            val pools = PredictionEngine.buildNestedSystemPools(
+            val pools = PredictionEngine.buildVariedSystemPools(
                 poolMax = m,
                 drawK = game.mainCount,
                 sizes = game.supportedSystemSizes,
@@ -481,12 +481,36 @@ class PredictionEngineTest {
                 val cur = pools[sizes[idx]]!!
                 assertEquals(sizes[idx], cur.size)
                 assertEquals(cur.sorted(), cur)
+                val diffs = (0 until cur.size - 1).map { cur[it + 1] - cur[it] }
+                val hasRun3 = (0 until diffs.size - 1).any { diffs[it] == 1 && diffs[it + 1] == 1 }
+                assertTrue("${game.name} System ${sizes[idx]} has 3-in-a-row: $cur", !hasRun3)
                 assertTrue(
-                    "${game.name} System ${sizes[idx]} dropped balls from ${sizes[idx - 1]}: $prev -> $cur",
-                    cur.containsAll(prev)
+                    "${game.name} System ${sizes[idx]} should vary from ${sizes[idx - 1]} instead of chaining: $prev -> $cur",
+                    !cur.containsAll(prev)
                 )
             }
+            val unionSize = pools.values.flatten().toSet().size
+            assertTrue("${game.name} System 7-12 union too narrow ($unionSize)", unionSize >= 16)
         }
+
+        // Personalized Cloud System rotation diversifies across device seeds while avoiding chaining
+        val cands = mapOf(
+            7 to listOf(
+                listOf(1, 15, 17, 20, 32, 36, 40),
+                listOf(2, 11, 17, 24, 33, 39, 44),
+                listOf(5, 13, 19, 27, 34, 38, 41)
+            ),
+            8 to listOf(
+                listOf(1, 15, 17, 20, 24, 32, 36, 40), // superset of 7[0] -> should skip when 7[0] chosen
+                listOf(3, 14, 18, 22, 29, 35, 41, 45),
+                listOf(6, 12, 16, 25, 31, 34, 39, 43)
+            )
+        )
+        val devA = LottoRepository.selectPersonalizedSystemPools(cands, emptyMap(), 4735, 111111L, "saturday_lotto")
+        val devB = LottoRepository.selectPersonalizedSystemPools(cands, emptyMap(), 4735, 999999L, "saturday_lotto")
+        assertTrue(!devA[8]!!.containsAll(devA[7]!!))
+        assertTrue(!devB[8]!!.containsAll(devB[7]!!))
+        assertTrue("Different device seeds should diversify rotated System pools", devA != devB)
     }
 
     @Test

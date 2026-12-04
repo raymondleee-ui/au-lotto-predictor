@@ -687,7 +687,7 @@ private fun LuckyPicksScreen(
                                 color = GoldAccent
                             )
                             Text(
-                                text = "Strictly nested (${bundle.game.mainCount + 1} to 12 balls): each bigger System keeps every ball from smaller sizes. Shows est. AUD ticket cost before you buy:",
+                                text = "Varied top-rated pools (${bundle.game.mainCount + 1} to 12 balls): each System size blends fresh top candidates so a cold core on one size won't sink the others. Shows est. AUD ticket cost:",
                                 fontSize = 13.sp,
                                 color = TextSecondary,
                                 lineHeight = 18.sp
