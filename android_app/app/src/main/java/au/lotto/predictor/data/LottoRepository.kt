@@ -40,7 +40,8 @@ data class RepoState(
     val savedTickets: List<SavedTicket>,
     val lastSyncIso: String?,
     val cloudLabel: String,
-    val cloudFeedUrl: String
+    val cloudFeedUrl: String,
+    val useDeviceRotation: Boolean = false
 )
 
 data class SyncResult(
@@ -54,12 +55,13 @@ class LottoRepository(
     private val liveService: LottoLiveService = LottoLiveService()
 ) {
     private val cacheDrawsFile = File(context.filesDir, "cached_draws.json")
-    private val computedCacheFile = File(context.filesDir, "computed_portfolios_v5.json")
+    private val computedCacheFile = File(context.filesDir, "computed_portfolios_v6.json")
     private val cachedCloudFile = File(context.filesDir, "cached_cloud_predictions.json")
     private val savedTicketsFile = File(context.filesDir, "saved_tickets.json")
     private val prefs = context.getSharedPreferences("au_lotto_prefs", Context.MODE_PRIVATE)
 
     companion object {
+        const val PUBLIC_PLAY_STORE_BUILD = false
         const val DEFAULT_CLOUD_FEED_URL =
             "https://raw.githubusercontent.com/raymondleee-ui/au-lotto-predictor/main/outputs/cloud_predictions.json"
 
@@ -340,6 +342,14 @@ class LottoRepository(
         }
     }
 
+    fun isDeviceRotationEnabled(): Boolean =
+        if (PUBLIC_PLAY_STORE_BUILD) true else prefs.getBoolean("use_device_rotation", false)
+
+    suspend fun setDeviceRotationEnabled(enabled: Boolean) = withContext(Dispatchers.IO) {
+        prefs.edit().putBoolean("use_device_rotation", enabled).apply()
+        if (computedCacheFile.exists()) computedCacheFile.delete()
+    }
+
     fun getOrCreateDeviceSeed(): Long {
         val saved = prefs.getLong("device_install_seed", 0L)
         if (saved != 0L) return saved
@@ -380,7 +390,8 @@ class LottoRepository(
             savedTickets = loadSavedTickets(),
             lastSyncIso = formatSydneyDateTime(prefs.getString("last_sync_iso", null)),
             cloudLabel = cloudLabel,
-            cloudFeedUrl = getCloudFeedUrl()
+            cloudFeedUrl = getCloudFeedUrl(),
+            useDeviceRotation = isDeviceRotationEnabled()
         )
     }
 
@@ -478,7 +489,8 @@ class LottoRepository(
                 savedTickets = loadSavedTickets(),
                 lastSyncIso = formatSydneyDateTime(rawNowIso),
                 cloudLabel = cloudLabel,
-                cloudFeedUrl = feedUrl
+                cloudFeedUrl = feedUrl,
+                useDeviceRotation = isDeviceRotationEnabled()
             ),
             newlyAddedDraws = newlyAdded,
             cloudFeedUpgraded = cloudFeedUpgraded
@@ -639,45 +651,9 @@ class LottoRepository(
             val smartTopRaw = parseTicketArray(pf.getJSONArray("smart_jackpot_top5"), game)
             val balancedTopRaw = parseTicketArray(pf.getJSONArray("balanced_posterior_top5"), game)
             val wheel8Raw = parseTicketArray(pf.getJSONArray("wide_wheel_8"), game)
+            val phRaw = pf.optJSONArray("powerhit_top5")?.let { parseTicketArray(it, game) } ?: emptyList()
             val smartPool60 = pf.optJSONArray("smart_pool_60")?.let { parseTicketArray(it, game) }.orEmpty()
             val classicPool60 = pf.optJSONArray("classic_pool_60")?.let { parseTicketArray(it, game) }.orEmpty()
-            val devSeed = getOrCreateDeviceSeed()
-            val smartTop = selectPersonalizedCloudPortfolio(
-                elitePool = smartPool60,
-                fallbackTop = smartTopRaw,
-                game = game,
-                targetDraw = targetNum,
-                deviceSeed = devSeed,
-                count = 5,
-                isWheel = false
-            )
-            val balancedTop = selectPersonalizedCloudPortfolio(
-                elitePool = classicPool60,
-                fallbackTop = balancedTopRaw,
-                game = game,
-                targetDraw = targetNum,
-                deviceSeed = devSeed,
-                count = 5,
-                isWheel = false
-            )
-            val wheel8 = if (smartPool60.size >= 20) {
-                selectPersonalizedCloudPortfolio(
-                    elitePool = smartPool60,
-                    fallbackTop = wheel8Raw,
-                    game = game,
-                    targetDraw = targetNum,
-                    deviceSeed = devSeed xor 0x9E3779B9L,
-                    count = 8,
-                    isWheel = true
-                )
-            } else {
-                wheel8Raw
-            }
-            val phTop = if (game == GameType.POWERBALL) {
-                smartTop.map { it.copy(powerball = POWERHIT_PB_SENTINEL) }
-            } else {
-                pf.optJSONArray("powerhit_top5")?.let { parseTicketArray(it, game) } ?: emptyList()
-            }
             val sysPoolsRaw = if (game.supportsSystemEntries) {
                 parseSystemPools(pf.optJSONObject("system_pools"), game, pf)
             } else {
@@ -688,10 +664,69 @@ class LottoRepository(
             } else {
                 emptyMap()
             }
-            val sysPools = if (game.supportsSystemEntries) {
-                selectPersonalizedSystemPools(sysCands, sysPoolsRaw, targetNum, devSeed, game.key)
+
+            val rotateForCrowd = isDeviceRotationEnabled()
+            val smartTop: List<TicketPick>
+            val balancedTop: List<TicketPick>
+            val wheel8: List<TicketPick>
+            val sysPools: Map<Int, List<Int>>
+            val phTop: List<TicketPick>
+
+            if (!rotateForCrowd) {
+                smartTop = smartTopRaw
+                balancedTop = balancedTopRaw
+                wheel8 = wheel8Raw
+                sysPools = sysPoolsRaw
+                phTop = if (game == GameType.POWERBALL && phRaw.isNotEmpty()) {
+                    phRaw
+                } else if (game == GameType.POWERBALL) {
+                    smartTopRaw.map { it.copy(powerball = POWERHIT_PB_SENTINEL) }
+                } else {
+                    emptyList()
+                }
             } else {
-                emptyMap()
+                val devSeed = getOrCreateDeviceSeed()
+                smartTop = selectPersonalizedCloudPortfolio(
+                    elitePool = smartPool60,
+                    fallbackTop = smartTopRaw,
+                    game = game,
+                    targetDraw = targetNum,
+                    deviceSeed = devSeed,
+                    count = 5,
+                    isWheel = false
+                )
+                balancedTop = selectPersonalizedCloudPortfolio(
+                    elitePool = classicPool60,
+                    fallbackTop = balancedTopRaw,
+                    game = game,
+                    targetDraw = targetNum,
+                    deviceSeed = devSeed,
+                    count = 5,
+                    isWheel = false
+                )
+                wheel8 = if (smartPool60.size >= 20) {
+                    selectPersonalizedCloudPortfolio(
+                        elitePool = smartPool60,
+                        fallbackTop = wheel8Raw,
+                        game = game,
+                        targetDraw = targetNum,
+                        deviceSeed = devSeed xor 0x9E3779B9L,
+                        count = 8,
+                        isWheel = true
+                    )
+                } else {
+                    wheel8Raw
+                }
+                phTop = if (game == GameType.POWERBALL) {
+                    smartTop.map { it.copy(powerball = POWERHIT_PB_SENTINEL) }
+                } else {
+                    phRaw
+                }
+                sysPools = if (game.supportsSystemEntries) {
+                    selectPersonalizedSystemPools(sysCands, sysPoolsRaw, targetNum, devSeed, game.key)
+                } else {
+                    emptyMap()
+                }
             }
             val sysA = if (game.supportsSystemEntries) {
                 sysPools[game.mainCount + 1] ?: (parseIntArray(pf.optJSONArray("system_pool_a")) ?: emptyList())
@@ -718,7 +753,7 @@ class LottoRepository(
                 targetDrawNumber = targetNum,
                 targetDrawDate = cloudGame.optString("target_date", targetDate),
                 latestDraw = latest,
-                sourceLabel = "100% Full Cloud Scan",
+                sourceLabel = if (!rotateForCrowd) "100% Cloud Scan (#1 Top Rated)" else "100% Full Cloud Scan",
                 isCloudExhaustive = true,
                 combinationsEvaluated = totalComb,
                 validCombinations = validComb,

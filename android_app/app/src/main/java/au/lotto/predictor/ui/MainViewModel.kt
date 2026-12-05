@@ -68,6 +68,7 @@ data class LottoUiState(
     val lastSyncIso: String? = null,
     val cloudLabel: String = "Cloud 100% Sweep",
     val cloudFeedUrl: String = LottoRepository.DEFAULT_CLOUD_FEED_URL,
+    val useDeviceRotation: Boolean = false,
     val antiCrowdStrength: Float = 2.0f,
     val statusBanner: String? = null
 )
@@ -87,7 +88,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     savedTickets = initial.savedTickets,
                     lastSyncIso = initial.lastSyncIso,
                     cloudLabel = initial.cloudLabel,
-                    cloudFeedUrl = initial.cloudFeedUrl
+                    cloudFeedUrl = initial.cloudFeedUrl,
+                    useDeviceRotation = initial.useDeviceRotation
                 )
             }
             syncLatestDraws(silent = true)
@@ -147,6 +149,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         lastSyncIso = state.lastSyncIso,
                         cloudLabel = state.cloudLabel,
                         cloudFeedUrl = state.cloudFeedUrl,
+                        useDeviceRotation = state.useDeviceRotation,
                         statusBanner = msg ?: it.statusBanner
                     )
                 }
@@ -369,6 +372,24 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 it.copy(
                     savedTickets = updated,
                     statusBanner = bannerMsg ?: it.statusBanner
+                )
+            }
+        }
+    }
+
+    fun setDeviceRotationMode(enabled: Boolean) {
+        viewModelScope.launch {
+            repo.setDeviceRotationEnabled(enabled)
+            val refreshed = repo.loadInitial()
+            _uiState.update {
+                it.copy(
+                    snapshots = refreshed.snapshots,
+                    useDeviceRotation = refreshed.useDeviceRotation,
+                    statusBanner = if (enabled) {
+                        "Switched to Play Store Unique Device Rotation (v2.2.1)."
+                    } else {
+                        "Switched to True #1 Top-Scored Cloud Picks."
+                    }
                 )
             }
         }

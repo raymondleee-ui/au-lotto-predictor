@@ -84,6 +84,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import au.lotto.predictor.data.GameSnapshot
+import au.lotto.predictor.data.LottoRepository
 import au.lotto.predictor.domain.BallStats
 import au.lotto.predictor.domain.DrawRecord
 import au.lotto.predictor.domain.GameType
@@ -242,7 +243,8 @@ fun LottoAppRoot(viewModel: MainViewModel) {
                     }
                     3 -> AutoUpdateScreen(
                         state = state,
-                        onSyncNow = { viewModel.syncLatestDraws(silent = false, forceRecompute = true) }
+                        onSyncNow = { viewModel.syncLatestDraws(silent = false, forceRecompute = true) },
+                        onToggleRotation = viewModel::setDeviceRotationMode
                     )
                 }
             }
@@ -383,6 +385,7 @@ private fun LuckyPicksScreen(
                             border = BorderStroke(1.dp, if (bundle.isCloudExhaustive) EmeraldAccent else GoldAccent)
                         ) {
                             val sourceBadge = when {
+                                bundle.isCloudExhaustive && bundle.sourceLabel.contains("#1") -> "100% Cloud #1"
                                 bundle.isCloudExhaustive -> "100% Cloud"
                                 hasActiveFilters -> "Locked Spin"
                                 else -> "Phone Spin"
@@ -1412,12 +1415,47 @@ private fun HotAndRareStatsScreen(
 @Composable
 private fun AutoUpdateScreen(
     state: LottoUiState,
-    onSyncNow: () -> Unit
+    onSyncNow: () -> Unit,
+    onToggleRotation: (Boolean) -> Unit
 ) {
     LazyColumn(
         contentPadding = PaddingValues(14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        if (!LottoRepository.PUBLIC_PLAY_STORE_BUILD) {
+            item {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = CardSlate),
+                    border = BorderStroke(1.dp, GoldAccent.copy(alpha = 0.55f))
+                ) {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Testing Build Pick Mode", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = GoldAccent)
+                        Text(
+                            text = if (!state.useDeviceRotation) {
+                                "Active: True #1 Top-Scored Cloud Picks — always shows the cloud sweep's highest-rated lines & System pools for direct accuracy testing."
+                            } else {
+                                "Active: Public Play Store Rotation — deals diversified hands per device across elite pools to prevent crowd splitting."
+                            },
+                            fontSize = 12.sp,
+                            color = TextSecondary,
+                            lineHeight = 17.sp
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FilterChip(
+                                selected = !state.useDeviceRotation,
+                                onClick = { if (state.useDeviceRotation) onToggleRotation(false) },
+                                label = { Text("True #1 Top Picks", fontSize = 12.sp) }
+                            )
+                            FilterChip(
+                                selected = state.useDeviceRotation,
+                                onClick = { if (!state.useDeviceRotation) onToggleRotation(true) },
+                                label = { Text("Play Store Rotation", fontSize = 12.sp) }
+                            )
+                        }
+                    }
+                }
+            }
+        }
         item {
             Card(
                 colors = CardDefaults.cardColors(containerColor = CardSlate),

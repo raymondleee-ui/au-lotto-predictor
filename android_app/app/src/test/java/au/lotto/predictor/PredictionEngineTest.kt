@@ -591,4 +591,39 @@ class PredictionEngineTest {
         assertEquals(8, au.lotto.predictor.domain.ticketGamesCount(GameType.POWERBALL, 8, isPowerHit = false))
         assertTrue(au.lotto.predictor.domain.formatApproxAud(GameType.POWERBALL, 20).startsWith("~$"))
     }
+
+    @Test
+    fun testBuildDefaultsToTopScoredWhilePreservingPlayStoreRotation() {
+        assertTrue(
+            "Testing build flag PUBLIC_PLAY_STORE_BUILD must stay false until Play Store release",
+            !LottoRepository.PUBLIC_PLAY_STORE_BUILD
+        )
+        val fallbackTop = (1..5).map { idx ->
+            au.lotto.predictor.domain.TicketPick(
+                mainNumbers = listOf(idx, 10, 15, 22, 31, 38),
+                powerball = null,
+                sum = idx + 116,
+                span = 38 - idx,
+                oddCount = 3,
+                crowdRelativePopularity = 0.5,
+                unsharedEvIndex = 1.15
+            )
+        }
+        val elitePool = fallbackTop + (6..45).map { idx ->
+            au.lotto.predictor.domain.TicketPick(
+                mainNumbers = listOf(2, 11, 14 + (idx % 5), 25, 33, 39 + (idx % 6)),
+                powerball = null,
+                sum = 130,
+                span = 38,
+                oddCount = 3,
+                crowdRelativePopularity = 0.5,
+                unsharedEvIndex = 1.10
+            )
+        }
+        // Zero deviceSeed acts as exact #1 top-scored bypass
+        assertEquals(
+            fallbackTop,
+            LottoRepository.selectPersonalizedCloudPortfolio(elitePool, fallbackTop, GameType.SATURDAY_LOTTO, 4735, 0L, 5)
+        )
+    }
 }
