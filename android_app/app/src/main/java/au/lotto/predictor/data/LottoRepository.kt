@@ -61,7 +61,8 @@ class LottoRepository(
     private val prefs = context.getSharedPreferences("au_lotto_prefs", Context.MODE_PRIVATE)
 
     companion object {
-        const val PUBLIC_PLAY_STORE_BUILD = false
+        @JvmField
+        val PUBLIC_PLAY_STORE_BUILD: Boolean = au.lotto.predictor.BuildConfig.IS_PLAY_STORE
         const val DEFAULT_CLOUD_FEED_URL =
             "https://raw.githubusercontent.com/raymondleee-ui/au-lotto-predictor/main/outputs/cloud_predictions.json"
 

@@ -13,20 +13,55 @@ val keystoreProps = Properties().apply {
     }
 }
 
+val admobAppId = keystoreProps.getProperty(
+    "ADMOB_APP_ID",
+    "ca-app-pub-3940256099942544~3347511713"
+)
+val admobBannerId = keystoreProps.getProperty(
+    "ADMOB_BANNER_ID",
+    "ca-app-pub-3940256099942544/6300978111"
+)
+val admobRewardedId = keystoreProps.getProperty(
+    "ADMOB_REWARDED_ID",
+    "ca-app-pub-3940256099942544/5224354917"
+)
+val isTestAdMobIds = admobAppId.startsWith("ca-app-pub-3940256099942544") ||
+    admobBannerId.startsWith("ca-app-pub-3940256099942544") ||
+    admobRewardedId.startsWith("ca-app-pub-3940256099942544")
+
 android {
     namespace = "au.lotto.predictor"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "au.lotto.predictor"
         minSdk = 26
-        targetSdk = 34
-        versionCode = 17
-        versionName = "2.2.2"
+        targetSdk = 36
+        versionCode = 18
+        versionName = "2.3.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary = true
+        }
+    }
+
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("personal") {
+            dimension = "distribution"
+            buildConfigField("boolean", "IS_PLAY_STORE", "false")
+            buildConfigField("boolean", "IS_TEST_ADS", "false")
+            buildConfigField("String", "ADMOB_BANNER_ID", "\"\"")
+            buildConfigField("String", "ADMOB_REWARDED_ID", "\"\"")
+        }
+        create("playstore") {
+            dimension = "distribution"
+            buildConfigField("boolean", "IS_PLAY_STORE", "true")
+            buildConfigField("boolean", "IS_TEST_ADS", isTestAdMobIds.toString())
+            buildConfigField("String", "ADMOB_BANNER_ID", "\"$admobBannerId\"")
+            buildConfigField("String", "ADMOB_REWARDED_ID", "\"$admobRewardedId\"")
+            manifestPlaceholders["admobAppId"] = admobAppId
         }
     }
 
@@ -43,7 +78,8 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             if (keystorePropsFile.exists()) {
                 signingConfig = signingConfigs.getByName("release")
             }
@@ -65,6 +101,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     packaging {
@@ -87,6 +124,9 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.work:work-runtime-ktx:2.9.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+
+    "playstoreImplementation"("com.android.billingclient:billing-ktx:8.0.0")
+    "playstoreImplementation"("com.google.android.gms:play-services-ads:24.0.0")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")

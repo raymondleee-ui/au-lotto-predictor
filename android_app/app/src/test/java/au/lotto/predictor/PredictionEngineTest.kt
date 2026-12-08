@@ -6,8 +6,14 @@ import au.lotto.predictor.domain.DrawRecord
 import au.lotto.predictor.domain.GameType
 import au.lotto.predictor.domain.evaluatePrizeDivision
 import au.lotto.predictor.engine.PredictionEngine
+import au.lotto.predictor.monetization.EntitlementState
+import au.lotto.predictor.monetization.FREE_DAILY_SPIN_LIMIT
+import au.lotto.predictor.monetization.REWARDED_PASS_DURATION_MS
+import au.lotto.predictor.monetization.SubscriptionTier
+import au.lotto.predictor.monetization.formatRemainingPassTime
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -594,9 +600,10 @@ class PredictionEngineTest {
 
     @Test
     fun testBuildDefaultsToTopScoredWhilePreservingPlayStoreRotation() {
-        assertTrue(
-            "Testing build flag PUBLIC_PLAY_STORE_BUILD must stay false until Play Store release",
-            !LottoRepository.PUBLIC_PLAY_STORE_BUILD
+        assertEquals(
+            "PUBLIC_PLAY_STORE_BUILD must strictly track BuildConfig.IS_PLAY_STORE per flavor",
+            BuildConfig.IS_PLAY_STORE,
+            LottoRepository.PUBLIC_PLAY_STORE_BUILD
         )
         val fallbackTop = (1..5).map { idx ->
             au.lotto.predictor.domain.TicketPick(
@@ -625,5 +632,63 @@ class PredictionEngineTest {
             fallbackTop,
             LottoRepository.selectPersonalizedCloudPortfolio(elitePool, fallbackTop, GameType.SATURDAY_LOTTO, 4735, 0L, 5)
         )
+    }
+
+    @Test
+    fun monetizationEntitlementRulesEnforceTiersAnd24hPassCleanly() {
+        val now = 1_700_000_000_000L
+
+        // Personal flavor: unlocked, zero ads, unlimited spins
+        val personal = EntitlementState(isPlayStoreBuild = false)
+        assertEquals(SubscriptionTier.VIP_PRO, personal.effectiveTier(now))
+        assertFalse(personal.showBannerAds(now))
+        assertTrue(personal.canAccessVipProFeatures(now))
+        assertTrue(personal.canUnlockCloudLine("Wide Net (8)", 0, now))
+        assertTrue(personal.canUnlockCloudLine("Smart Jackpot", 4, now))
+
+        // Play Store Free tier: banner ads + Line 1 preview + 3 spins/day
+        val free = EntitlementState(isPlayStoreBuild = true, basicSpinsUsedToday = 0)
+        assertEquals(SubscriptionTier.FREE, free.effectiveTier(now))
+        assertTrue(free.showBannerAds(now))
+        assertFalse(free.hasUnlimitedBasicSpins(now))
+        assertEquals(FREE_DAILY_SPIN_LIMIT, free.remainingBasicSpinsToday(now))
+        assertTrue(free.canGenerateBasicSpin(now))
+        assertTrue(free.canUnlockCloudLine("Smart Jackpot", 0, now))
+        assertFalse(free.canUnlockCloudLine("Smart Jackpot", 1, now))
+        assertTrue(free.canUnlockCloudLine("Classic Mix", 0, now))
+        assertFalse(free.canUnlockCloudLine("Classic Mix", 3, now))
+        assertFalse(free.canUnlockCloudLine("Wide Net (8)", 0, now))
+        assertFalse(free.canUnlockCloudLine("PowerHit (PH)", 0, now))
+
+        val exhaustedFree = free.copy(basicSpinsUsedToday = FREE_DAILY_SPIN_LIMIT)
+        assertFalse(exhaustedFree.canGenerateBasicSpin(now))
+        assertEquals(0, exhaustedFree.remainingBasicSpinsToday(now))
+
+        // Ad-Free Lite: removes banner ads & unlocks unlimited basic spins
+        val lite = exhaustedFree.copy(adFreeLiteOwned = true)
+        assertEquals(SubscriptionTier.AD_FREE_LITE, lite.effectiveTier(now))
+        assertFalse(lite.showBannerAds(now))
+        assertTrue(lite.hasUnlimitedBasicSpins(now))
+        assertTrue(lite.canGenerateBasicSpin(now))
+        assertFalse(lite.canUnlockCloudLine("Smart Jackpot", 2, now))
+
+        // 24h Rewarded Pass: unlocks all 5 Smart Jackpot & Classic Mix lines, hides banner for 24h
+        val pass = exhaustedFree.copy(rewardedPassExpiresAtMs = now + REWARDED_PASS_DURATION_MS)
+        assertEquals(SubscriptionTier.REWARDED_PASS, pass.effectiveTier(now))
+        assertFalse(pass.showBannerAds(now))
+        assertTrue(pass.canUnlockCloudLine("Smart Jackpot", 4, now))
+        assertTrue(pass.canUnlockCloudLine("Classic Mix", 4, now))
+        assertFalse(pass.canUnlockCloudLine("Wide Net (8)", 0, now))
+        assertTrue(formatRemainingPassTime(pass.rewardedPassExpiresAtMs, now).contains("24h"))
+        // After 24h expires, reverts to Free tier
+        assertEquals(SubscriptionTier.FREE, pass.effectiveTier(now + REWARDED_PASS_DURATION_MS + 1L))
+
+        // VIP Pro: unlocks all strategies + ad-free
+        val vip = free.copy(vipProActive = true)
+        assertEquals(SubscriptionTier.VIP_PRO, vip.effectiveTier(now))
+        assertFalse(vip.showBannerAds(now))
+        assertTrue(vip.canAccessVipProFeatures(now))
+        assertTrue(vip.canUnlockCloudLine("PowerHit (PH)", 4, now))
+        assertTrue(vip.canUnlockCloudLine("Wide Net (8)", 7, now))
     }
 }

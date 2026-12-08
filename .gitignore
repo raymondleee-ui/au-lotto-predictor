@@ -11,3 +11,5 @@ android_app/local.properties
 android_app/keystore.properties
 android_app/keystore/
 outputs/*.apk
+outputs/**/*.apk
+outputs/**/*.aab

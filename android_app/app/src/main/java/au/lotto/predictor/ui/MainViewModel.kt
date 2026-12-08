@@ -1,5 +1,6 @@
 package au.lotto.predictor.ui
 
+import android.app.Activity
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -11,6 +12,12 @@ import au.lotto.predictor.domain.PortfolioBundle
 import au.lotto.predictor.domain.SavedTicket
 import au.lotto.predictor.domain.TicketPick
 import au.lotto.predictor.domain.systemPortfolioLabel
+import au.lotto.predictor.monetization.AdGateway
+import au.lotto.predictor.monetization.BillingGateway
+import au.lotto.predictor.monetization.EntitlementState
+import au.lotto.predictor.monetization.FREE_DAILY_SPIN_LIMIT
+import au.lotto.predictor.monetization.MonetizationPlatform
+import au.lotto.predictor.monetization.SubscriptionTier
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -70,15 +77,35 @@ data class LottoUiState(
     val cloudFeedUrl: String = LottoRepository.DEFAULT_CLOUD_FEED_URL,
     val useDeviceRotation: Boolean = false,
     val antiCrowdStrength: Float = 2.0f,
-    val statusBanner: String? = null
+    val statusBanner: String? = null,
+    val entitlement: EntitlementState = EntitlementState(),
+    val isRewardedAdReady: Boolean = false
 )
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val repo = LottoRepository(application)
-    private val _uiState = MutableStateFlow(LottoUiState())
+    private val billingGateway: BillingGateway = MonetizationPlatform.createBillingGateway(application)
+    private val adGateway: AdGateway = MonetizationPlatform.createAdGateway(application)
+    private val _uiState = MutableStateFlow(LottoUiState(entitlement = billingGateway.state.value))
     val uiState: StateFlow<LottoUiState> = _uiState.asStateFlow()
 
     init {
+        adGateway.initialize()
+        viewModelScope.launch {
+            billingGateway.state.collect { ent ->
+                _uiState.update { it.copy(entitlement = ent) }
+            }
+        }
+        viewModelScope.launch {
+            billingGateway.statusMessage.collect { msg ->
+                _uiState.update { it.copy(statusBanner = msg) }
+            }
+        }
+        viewModelScope.launch {
+            adGateway.rewardedReady.collect { ready ->
+                _uiState.update { it.copy(isRewardedAdReady = ready) }
+            }
+        }
         viewModelScope.launch {
             val initial = repo.loadInitial()
             _uiState.update {
@@ -177,6 +204,22 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val lockedM = if (useFilterOverride) (lockedMainOverride ?: emptySet()) else (st.lockedMainByGame[game] ?: emptySet())
         val excludedM = if (useFilterOverride) (excludedMainOverride ?: emptySet()) else (st.excludedMainByGame[game] ?: emptySet())
         val lockedPb = if (useFilterOverride) lockedPbOverride else st.lockedPbByGame[game]
+        val hasCustomFilters = lockedM.isNotEmpty() || excludedM.isNotEmpty() || lockedPb != null
+
+        if (hasCustomFilters && !st.entitlement.canAccessVipProFeatures()) {
+            _uiState.update {
+                it.copy(statusBanner = "Spin & Lock / Exclude custom numbers require VIP Pro.")
+            }
+            return
+        }
+        if (!billingGateway.consumeBasicSpinIfAllowed()) {
+            _uiState.update {
+                it.copy(
+                    statusBanner = "Daily free spin limit ($FREE_DAILY_SPIN_LIMIT/day) reached. Upgrade to Ad-Free Lite or VIP Pro for unlimited spins!"
+                )
+            }
+            return
+        }
 
         viewModelScope.launch {
             _uiState.update {
@@ -406,5 +449,47 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
             syncLatestDraws(silent = false, forceRecompute = true)
         }
+    }
+
+    fun getAdGateway(): AdGateway = adGateway
+
+    fun refreshMonetization() {
+        billingGateway.refresh()
+        adGateway.loadRewardedAd()
+    }
+
+    fun preloadRewardedAd() {
+        adGateway.loadRewardedAd()
+    }
+
+    fun launchPurchase(activity: Activity, productId: String) {
+        billingGateway.launchPurchase(activity, productId)
+    }
+
+    fun restorePurchases() {
+        billingGateway.restorePurchases()
+    }
+
+    fun watchRewardedFor24hPass(activity: Activity) {
+        adGateway.showRewardedAd(
+            activity = activity,
+            onRewardEarned = {
+                billingGateway.grantRewarded24hPass()
+            },
+            onUnavailableOrDismissed = { msg ->
+                if (!msg.isNullOrBlank()) {
+                    _uiState.update { it.copy(statusBanner = msg) }
+                }
+            }
+        )
+    }
+
+    fun setDevTierOverride(tier: SubscriptionTier?) {
+        billingGateway.setDevTierOverride(tier)
+    }
+
+    override fun onCleared() {
+        billingGateway.destroy()
+        super.onCleared()
     }
 }

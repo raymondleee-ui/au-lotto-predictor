@@ -69,7 +69,9 @@ import java.time.ZoneId
 fun LuckyHeroHeader(
     isSyncing: Boolean,
     onRefresh: () -> Unit,
-    onOpenGuide: () -> Unit
+    onOpenGuide: () -> Unit,
+    tierPillLabel: String? = null,
+    onOpenStore: (() -> Unit)? = null
 ) {
     Box(
         modifier = Modifier
@@ -140,6 +142,24 @@ fun LuckyHeroHeader(
             Spacer(Modifier.width(8.dp))
 
             Row(verticalAlignment = Alignment.CenterVertically) {
+                if (!tierPillLabel.isNullOrBlank() && onOpenStore != null) {
+                    Surface(
+                        onClick = onOpenStore,
+                        shape = RoundedCornerShape(20.dp),
+                        color = GoldAccent.copy(alpha = 0.22f),
+                        border = BorderStroke(1.dp, GoldAccent.copy(alpha = 0.85f))
+                    ) {
+                        Text(
+                            text = tierPillLabel,
+                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp),
+                            color = GoldAccent,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            maxLines = 1
+                        )
+                    }
+                    Spacer(Modifier.width(5.dp))
+                }
                 Surface(
                     onClick = onOpenGuide,
                     shape = RoundedCornerShape(20.dp),

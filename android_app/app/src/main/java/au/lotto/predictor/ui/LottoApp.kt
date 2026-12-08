@@ -1,5 +1,6 @@
 package au.lotto.predictor.ui
 
+import android.app.Activity
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -65,6 +66,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -78,11 +80,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import au.lotto.predictor.data.GameSnapshot
 import au.lotto.predictor.data.LottoRepository
 import au.lotto.predictor.domain.BallStats
@@ -98,6 +105,15 @@ import au.lotto.predictor.domain.formatSystemClipboard
 import au.lotto.predictor.domain.systemPortfolioLabel
 import au.lotto.predictor.domain.ticketGamesCount
 import au.lotto.predictor.engine.PredictionEngine
+import au.lotto.predictor.monetization.AdMobBannerBar
+import au.lotto.predictor.monetization.EntitlementState
+import au.lotto.predictor.monetization.FREE_DAILY_SPIN_LIMIT
+import au.lotto.predictor.monetization.LockedCloudLineCard
+import au.lotto.predictor.monetization.PRIVACY_POLICY_URL
+import au.lotto.predictor.monetization.ProductSku
+import au.lotto.predictor.monetization.SubscriptionTier
+import au.lotto.predictor.monetization.UpgradeStoreDialog
+import au.lotto.predictor.monetization.formatRemainingPassTime
 import au.lotto.predictor.ui.theme.BorderSubtle
 import au.lotto.predictor.ui.theme.CardSlate
 import au.lotto.predictor.ui.theme.DeepNavy
@@ -125,6 +141,21 @@ fun LottoAppRoot(viewModel: MainViewModel) {
     val snackbarHostState = remember { SnackbarHostState() }
     var showCustomDialog by remember { mutableStateOf(false) }
     var showGuideDialog by remember { mutableStateOf(false) }
+    var showStoreDialog by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val activity = context as? Activity
+    val uriHandler = LocalUriHandler.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                viewModel.refreshMonetization()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     LaunchedEffect(state.statusBanner) {
         val msg = state.statusBanner
@@ -138,31 +169,36 @@ fun LottoAppRoot(viewModel: MainViewModel) {
         containerColor = DeepNavy,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
-            NavigationBar(containerColor = CardSlate) {
-                NavigationBarItem(
-                    selected = navIndex == 0,
-                    onClick = { navIndex = 0 },
-                    icon = { Icon(Icons.Default.AutoAwesome, contentDescription = null) },
-                    label = { Text("Lucky Picks", fontSize = 12.sp, maxLines = 1, softWrap = false) }
-                )
-                NavigationBarItem(
-                    selected = navIndex == 1,
-                    onClick = { navIndex = 1 },
-                    icon = { Icon(Icons.Default.ConfirmationNumber, contentDescription = null) },
-                    label = { Text("My Tickets", fontSize = 12.sp, maxLines = 1, softWrap = false) }
-                )
-                NavigationBarItem(
-                    selected = navIndex == 2,
-                    onClick = { navIndex = 2 },
-                    icon = { Icon(Icons.Default.Analytics, contentDescription = null) },
-                    label = { Text("Hot & Rare", fontSize = 12.sp, maxLines = 1, softWrap = false) }
-                )
-                NavigationBarItem(
-                    selected = navIndex == 3,
-                    onClick = { navIndex = 3 },
-                    icon = { Icon(Icons.Default.CloudSync, contentDescription = null) },
-                    label = { Text("Updates", fontSize = 12.sp, maxLines = 1, softWrap = false) }
-                )
+            Column {
+                if (state.entitlement.showBannerAds()) {
+                    AdMobBannerBar(adGateway = viewModel.getAdGateway())
+                }
+                NavigationBar(containerColor = CardSlate) {
+                    NavigationBarItem(
+                        selected = navIndex == 0,
+                        onClick = { navIndex = 0 },
+                        icon = { Icon(Icons.Default.AutoAwesome, contentDescription = null) },
+                        label = { Text("Lucky Picks", fontSize = 12.sp, maxLines = 1, softWrap = false) }
+                    )
+                    NavigationBarItem(
+                        selected = navIndex == 1,
+                        onClick = { navIndex = 1 },
+                        icon = { Icon(Icons.Default.ConfirmationNumber, contentDescription = null) },
+                        label = { Text("My Tickets", fontSize = 12.sp, maxLines = 1, softWrap = false) }
+                    )
+                    NavigationBarItem(
+                        selected = navIndex == 2,
+                        onClick = { navIndex = 2 },
+                        icon = { Icon(Icons.Default.Analytics, contentDescription = null) },
+                        label = { Text("Hot & Rare", fontSize = 12.sp, maxLines = 1, softWrap = false) }
+                    )
+                    NavigationBarItem(
+                        selected = navIndex == 3,
+                        onClick = { navIndex = 3 },
+                        icon = { Icon(Icons.Default.CloudSync, contentDescription = null) },
+                        label = { Text("Updates", fontSize = 12.sp, maxLines = 1, softWrap = false) }
+                    )
+                }
             }
         }
     ) { innerPadding ->
@@ -171,10 +207,29 @@ fun LottoAppRoot(viewModel: MainViewModel) {
                 .fillMaxSize()
                 .padding(bottom = innerPadding.calculateBottomPadding())
         ) {
+            val tierBadge = if (state.entitlement.isPlayStoreBuild) {
+                when (state.entitlement.effectiveTier()) {
+                    SubscriptionTier.VIP_PRO -> "VIP"
+                    SubscriptionTier.REWARDED_PASS -> "24h"
+                    SubscriptionTier.AD_FREE_LITE -> "Lite"
+                    SubscriptionTier.FREE -> "Go Pro"
+                }
+            } else {
+                null
+            }
             LuckyHeroHeader(
                 isSyncing = state.isSyncing,
                 onRefresh = { viewModel.syncLatestDraws(silent = false) },
-                onOpenGuide = { showGuideDialog = true }
+                onOpenGuide = { showGuideDialog = true },
+                tierPillLabel = tierBadge,
+                onOpenStore = if (state.entitlement.isPlayStoreBuild) {
+                    {
+                        viewModel.preloadRewardedAd()
+                        showStoreDialog = true
+                    }
+                } else {
+                    null
+                }
             )
 
             if (state.isLoading) {
@@ -212,12 +267,21 @@ fun LottoAppRoot(viewModel: MainViewModel) {
                             lockedPb = state.lockedPbByGame[game],
                             selectedTab = state.selectedPortfolioTab,
                             isGenerating = state.isGeneratingCustom,
+                            entitlement = state.entitlement,
+                            isRewardedAdReady = state.isRewardedAdReady,
                             onSelectTab = viewModel::selectPortfolioTab,
                             onSavePick = { pick -> viewModel.saveTicket(pick, state.selectedPortfolioTab.shortTitle) },
                             onSaveAllPicks = { picks -> viewModel.saveAllCurrentTabTickets(picks, state.selectedPortfolioTab.shortTitle) },
                             onSaveSystemPools = { pools, usePh -> viewModel.saveSystemPools(pools, usePh) },
                             onOpenCustom = { showCustomDialog = true },
-                            onRevert = viewModel::revertToPrimaryPortfolio
+                            onRevert = viewModel::revertToPrimaryPortfolio,
+                            onWatchRewardedAd = {
+                                activity?.let { viewModel.watchRewardedFor24hPass(it) }
+                            },
+                            onOpenStore = {
+                                viewModel.preloadRewardedAd()
+                                showStoreDialog = true
+                            }
                         )
                     }
                     1 -> if (snap != null) {
@@ -244,7 +308,12 @@ fun LottoAppRoot(viewModel: MainViewModel) {
                     3 -> AutoUpdateScreen(
                         state = state,
                         onSyncNow = { viewModel.syncLatestDraws(silent = false, forceRecompute = true) },
-                        onToggleRotation = viewModel::setDeviceRotationMode
+                        onToggleRotation = viewModel::setDeviceRotationMode,
+                        onOpenStore = {
+                            viewModel.preloadRewardedAd()
+                            showStoreDialog = true
+                        },
+                        onOpenPrivacyPolicy = { uriHandler.openUri(PRIVACY_POLICY_URL) }
                     )
                 }
             }
@@ -255,6 +324,29 @@ fun LottoAppRoot(viewModel: MainViewModel) {
         LuckyHowItWorksDialog(onDismiss = { showGuideDialog = false })
     }
 
+    if (showStoreDialog) {
+        UpgradeStoreDialog(
+            entitlement = state.entitlement,
+            isRewardedAdReady = state.isRewardedAdReady,
+            onWatchRewardedAd = {
+                activity?.let { viewModel.watchRewardedFor24hPass(it) }
+            },
+            onBuyAdFreeLite = {
+                activity?.let { viewModel.launchPurchase(it, ProductSku.AD_FREE_LITE) }
+            },
+            onBuyVipMonthly = {
+                activity?.let { viewModel.launchPurchase(it, ProductSku.VIP_MONTHLY) }
+            },
+            onBuyVipYearly = {
+                activity?.let { viewModel.launchPurchase(it, ProductSku.VIP_YEARLY) }
+            },
+            onRestorePurchases = viewModel::restorePurchases,
+            onDevTierOverride = viewModel::setDevTierOverride,
+            onOpenPrivacyPolicy = { uriHandler.openUri(PRIVACY_POLICY_URL) },
+            onDismiss = { showStoreDialog = false }
+        )
+    }
+
     if (showCustomDialog) {
         val currentGame = state.selectedGame
         SpinAndLockNumbersDialog(
@@ -263,6 +355,12 @@ fun LottoAppRoot(viewModel: MainViewModel) {
             initialLockedMain = state.lockedMainByGame[currentGame].orEmpty(),
             initialExcludedMain = state.excludedMainByGame[currentGame].orEmpty(),
             initialLockedPb = state.lockedPbByGame[currentGame],
+            entitlement = state.entitlement,
+            onOpenStore = {
+                showCustomDialog = false
+                viewModel.preloadRewardedAd()
+                showStoreDialog = true
+            },
             onStrengthChange = viewModel::setAntiCrowdStrength,
             onSpin = { lockedM, excludedM, lockedPb ->
                 showCustomDialog = false
@@ -289,12 +387,16 @@ private fun LuckyPicksScreen(
     lockedPb: Int?,
     selectedTab: PortfolioTab,
     isGenerating: Boolean,
+    entitlement: EntitlementState,
+    isRewardedAdReady: Boolean,
     onSelectTab: (PortfolioTab) -> Unit,
     onSavePick: (TicketPick) -> Unit,
     onSaveAllPicks: (List<TicketPick>) -> Unit,
     onSaveSystemPools: (List<List<Int>>, Boolean) -> Unit,
     onOpenCustom: () -> Unit,
-    onRevert: () -> Unit
+    onRevert: () -> Unit,
+    onWatchRewardedAd: () -> Unit,
+    onOpenStore: () -> Unit
 ) {
     val numFmt = remember { NumberFormat.getIntegerInstance(Locale.US) }
     val clipboard = LocalClipboardManager.current
@@ -307,6 +409,14 @@ private fun LuckyPicksScreen(
         PortfolioTab.CLASSIC_MIX -> bundle.balancedPosteriorTop5
         PortfolioTab.WIDE_NET -> bundle.wideWheel8
     }
+    val unlockedActiveList = remember(activeList, selectedTab, entitlement) {
+        activeList.filterIndexed { idx, _ ->
+            entitlement.canUnlockCloudLine(selectedTab.shortTitle, idx)
+        }
+    }
+    val isVipLockedTab = entitlement.isPlayStoreBuild &&
+        !entitlement.canAccessVipProFeatures() &&
+        (selectedTab == PortfolioTab.POWER_HIT || selectedTab == PortfolioTab.WIDE_NET)
 
     val savedSigsForTab = remember(savedTicketsForDraw, selectedTab, bundle) {
         savedTicketsForDraw
@@ -314,10 +424,10 @@ private fun LuckyPicksScreen(
             .map { "${it.mainNumbers.joinToString(",")}|${it.powerball ?: -1}" }
             .toSet()
     }
-    val unsavedCount = remember(activeList, savedSigsForTab) {
-        activeList.count { "${it.mainNumbers.joinToString(",")}|${it.powerball ?: -1}" !in savedSigsForTab }
+    val unsavedCount = remember(unlockedActiveList, savedSigsForTab) {
+        unlockedActiveList.count { "${it.mainNumbers.joinToString(",")}|${it.powerball ?: -1}" !in savedSigsForTab }
     }
-    val allSaved = activeList.isNotEmpty() && unsavedCount == 0
+    val allSaved = unlockedActiveList.isNotEmpty() && unsavedCount == 0
     val hasActiveFilters = lockedMain.isNotEmpty() || excludedMain.isNotEmpty() || lockedPb != null
 
     LazyColumn(
@@ -386,6 +496,8 @@ private fun LuckyPicksScreen(
                         ) {
                             val sourceBadge = when {
                                 bundle.isCloudExhaustive && bundle.sourceLabel.contains("#1") -> "100% Cloud #1"
+                                bundle.isCloudExhaustive && entitlement.isPlayStoreBuild && entitlement.effectiveTier() == SubscriptionTier.REWARDED_PASS -> "24h Cloud Pass"
+                                bundle.isCloudExhaustive && entitlement.isPlayStoreBuild && !entitlement.canAccessVipProFeatures() -> "Cloud Preview"
                                 bundle.isCloudExhaustive -> "100% Cloud"
                                 hasActiveFilters -> "Locked Spin"
                                 else -> "Phone Spin"
@@ -438,7 +550,12 @@ private fun LuckyPicksScreen(
                                 Icon(Icons.Default.Lock, contentDescription = null, modifier = Modifier.size(15.dp), tint = GoldAccent)
                             }
                             Spacer(Modifier.width(6.dp))
-                            Text("Spin / Lock Numbers", fontSize = 12.sp, color = GoldAccent, fontWeight = FontWeight.SemiBold)
+                            val spinLabel = if (entitlement.isPlayStoreBuild && !entitlement.hasUnlimitedBasicSpins()) {
+                                "Spin (${entitlement.remainingBasicSpinsToday()}/$FREE_DAILY_SPIN_LIMIT left)"
+                            } else {
+                                "Spin / Lock Numbers"
+                            }
+                            Text(spinLabel, fontSize = 12.sp, color = GoldAccent, fontWeight = FontWeight.SemiBold)
                         }
                         if (hasCustomOverride) {
                             TextButton(onClick = onRevert) {
@@ -508,7 +625,7 @@ private fun LuckyPicksScreen(
                     lineHeight = 16.sp,
                     modifier = Modifier.padding(horizontal = 2.dp)
                 )
-                if (activeList.isNotEmpty()) {
+                if (unlockedActiveList.isNotEmpty() && !isVipLockedTab) {
                     if (allSaved) {
                         OutlinedButton(
                             onClick = {},
@@ -519,19 +636,19 @@ private fun LuckyPicksScreen(
                             Icon(Icons.Default.CheckCircle, contentDescription = null, modifier = Modifier.size(16.dp), tint = EmeraldAccent)
                             Spacer(Modifier.width(6.dp))
                             Text(
-                                text = "All ${activeList.size} ${selectedTab.shortTitle} Picks Saved",
+                                text = "All ${unlockedActiveList.size} Unlocked ${selectedTab.shortTitle} Picks Saved",
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = EmeraldAccent
                             )
                         }
-                    } else {
-                        val bulkLabel = if (unsavedCount == activeList.size) {
-                            "Add All ${activeList.size} ${selectedTab.shortTitle} Picks to My Tickets"
+                    } else if (unlockedActiveList.size > 1) {
+                        val bulkLabel = if (unsavedCount == unlockedActiveList.size) {
+                            "Add All ${unlockedActiveList.size} ${selectedTab.shortTitle} Picks to My Tickets"
                         } else {
                             "Add Remaining $unsavedCount ${selectedTab.shortTitle} Pick(s) to My Tickets"
                         }
-                        val bulkGames = activeList.sumOf {
+                        val bulkGames = unlockedActiveList.sumOf {
                             ticketGamesCount(
                                 game = bundle.game,
                                 mainSize = it.mainNumbers.size,
@@ -544,9 +661,9 @@ private fun LuckyPicksScreen(
                                     pendingHighSpend = Triple(
                                         bulkGames,
                                         formatApproxAud(bundle.game, bulkGames)
-                                    ) { onSaveAllPicks(activeList) }
+                                    ) { onSaveAllPicks(unlockedActiveList) }
                                 } else {
-                                    onSaveAllPicks(activeList)
+                                    onSaveAllPicks(unlockedActiveList)
                                 }
                             },
                             modifier = Modifier.fillMaxWidth(),
@@ -567,7 +684,7 @@ private fun LuckyPicksScreen(
         }
 
         // Ticket Line Cards with 3D Glossy Balls
-        itemsIndexed(activeList) { index, pick ->
+        itemsIndexed(unlockedActiveList) { index, pick ->
             val pickSig = "${pick.mainNumbers.joinToString(",")}|${pick.powerball ?: -1}"
             val isPickSaved = pickSig in savedSigsForTab
             Card(
@@ -647,10 +764,49 @@ private fun LuckyPicksScreen(
             }
         }
 
+        // Lock gate card when tab or additional lines require 24h Video Pass or VIP Pro
+        if (isVipLockedTab) {
+            item {
+                LockedCloudLineCard(
+                    title = "${selectedTab.shortTitle} is a VIP Pro Strategy",
+                    subtitle = "Upgrade to VIP Pro to unlock all ${activeList.size} ${selectedTab.shortTitle} lines plus Varied System 7–12 and Spin & Lock custom numbers.",
+                    isVipOnly = true,
+                    isRewardedAdReady = isRewardedAdReady,
+                    onWatchRewardedAd = onWatchRewardedAd,
+                    onOpenStore = onOpenStore
+                )
+            }
+        } else if (unlockedActiveList.size < activeList.size) {
+            item {
+                LockedCloudLineCard(
+                    title = "Lines 2–${activeList.size} Locked (${selectedTab.shortTitle})",
+                    subtitle = "Watch 1 short video to unlock all 5 Smart Jackpot & Classic Mix lines across all 5 games for 24h, or upgrade to VIP Pro.",
+                    isVipOnly = false,
+                    isRewardedAdReady = isRewardedAdReady,
+                    onWatchRewardedAd = onWatchRewardedAd,
+                    onOpenStore = onOpenStore
+                )
+            }
+        }
+
         // Plain-English System Entry Helper (only shown for lotteries supporting official System entries)
         if (bundle.game.supportsSystemEntries) {
             item {
-                val displayPools = remember(bundle.systemPools, bundle.systemPoolA, bundle.systemPoolB) {
+                if (entitlement.isPlayStoreBuild && !entitlement.canAccessVipProFeatures()) {
+                    LockedCloudLineCard(
+                        title = "System Ticket Helper (Varied System 7–12)",
+                        subtitle = if (bundle.game == GameType.POWERBALL) {
+                            "VIP Pro unlocks Varied System 7–12 and PowerHit Systems (+PH) with live AUD cost estimates."
+                        } else {
+                            "VIP Pro unlocks Varied System 7–12 wheels with live AUD cost estimates."
+                        },
+                        isVipOnly = true,
+                        isRewardedAdReady = isRewardedAdReady,
+                        onWatchRewardedAd = onWatchRewardedAd,
+                        onOpenStore = onOpenStore
+                    )
+                } else {
+                    val displayPools = remember(bundle.systemPools, bundle.systemPoolA, bundle.systemPoolB) {
                     if (bundle.systemPools.isNotEmpty()) {
                         bundle.systemPools.entries.sortedBy { it.key }.map { it.value }
                     } else {
@@ -775,6 +931,7 @@ private fun LuckyPicksScreen(
                             }
                         }
                     }
+                }
                 }
             }
         }
@@ -1416,7 +1573,9 @@ private fun HotAndRareStatsScreen(
 private fun AutoUpdateScreen(
     state: LottoUiState,
     onSyncNow: () -> Unit,
-    onToggleRotation: (Boolean) -> Unit
+    onToggleRotation: (Boolean) -> Unit,
+    onOpenStore: () -> Unit,
+    onOpenPrivacyPolicy: () -> Unit
 ) {
     LazyColumn(
         contentPadding = PaddingValues(14.dp),
@@ -1495,6 +1654,58 @@ private fun AutoUpdateScreen(
             }
         }
 
+        if (state.entitlement.isPlayStoreBuild) {
+            item {
+                val tier = state.entitlement.effectiveTier()
+                val tierStatus = when (tier) {
+                    SubscriptionTier.VIP_PRO -> "VIP Pro Active (All Strategies & 0 Ads)"
+                    SubscriptionTier.REWARDED_PASS -> {
+                        val rem = if (state.entitlement.isRewardedPassActive()) {
+                            formatRemainingPassTime(state.entitlement.rewardedPassExpiresAtMs)
+                        } else {
+                            "Active Preview"
+                        }
+                        "24-Hour Cloud Pass ($rem)"
+                    }
+                    SubscriptionTier.AD_FREE_LITE -> "Ad-Free Lite Active (Unlimited Spins, 0 Banners)"
+                    SubscriptionTier.FREE -> "Free Explorer (${state.entitlement.remainingBasicSpinsToday()}/$FREE_DAILY_SPIN_LIMIT spins left today)"
+                }
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = CardSlate),
+                    border = BorderStroke(1.dp, GoldAccent.copy(alpha = 0.45f))
+                ) {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Membership & Legal", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = GoldAccent)
+                        Text(
+                            text = "Plan: $tierStatus",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = EmeraldAccent
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Button(
+                                onClick = onOpenStore,
+                                modifier = Modifier.weight(1f),
+                                colors = ButtonDefaults.buttonColors(containerColor = GoldAccent)
+                            ) {
+                                Text("Upgrade / Restore", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF1C1917))
+                            }
+                            OutlinedButton(
+                                onClick = onOpenPrivacyPolicy,
+                                modifier = Modifier.weight(1f),
+                                border = BorderStroke(1.dp, EmeraldAccent.copy(alpha = 0.55f))
+                            ) {
+                                Text("Privacy Policy", fontSize = 12.sp, color = EmeraldAccent)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         item {
             Card(
                 colors = CardDefaults.cardColors(containerColor = CardSlate),
@@ -1527,14 +1738,17 @@ private fun SpinAndLockNumbersDialog(
     initialLockedMain: Set<Int>,
     initialExcludedMain: Set<Int>,
     initialLockedPb: Int?,
+    entitlement: EntitlementState,
+    onOpenStore: () -> Unit,
     onStrengthChange: (Float) -> Unit,
     onSpin: (Set<Int>, Set<Int>, Int?) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val canLockCustom = entitlement.canAccessVipProFeatures()
     var strength by remember(game) { mutableStateOf(initialStrength) }
-    var lockedMain by remember(game) { mutableStateOf(initialLockedMain) }
-    var excludedMain by remember(game) { mutableStateOf(initialExcludedMain) }
-    var lockedPb by remember(game) { mutableStateOf(initialLockedPb) }
+    var lockedMain by remember(game) { mutableStateOf(if (canLockCustom) initialLockedMain else emptySet()) }
+    var excludedMain by remember(game) { mutableStateOf(if (canLockCustom) initialExcludedMain else emptySet()) }
+    var lockedPb by remember(game) { mutableStateOf(if (canLockCustom) initialLockedPb else null) }
     var editExcludeMode by remember(game) { mutableStateOf(false) }
 
     val maxLocks = minOf(4, game.mainCount - 2)
@@ -1579,6 +1793,35 @@ private fun SpinAndLockNumbersDialog(
                     Text("Classic Mix", fontSize = 11.sp, color = TextSecondary)
                     Text("Balanced", fontSize = 11.sp, color = EmeraldAccent)
                     Text("Max Rare 32+", fontSize = 11.sp, color = GoldAccent)
+                }
+
+                if (!canLockCustom) {
+                    Surface(
+                        color = Color(0xFF1F1B10),
+                        shape = RoundedCornerShape(10.dp),
+                        border = BorderStroke(1.dp, GoldAccent.copy(alpha = 0.45f))
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 10.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = "Lock & Exclude are VIP Pro tools. Basic spin is ready below!",
+                                fontSize = 11.sp,
+                                color = GoldAccent,
+                                modifier = Modifier.weight(1f)
+                            )
+                            TextButton(
+                                onClick = onOpenStore,
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                            ) {
+                                Text("VIP Pro", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = GoldAccent)
+                            }
+                        }
+                    }
                 }
 
                 Row(
@@ -1645,7 +1888,9 @@ private fun SpinAndLockNumbersDialog(
                                         .background(bg)
                                         .border(1.dp, border, RoundedCornerShape(7.dp))
                                         .clickable {
-                                            if (editExcludeMode) {
+                                            if (!canLockCustom) {
+                                                onOpenStore()
+                                            } else if (editExcludeMode) {
                                                 lockedMain = lockedMain - b
                                                 excludedMain = if (isExcluded) excludedMain - b
                                                 else if (excludedMain.size < 10) excludedMain + b else excludedMain
@@ -1693,7 +1938,10 @@ private fun SpinAndLockNumbersDialog(
                         for (pb in 1..game.pbMax) {
                             FilterChip(
                                 selected = lockedPb == pb,
-                                onClick = { lockedPb = if (lockedPb == pb) null else pb },
+                                onClick = {
+                                    if (!canLockCustom) onOpenStore()
+                                    else lockedPb = if (lockedPb == pb) null else pb
+                                },
                                 label = { Text("P$pb", fontSize = 11.sp) }
                             )
                         }
@@ -1702,11 +1950,24 @@ private fun SpinAndLockNumbersDialog(
             }
         },
         confirmButton = {
+            val spinAllowed = entitlement.canGenerateBasicSpin()
             Button(
-                onClick = { onSpin(lockedMain, excludedMain, lockedPb) },
-                colors = ButtonDefaults.buttonColors(containerColor = EmeraldAccent)
+                onClick = {
+                    if (spinAllowed) onSpin(lockedMain, excludedMain, lockedPb)
+                    else onOpenStore()
+                },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (spinAllowed) EmeraldAccent else GoldAccent
+                )
             ) {
-                Text("Spin Now", fontWeight = FontWeight.Bold, color = Color(0xFF052E16))
+                val btnText = if (!spinAllowed) {
+                    "Daily Limit Used — Upgrade"
+                } else if (entitlement.isPlayStoreBuild && !entitlement.hasUnlimitedBasicSpins()) {
+                    "Spin Now (${entitlement.remainingBasicSpinsToday()}/$FREE_DAILY_SPIN_LIMIT)"
+                } else {
+                    "Spin Now"
+                }
+                Text(btnText, fontWeight = FontWeight.Bold, color = Color(0xFF052E16))
             }
         },
         dismissButton = {
