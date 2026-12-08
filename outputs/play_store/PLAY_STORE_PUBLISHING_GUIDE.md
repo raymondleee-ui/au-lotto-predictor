@@ -3,12 +3,12 @@
 ## 1. Ready-Made Build Artifacts
 | Artifact | Purpose | Path |
 |---|---|---|
-| **Play Store Signed App Bundle (.aab)** | Upload directly to Google Play Console (Internal/Closed Testing or Production) | `outputs/play_store/AU_Lotto_Lucky_Picks_v2.3.0.aab` |
-| **Play Store Preview APK (.apk)** | Side-load on your Android phone to preview Free / Ads / Billing UI (built with Google official Test AdMob IDs) | `outputs/play_store/AU_Lotto_Lucky_Picks_PlayStore_Preview_v2.3.0.apk` |
+| **Play Store Signed App Bundle (.aab)** | Upload directly to Google Play Console (Internal/Closed Testing or Production) — **built with live AdMob IDs** | `outputs/play_store/AU_Lotto_Lucky_Picks_v2.3.0.aab` |
+| **Play Store Preview APK (.apk)** | Side-load on your Android phone to preview Free / Ads / Billing UI (**built with live AdMob IDs** — do not tap live ads on personal devices) | `outputs/play_store/AU_Lotto_Lucky_Picks_PlayStore_Preview_v2.3.0.apk` |
 | **Personal Unlocked APK (.apk)** | Your private 100% unlocked ad-free build (synced to private Google Drive) | `outputs/AU_Lotto_Predictor_v2.0.apk` |
 | **Play Store High-Res Icon (512×512)** | Upload under Store Listing -> App icon | `outputs/play_store/play_store_icon_512x512.png` |
 | **Play Store Feature Graphic (1024×500)** | Upload under Store Listing -> Feature graphic | `outputs/play_store/feature_graphic_1024x500.png` |
-| **Privacy Policy HTML** | Publish via GitHub Pages (`/docs`) at `https://raymondleee-ui.github.io/au-lotto-predictor/privacy-policy.html` | `docs/privacy-policy.html` |
+| **Privacy Policy HTML & app-ads.txt** | Publish via GitHub Pages (`/docs`) at `https://raymondleee-ui.github.io/au-lotto-predictor/privacy-policy.html` (`docs/app-ads.txt` also published) | `docs/privacy-policy.html` |
 
 ---
 
@@ -25,25 +25,25 @@
 - **VIP Pro (`vip_monthly` `$2.99/mo`, `vip_yearly` `$19.99/yr` AUD):**
   - 100% Ad-Free + permanent `100% Cloud Scan` + `PowerHit (PH)` + `Wide Net (8)` + `Varied System 7–12 & PowerHit Systems` + `Spin & Lock Lucky Numbers`.
 
-> **Test Mode Preview Built In:** While Play Store preview uses Google's official Test AdMob IDs (`BuildConfig.IS_TEST_ADS == true`), opening **Go Pro / Upgrade** shows a bottom `"Preview Tiers"` strip (`Actual / Free / Lite / 24h / VIP`) so you can inspect every locked/unlocked screen directly on your phone. It automatically disappears as soon as real AdMob IDs are plugged in.
+> **Live AdMob Production Mode (`BuildConfig.IS_TEST_ADS == false`):** `AU_Lotto_Lucky_Picks_v2.3.0.aab` is now compiled with your live AdMob IDs (`ca-app-pub-1377789432365095~4158106855`), so the test-mode `"Preview Tiers"` strip is automatically hidden and live AdMob units are active. Do **not** tap live ads during testing on your own phone; register your Android device as an AdMob Test Device in the AdMob console before clicking any test ads.
 
 ---
 
-## 3. Swapping In Your Live AdMob IDs (Before Production Track)
-The Play Store build currently compiles cleanly with **Google's official Test AdMob IDs** so it won't trigger invalid-traffic bans during testing. Once you create your AdMob account & app:
-1. Open `android_app/keystore.properties` (git-ignored, stays strictly local on your machine) and add these 3 lines:
-   ```properties
-   ADMOB_APP_ID=ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY
-   ADMOB_BANNER_ID=ca-app-pub-XXXXXXXXXXXXXXXX/AAAAAAAAAA
-   ADMOB_REWARDED_ID=ca-app-pub-XXXXXXXXXXXXXXXX/BBBBBBBBBB
-   ```
+## 3. Live AdMob IDs & Future Key Rotation
+Your live AdMob IDs are stored in local `android_app/keystore.properties` (git-ignored, never committed to GitHub) and automatically injected during `playstore` builds:
+- **App ID:** `ca-app-pub-1377789432365095~4158106855`
+- **Banner Unit ID:** `ca-app-pub-1377789432365095/4462514135`
+- **Rewarded Unit ID:** `ca-app-pub-1377789432365095/1587396795`
+- **`docs/app-ads.txt`:** `google.com, pub-1377789432365095, DIRECT, f08c47fec0942fa0`
+
+To rotate IDs or bump versions later:
+1. Update the `ADMOB_*` values in `android_app/keystore.properties` and increment `versionCode` / `versionName` in `android_app/app/build.gradle.kts`.
 2. Rebuild ONLY the Play Store bundle:
    ```powershell
    cd c:\Users\raymo\lotto\android_app
    .\gradlew.bat bundlePlaystoreRelease
    ```
-   *(Bump `versionCode` to `19` / `versionName` to `"2.3.1"` in `android_app/app/build.gradle.kts` first if `18` was already uploaded to Play Console.)*
-3. Copy `android_app\app\build\outputs\bundle\playstoreRelease\app-playstore-release.aab` and upload to Play Console Production.
+3. Copy `android_app\app\build\outputs\bundle\playstoreRelease\app-playstore-release.aab` and upload to Play Console.
 
 ---
 
