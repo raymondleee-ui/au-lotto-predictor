@@ -1,9 +1,9 @@
 {
   "schema_version": 2,
-  "generated_at_utc": "2026-12-20T12:37:04+00:00",
-  "generated_at_sydney": "2026-12-20T23:37:04+11:00",
+  "generated_at_utc": "2026-12-21T10:59:24+00:00",
+  "generated_at_sydney": "2026-12-21T21:59:24+11:00",
   "engine_label": "Cloud Nightly 100% Exhaustive + 5-Model AI",
-  "total_runtime_seconds": 127.82,
+  "total_runtime_seconds": 116.51,
   "games": {
     "powerball": {
       "game_key": "powerball",
@@ -11381,43 +11381,26 @@
     "weekday_windfall": {
       "game_key": "weekday_windfall",
       "game_name": "Weekday Windfall",
-      "target_draw": 4797,
-      "target_date": "2026-12-21",
+      "target_draw": 4798,
+      "target_date": "2026-12-23",
       "latest_draw": {
-        "draw_number": 4796,
-        "draw_date": "2026-12-18",
+        "draw_number": 4797,
+        "draw_date": "2026-12-21",
         "main_numbers": [
-          15,
+          14,
+          18,
           20,
           23,
-          31,
-          36,
-          44
+          32,
+          38
         ],
         "supp_numbers": [
-          13,
-          27
+          7,
+          21
         ],
         "powerball": null
       },
       "recent_draws": [
-        {
-          "draw_number": 4767,
-          "draw_date": "2026-10-12",
-          "main_numbers": [
-            1,
-            10,
-            12,
-            14,
-            37,
-            39
-          ],
-          "supp_numbers": [
-            35,
-            45
-          ],
-          "powerball": null
-        },
         {
           "draw_number": 4768,
           "draw_date": "2026-10-14",
@@ -11910,62 +11893,79 @@
             27
           ],
           "powerball": null
+        },
+        {
+          "draw_number": 4797,
+          "draw_date": "2026-12-21",
+          "main_numbers": [
+            14,
+            18,
+            20,
+            23,
+            32,
+            38
+          ],
+          "supp_numbers": [
+            7,
+            21
+          ],
+          "powerball": null
         }
       ],
       "total_combinations_evaluated": 8145060,
       "full_tickets_evaluated": 8145060,
-      "structurally_valid_combinations": 3846569,
-      "sweep_seconds": 0.62,
+      "structurally_valid_combinations": 3860702,
+      "sweep_seconds": 0.57,
       "sum_gate_q15_q85": [
         96,
         180
       ],
       "main_posteriors": [
-        0.132475,
-        0.134453,
-        0.131845,
-        0.132125,
-        0.133402,
-        0.13313,
-        0.134756,
-        0.131234,
-        0.132878,
-        0.132684,
-        0.136752,
-        0.130703,
-        0.133482,
-        0.134556,
-        0.134158,
-        0.133517,
-        0.134226,
-        0.13015,
-        0.132019,
-        0.134756,
-        0.130183,
-        0.135203,
-        0.133269,
-        0.135501,
-        0.133809,
-        0.1363,
-        0.133678,
-        0.132639,
-        0.13404,
-        0.133049,
-        0.133982,
-        0.131797,
-        0.131939,
-        0.132006,
-        0.134539,
-        0.136494,
-        0.134241,
-        0.132073,
-        0.132685,
-        0.132124,
-        0.13375,
-        0.134202,
-        0.133976,
-        0.132991,
-        0.13223
+        0.132931,
+        0.134113,
+        0.132489,
+        0.132861,
+        0.133538,
+        0.133302,
+        0.134362,
+        0.13221,
+        0.13317,
+        0.133008,
+        0.135598,
+        0.131706,
+        0.133391,
+        0.134011,
+        0.133614,
+        0.133234,
+        0.133876,
+        0.131257,
+        0.132619,
+        0.133771,
+        0.131562,
+        0.134497,
+        0.132708,
+        0.134784,
+        0.133797,
+        0.135051,
+        0.133698,
+        0.133152,
+        0.133805,
+        0.133234,
+        0.133355,
+        0.132228,
+        0.13252,
+        0.132522,
+        0.13395,
+        0.134912,
+        0.133884,
+        0.132427,
+        0.132875,
+        0.132774,
+        0.133511,
+        0.134023,
+        0.133767,
+        0.132943,
+        0.132961
       ],
       "pb_posteriors": [],
       "portfolios": {
@@ -12004,47 +12004,47 @@
           },
           {
             "main_numbers": [
-              11,
+              2,
               17,
-              20,
-              22,
+              24,
+              26,
               36,
               43
+            ],
+            "powerball": null,
+            "sum": 148,
+            "span": 41,
+            "odd_count": 2,
+            "crowd_relative_popularity": 0.504,
+            "unshared_ev_index": 1.073
+          },
+          {
+            "main_numbers": [
+              5,
+              22,
+              24,
+              26,
+              35,
+              37
             ],
             "powerball": null,
             "sum": 149,
             "span": 32,
             "odd_count": 3,
-            "crowd_relative_popularity": 0.548,
-            "unshared_ev_index": 1.069
+            "crowd_relative_popularity": 0.504,
+            "unshared_ev_index": 1.073
           },
           {
             "main_numbers": [
-              7,
+              6,
               15,
-              24,
-              26,
-              36,
-              43
-            ],
-            "powerball": null,
-            "sum": 151,
-            "span": 36,
-            "odd_count": 3,
-            "crowd_relative_popularity": 0.548,
-            "unshared_ev_index": 1.069
-          },
-          {
-            "main_numbers": [
-              5,
-              20,
               22,
-              24,
               26,
-              35
+              29,
+              36
             ],
             "powerball": null,
-            "sum": 132,
+            "sum": 134,
             "span": 30,
             "odd_count": 2,
             "crowd_relative_popularity": 0.874,
@@ -12070,67 +12070,67 @@
           },
           {
             "main_numbers": [
+              2,
               11,
+              22,
+              26,
+              35,
+              37
+            ],
+            "powerball": null,
+            "sum": 133,
+            "span": 35,
+            "odd_count": 3,
+            "crowd_relative_popularity": 0.627,
+            "unshared_ev_index": 1.06
+          },
+          {
+            "main_numbers": [
+              11,
+              17,
               20,
               22,
-              35,
               36,
               42
             ],
             "powerball": null,
-            "sum": 166,
+            "sum": 148,
             "span": 31,
             "odd_count": 2,
-            "crowd_relative_popularity": 0.354,
-            "unshared_ev_index": 1.087
-          },
-          {
-            "main_numbers": [
-              2,
-              11,
-              17,
-              22,
-              26,
-              37
-            ],
-            "powerball": null,
-            "sum": 115,
-            "span": 35,
-            "odd_count": 3,
-            "crowd_relative_popularity": 1.089,
-            "unshared_ev_index": 0.981
+            "crowd_relative_popularity": 0.548,
+            "unshared_ev_index": 1.069
           },
           {
             "main_numbers": [
               2,
               11,
               15,
+              25,
               29,
-              36,
-              41
+              36
             ],
             "powerball": null,
-            "sum": 134,
-            "span": 39,
+            "sum": 118,
+            "span": 34,
             "odd_count": 4,
-            "crowd_relative_popularity": 0.627,
-            "unshared_ev_index": 1.06
+            "crowd_relative_popularity": 1.089,
+            "unshared_ev_index": 0.981
           },
           {
             "main_numbers": [
               2,
-              20,
               24,
-              26,
+              27,
               35,
-              43
+              36,
+              42
             ],
             "powerball": null,
-            "sum": 150,
-            "span": 41,
+            "sum": 166,
+            "span": 40,
             "odd_count": 2,
-            "crowd_relative_popularity": 0.504,
-            "unshared_ev_index": 1.073
+            "crowd_relative_popularity": 0.325,
+            "unshared_ev_index": 1.089
           }
         ],
         "wide_wheel_8": [
@@ -12153,112 +12153,112 @@
           {
             "main_numbers": [
               2,
-              22,
+              24,
               35,
               36,
-              41,
+              40,
               43
             ],
             "powerball": null,
-            "sum": 179,
+            "sum": 180,
             "span": 41,
-            "odd_count": 3,
+            "odd_count": 2,
             "crowd_relative_popularity": 0.187,
             "unshared_ev_index": 1.1
           },
           {
             "main_numbers": [
-              2,
+              5,
               15,
-              20,
+              22,
               24,
               26,
+              41
+            ],
+            "powerball": null,
+            "sum": 133,
+            "span": 36,
+            "odd_count": 3,
+            "crowd_relative_popularity": 0.874,
+            "unshared_ev_index": 1.024
+          },
+          {
+            "main_numbers": [
+              2,
+              17,
+              20,
+              22,
+              27,
               29
             ],
             "powerball": null,
-            "sum": 116,
+            "sum": 117,
             "span": 27,
-            "odd_count": 2,
+            "odd_count": 3,
             "crowd_relative_popularity": 1.517,
             "unshared_ev_index": 0.875
           },
           {
             "main_numbers": [
-              5,
-              17,
-              22,
-              24,
-              31,
-              36
-            ],
-            "powerball": null,
-            "sum": 135,
-            "span": 31,
-            "odd_count": 3,
-            "crowd_relative_popularity": 0.874,
-            "unshared_ev_index": 1.024
-          },
-          {
-            "main_numbers": [
-              6,
+              11,
               13,
               22,
               26,
-              29,
-              36
-            ],
-            "powerball": null,
-            "sum": 132,
-            "span": 30,
-            "odd_count": 2,
-            "crowd_relative_popularity": 0.874,
-            "unshared_ev_index": 1.024
-          },
-          {
-            "main_numbers": [
-              11,
-              20,
-              22,
-              24,
               35,
-              37
-            ],
-            "powerball": null,
-            "sum": 149,
-            "span": 26,
-            "odd_count": 3,
-            "crowd_relative_popularity": 0.548,
-            "unshared_ev_index": 1.069
-          },
-          {
-            "main_numbers": [
-              7,
-              17,
-              20,
-              26,
-              36,
               43
             ],
             "powerball": null,
-            "sum": 149,
-            "span": 36,
-            "odd_count": 3,
+            "sum": 150,
+            "span": 32,
+            "odd_count": 4,
             "crowd_relative_popularity": 0.548,
             "unshared_ev_index": 1.069
+          },
+          {
+            "main_numbers": [
+              1,
+              17,
+              24,
+              26,
+              30,
+              36
+            ],
+            "powerball": null,
+            "sum": 134,
+            "span": 35,
+            "odd_count": 2,
+            "crowd_relative_popularity": 0.874,
+            "unshared_ev_index": 1.024
           },
           {
             "main_numbers": [
               11,
               16,
-              22,
+              20,
               26,
               36,
-              39
+              41
             ],
             "powerball": null,
             "sum": 150,
-            "span": 28,
+            "span": 30,
             "odd_count": 2,
+            "crowd_relative_popularity": 0.548,
+            "unshared_ev_index": 1.069
+          },
+          {
+            "main_numbers": [
+              11,
+              15,
+              22,
+              25,
+              36,
+              42
+            ],
+            "powerball": null,
+            "sum": 151,
+            "span": 31,
+            "odd_count": 3,
             "crowd_relative_popularity": 0.548,
             "unshared_ev_index": 1.069
           }
@@ -12283,6 +12283,22 @@
           {
             "main_numbers": [
               11,
+              17,
+              26,
+              35,
+              36,
+              42
+            ],
+            "powerball": null,
+            "sum": 167,
+            "span": 31,
+            "odd_count": 3,
+            "crowd_relative_popularity": 0.354,
+            "unshared_ev_index": 1.087
+          },
+          {
+            "main_numbers": [
+              11,
               14,
               26,
               35,
@@ -12300,62 +12316,14 @@
             "main_numbers": [
               11,
               17,
-              26,
-              35,
-              36,
-              42
-            ],
-            "powerball": null,
-            "sum": 167,
-            "span": 31,
-            "odd_count": 3,
-            "crowd_relative_popularity": 0.354,
-            "unshared_ev_index": 1.087
-          },
-          {
-            "main_numbers": [
-              11,
-              20,
-              22,
-              35,
-              36,
-              42
-            ],
-            "powerball": null,
-            "sum": 166,
-            "span": 31,
-            "odd_count": 2,
-            "crowd_relative_popularity": 0.354,
-            "unshared_ev_index": 1.087
-          },
-          {
-            "main_numbers": [
-              11,
-              15,
-              26,
+              24,
               36,
               37,
-              41
-            ],
-            "powerball": null,
-            "sum": 166,
-            "span": 30,
-            "odd_count": 4,
-            "crowd_relative_popularity": 0.354,
-            "unshared_ev_index": 1.087
-          },
-          {
-            "main_numbers": [
-              11,
-              20,
-              24,
-              35,
-              36,
-              41
+              42
             ],
             "powerball": null,
             "sum": 167,
-            "span": 30,
+            "span": 31,
             "odd_count": 3,
             "crowd_relative_popularity": 0.354,
             "unshared_ev_index": 1.087
@@ -12412,15 +12380,15 @@
             "main_numbers": [
               11,
               20,
-              26,
+              22,
               35,
               36,
-              39
+              42
             ],
             "powerball": null,
-            "sum": 167,
-            "span": 28,
-            "odd_count": 3,
+            "sum": 166,
+            "span": 31,
+            "odd_count": 2,
             "crowd_relative_popularity": 0.354,
             "unshared_ev_index": 1.087
           },
@@ -12443,18 +12411,34 @@
           {
             "main_numbers": [
               11,
-              17,
+              14,
               24,
               36,
-              37,
+              39,
               42
             ],
             "powerball": null,
-            "sum": 167,
+            "sum": 166,
             "span": 31,
+            "odd_count": 2,
+            "crowd_relative_popularity": 0.316,
+            "unshared_ev_index": 1.09
+          },
+          {
+            "main_numbers": [
+              11,
+              14,
+              22,
+              36,
+              41,
+              43
+            ],
+            "powerball": null,
+            "sum": 167,
+            "span": 32,
             "odd_count": 3,
-            "crowd_relative_popularity": 0.354,
-            "unshared_ev_index": 1.087
+            "crowd_relative_popularity": 0.316,
+            "unshared_ev_index": 1.09
           },
           {
             "main_numbers": [
@@ -12469,22 +12453,6 @@
             "sum": 166,
             "span": 32,
             "odd_count": 4,
-            "crowd_relative_popularity": 0.354,
-            "unshared_ev_index": 1.087
-          },
-          {
-            "main_numbers": [
-              11,
-              16,
-              26,
-              35,
-              36,
-              41
-            ],
-            "powerball": null,
-            "sum": 165,
-            "span": 30,
-            "odd_count": 3,
             "crowd_relative_popularity": 0.354,
             "unshared_ev_index": 1.087
           },
@@ -12507,24 +12475,72 @@
           {
             "main_numbers": [
               11,
-              20,
-              22,
+              15,
+              26,
               36,
               37,
               41
             ],
             "powerball": null,
-            "sum": 167,
+            "sum": 166,
             "span": 30,
-            "odd_count": 3,
+            "odd_count": 4,
             "crowd_relative_popularity": 0.354,
             "unshared_ev_index": 1.087
           },
           {
             "main_numbers": [
-              7,
-              20,
+              2,
+              22,
               26,
+              36,
+              37,
+              43
+            ],
+            "powerball": null,
+            "sum": 166,
+            "span": 41,
+            "odd_count": 2,
+            "crowd_relative_popularity": 0.325,
+            "unshared_ev_index": 1.089
+          },
+          {
+            "main_numbers": [
+              11,
+              15,
+              26,
+              35,
+              37,
+              42
+            ],
+            "powerball": null,
+            "sum": 166,
+            "span": 31,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.316,
+            "unshared_ev_index": 1.09
+          },
+          {
+            "main_numbers": [
+              2,
+              24,
+              26,
+              35,
+              37,
+              42
+            ],
+            "powerball": null,
+            "sum": 166,
+            "span": 40,
+            "odd_count": 2,
+            "crowd_relative_popularity": 0.29,
+            "unshared_ev_index": 1.092
+          },
+          {
+            "main_numbers": [
+              7,
+              22,
+              24,
               35,
               36,
               42
@@ -12535,38 +12551,6 @@
             "odd_count": 2,
             "crowd_relative_popularity": 0.354,
             "unshared_ev_index": 1.087
-          },
-          {
-            "main_numbers": [
-              11,
-              14,
-              22,
-              36,
-              41,
-              43
-            ],
-            "powerball": null,
-            "sum": 167,
-            "span": 32,
-            "odd_count": 3,
-            "crowd_relative_popularity": 0.316,
-            "unshared_ev_index": 1.09
-          },
-          {
-            "main_numbers": [
-              11,
-              15,
-              35,
-              36,
-              41,
-              42
-            ],
-            "powerball": null,
-            "sum": 180,
-            "span": 31,
-            "odd_count": 4,
-            "crowd_relative_popularity": 0.226,
-            "unshared_ev_index": 1.097
           },
           {
             "main_numbers": [
@@ -12603,18 +12587,18 @@
           {
             "main_numbers": [
               11,
-              14,
-              24,
-              26,
+              15,
+              35,
               36,
-              41
+              41,
+              42
             ],
             "powerball": null,
-            "sum": 152,
-            "span": 30,
-            "odd_count": 2,
-            "crowd_relative_popularity": 0.548,
-            "unshared_ev_index": 1.069
+            "sum": 180,
+            "span": 31,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.226,
+            "unshared_ev_index": 1.097
           },
           {
             "main_numbers": [
@@ -12650,19 +12634,35 @@
           },
           {
             "main_numbers": [
-              11,
-              13,
+              2,
               22,
-              26,
+              35,
               36,
+              42,
+              43
+            ],
+            "powerball": null,
+            "sum": 180,
+            "span": 41,
+            "odd_count": 2,
+            "crowd_relative_popularity": 0.207,
+            "unshared_ev_index": 1.098
+          },
+          {
+            "main_numbers": [
+              11,
+              22,
+              32,
+              36,
+              37,
               42
             ],
             "powerball": null,
-            "sum": 150,
+            "sum": 180,
             "span": 31,
             "odd_count": 2,
-            "crowd_relative_popularity": 0.548,
-            "unshared_ev_index": 1.069
+            "crowd_relative_popularity": 0.204,
+            "unshared_ev_index": 1.099
           },
           {
             "main_numbers": [
@@ -12682,38 +12682,6 @@
           },
           {
             "main_numbers": [
-              2,
-              22,
-              35,
-              36,
-              42,
-              43
-            ],
-            "powerball": null,
-            "sum": 180,
-            "span": 41,
-            "odd_count": 2,
-            "crowd_relative_popularity": 0.207,
-            "unshared_ev_index": 1.098
-          },
-          {
-            "main_numbers": [
-              11,
-              15,
-              22,
-              24,
-              36,
-              42
-            ],
-            "powerball": null,
-            "sum": 150,
-            "span": 31,
-            "odd_count": 2,
-            "crowd_relative_popularity": 0.548,
-            "unshared_ev_index": 1.069
-          },
-          {
-            "main_numbers": [
               11,
               13,
               36,
@@ -12731,42 +12699,10 @@
           {
             "main_numbers": [
               11,
-              22,
-              32,
-              36,
+              14,
+              35,
               37,
-              42
-            ],
-            "powerball": null,
-            "sum": 180,
-            "span": 31,
-            "odd_count": 2,
-            "crowd_relative_popularity": 0.204,
-            "unshared_ev_index": 1.099
-          },
-          {
-            "main_numbers": [
-              11,
-              17,
-              22,
-              26,
-              36,
-              37
-            ],
-            "powerball": null,
-            "sum": 149,
-            "span": 26,
-            "odd_count": 3,
-            "crowd_relative_popularity": 0.614,
-            "unshared_ev_index": 1.061
-          },
-          {
-            "main_numbers": [
-              11,
-              15,
-              36,
-              37,
-              39,
+              41,
               42
             ],
             "powerball": null,
@@ -12779,32 +12715,16 @@
           {
             "main_numbers": [
               11,
-              17,
-              20,
-              26,
+              22,
+              33,
               36,
+              37,
               41
             ],
             "powerball": null,
-            "sum": 151,
-            "span": 30,
-            "odd_count": 3,
-            "crowd_relative_popularity": 0.548,
-            "unshared_ev_index": 1.069
-          },
-          {
-            "main_numbers": [
-              11,
-              20,
-              34,
-              36,
-              37,
-              42
-            ],
-            "powerball": null,
             "sum": 180,
-            "span": 31,
-            "odd_count": 2,
+            "span": 30,
+            "odd_count": 4,
             "crowd_relative_popularity": 0.204,
             "unshared_ev_index": 1.099
           },
@@ -12826,48 +12746,112 @@
           },
           {
             "main_numbers": [
-              7,
-              22,
-              24,
-              26,
-              35,
-              36
-            ],
-            "powerball": null,
-            "sum": 150,
-            "span": 29,
-            "odd_count": 2,
-            "crowd_relative_popularity": 0.614,
-            "unshared_ev_index": 1.061
-          },
-          {
-            "main_numbers": [
               11,
-              16,
-              24,
-              26,
+              15,
               36,
-              37
+              37,
+              39,
+              42
             ],
             "powerball": null,
-            "sum": 150,
-            "span": 26,
-            "odd_count": 2,
-            "crowd_relative_popularity": 0.614,
-            "unshared_ev_index": 1.061
+            "sum": 180,
+            "span": 31,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.204,
+            "unshared_ev_index": 1.099
           },
           {
             "main_numbers": [
               11,
               14,
+              34,
+              36,
+              42,
+              43
+            ],
+            "powerball": null,
+            "sum": 180,
+            "span": 32,
+            "odd_count": 2,
+            "crowd_relative_popularity": 0.204,
+            "unshared_ev_index": 1.099
+          },
+          {
+            "main_numbers": [
+              2,
+              24,
+              36,
+              37,
+              39,
+              42
+            ],
+            "powerball": null,
+            "sum": 180,
+            "span": 40,
+            "odd_count": 2,
+            "crowd_relative_popularity": 0.187,
+            "unshared_ev_index": 1.1
+          },
+          {
+            "main_numbers": [
+              11,
+              22,
+              33,
+              35,
+              37,
+              42
+            ],
+            "powerball": null,
+            "sum": 180,
+            "span": 31,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.182,
+            "unshared_ev_index": 1.1
+          },
+          {
+            "main_numbers": [
+              11,
+              20,
+              34,
+              36,
+              37,
+              42
+            ],
+            "powerball": null,
+            "sum": 180,
+            "span": 31,
+            "odd_count": 2,
+            "crowd_relative_popularity": 0.204,
+            "unshared_ev_index": 1.099
+          },
+          {
+            "main_numbers": [
+              7,
+              17,
+              35,
+              36,
+              42,
+              43
+            ],
+            "powerball": null,
+            "sum": 180,
+            "span": 36,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.226,
+            "unshared_ev_index": 1.097
+          },
+          {
+            "main_numbers": [
+              11,
+              13,
               22,
               26,
               36,
-              39
+              42
             ],
             "powerball": null,
-            "sum": 148,
-            "span": 28,
+            "sum": 150,
+            "span": 31,
             "odd_count": 2,
             "crowd_relative_popularity": 0.548,
             "unshared_ev_index": 1.069
@@ -12875,18 +12859,98 @@
           {
             "main_numbers": [
               11,
-              20,
-              33,
+              15,
+              22,
+              24,
               36,
-              37,
+              42
+            ],
+            "powerball": null,
+            "sum": 150,
+            "span": 31,
+            "odd_count": 2,
+            "crowd_relative_popularity": 0.548,
+            "unshared_ev_index": 1.069
+          },
+          {
+            "main_numbers": [
+              11,
+              14,
+              24,
+              26,
+              36,
+              41
+            ],
+            "powerball": null,
+            "sum": 152,
+            "span": 30,
+            "odd_count": 2,
+            "crowd_relative_popularity": 0.548,
+            "unshared_ev_index": 1.069
+          },
+          {
+            "main_numbers": [
+              11,
+              17,
+              24,
+              26,
+              35,
+              37
+            ],
+            "powerball": null,
+            "sum": 150,
+            "span": 26,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.548,
+            "unshared_ev_index": 1.069
+          },
+          {
+            "main_numbers": [
+              11,
+              14,
+              22,
+              26,
+              35,
+              42
+            ],
+            "powerball": null,
+            "sum": 150,
+            "span": 31,
+            "odd_count": 2,
+            "crowd_relative_popularity": 0.548,
+            "unshared_ev_index": 1.069
+          },
+          {
+            "main_numbers": [
+              11,
+              15,
+              20,
+              26,
+              36,
+              42
+            ],
+            "powerball": null,
+            "sum": 150,
+            "span": 31,
+            "odd_count": 2,
+            "crowd_relative_popularity": 0.548,
+            "unshared_ev_index": 1.069
+          },
+          {
+            "main_numbers": [
+              11,
+              13,
+              22,
+              24,
+              36,
               43
             ],
             "powerball": null,
-            "sum": 180,
+            "sum": 149,
             "span": 32,
-            "odd_count": 4,
-            "crowd_relative_popularity": 0.204,
-            "unshared_ev_index": 1.099
+            "odd_count": 3,
+            "crowd_relative_popularity": 0.548,
+            "unshared_ev_index": 1.069
           },
           {
             "main_numbers": [
@@ -12906,70 +12970,6 @@
           },
           {
             "main_numbers": [
-              2,
-              20,
-              36,
-              37,
-              42,
-              43
-            ],
-            "powerball": null,
-            "sum": 180,
-            "span": 41,
-            "odd_count": 2,
-            "crowd_relative_popularity": 0.207,
-            "unshared_ev_index": 1.098
-          },
-          {
-            "main_numbers": [
-              11,
-              15,
-              17,
-              26,
-              36,
-              43
-            ],
-            "powerball": null,
-            "sum": 148,
-            "span": 32,
-            "odd_count": 4,
-            "crowd_relative_popularity": 0.548,
-            "unshared_ev_index": 1.069
-          },
-          {
-            "main_numbers": [
-              11,
-              15,
-              24,
-              26,
-              36,
-              39
-            ],
-            "powerball": null,
-            "sum": 151,
-            "span": 28,
-            "odd_count": 3,
-            "crowd_relative_popularity": 0.548,
-            "unshared_ev_index": 1.069
-          },
-          {
-            "main_numbers": [
-              11,
-              14,
-              35,
-              37,
-              41,
-              42
-            ],
-            "powerball": null,
-            "sum": 180,
-            "span": 31,
-            "odd_count": 4,
-            "crowd_relative_popularity": 0.204,
-            "unshared_ev_index": 1.099
-          },
-          {
-            "main_numbers": [
               7,
               14,
               24,
@@ -12986,43 +12986,27 @@
           },
           {
             "main_numbers": [
-              11,
-              15,
-              35,
-              36,
-              40,
-              43
-            ],
-            "powerball": null,
-            "sum": 180,
-            "span": 32,
-            "odd_count": 4,
-            "crowd_relative_popularity": 0.204,
-            "unshared_ev_index": 1.099
-          },
-          {
-            "main_numbers": [
-              11,
+              5,
               17,
               24,
               26,
-              35,
-              37
+              36,
+              42
             ],
             "powerball": null,
             "sum": 150,
-            "span": 26,
-            "odd_count": 4,
-            "crowd_relative_popularity": 0.548,
-            "unshared_ev_index": 1.069
+            "span": 37,
+            "odd_count": 2,
+            "crowd_relative_popularity": 0.504,
+            "unshared_ev_index": 1.073
           },
           {
             "main_numbers": [
               11,
               14,
               22,
-              26,
-              35,
+              25,
+              36,
               42
             ],
             "powerball": null,
@@ -13035,50 +13019,34 @@
           {
             "main_numbers": [
               11,
-              20,
+              14,
               22,
-              26,
-              35,
-              37
+              24,
+              37,
+              42
             ],
             "powerball": null,
-            "sum": 151,
-            "span": 26,
-            "odd_count": 3,
+            "sum": 150,
+            "span": 31,
+            "odd_count": 2,
             "crowd_relative_popularity": 0.548,
             "unshared_ev_index": 1.069
           },
           {
             "main_numbers": [
               11,
-              13,
-              35,
-              36,
-              41,
-              44
-            ],
-            "powerball": null,
-            "sum": 180,
-            "span": 33,
-            "odd_count": 4,
-            "crowd_relative_popularity": 0.204,
-            "unshared_ev_index": 1.099
-          },
-          {
-            "main_numbers": [
-              7,
+              17,
+              22,
               26,
-              33,
-              35,
               36,
-              43
+              37
             ],
             "powerball": null,
-            "sum": 180,
-            "span": 36,
-            "odd_count": 4,
-            "crowd_relative_popularity": 0.204,
-            "unshared_ev_index": 1.099
+            "sum": 149,
+            "span": 26,
+            "odd_count": 3,
+            "crowd_relative_popularity": 0.614,
+            "unshared_ev_index": 1.061
           },
           {
             "main_numbers": [
@@ -13098,11 +13066,43 @@
           },
           {
             "main_numbers": [
-              11,
+              7,
               17,
-              20,
               22,
+              26,
               36,
+              42
+            ],
+            "powerball": null,
+            "sum": 150,
+            "span": 35,
+            "odd_count": 2,
+            "crowd_relative_popularity": 0.548,
+            "unshared_ev_index": 1.069
+          },
+          {
+            "main_numbers": [
+              11,
+              14,
+              22,
+              26,
+              36,
+              39
+            ],
+            "powerball": null,
+            "sum": 148,
+            "span": 28,
+            "odd_count": 2,
+            "crowd_relative_popularity": 0.548,
+            "unshared_ev_index": 1.069
+          },
+          {
+            "main_numbers": [
+              11,
+              14,
+              22,
+              24,
+              35,
               43
             ],
             "powerball": null,
@@ -13116,14 +13116,14 @@
             "main_numbers": [
               11,
               13,
-              22,
               24,
+              26,
               36,
-              43
+              39
             ],
             "powerball": null,
             "sum": 149,
-            "span": 32,
+            "span": 28,
             "odd_count": 3,
             "crowd_relative_popularity": 0.548,
             "unshared_ev_index": 1.069
@@ -13135,22 +13135,6 @@
               24,
               26,
               29,
-              36
-            ],
-            "powerball": null,
-            "sum": 134,
-            "span": 34,
-            "odd_count": 2,
-            "crowd_relative_popularity": 0.874,
-            "unshared_ev_index": 1.024
-          },
-          {
-            "main_numbers": [
-              2,
-              17,
-              22,
-              26,
-              31,
               36
             ],
             "powerball": null,
@@ -13178,49 +13162,65 @@
           },
           {
             "main_numbers": [
-              11,
-              15,
-              22,
-              24,
-              26,
-              35
-            ],
-            "powerball": null,
-            "sum": 133,
-            "span": 24,
-            "odd_count": 3,
-            "crowd_relative_popularity": 0.952,
-            "unshared_ev_index": 1.01
-          },
-          {
-            "main_numbers": [
-              11,
+              5,
               14,
-              22,
               24,
-              26,
-              37
-            ],
-            "powerball": null,
-            "sum": 134,
-            "span": 26,
-            "odd_count": 2,
-            "crowd_relative_popularity": 0.952,
-            "unshared_ev_index": 1.01
-          },
-          {
-            "main_numbers": [
-              11,
-              14,
-              17,
               26,
               29,
               36
             ],
             "powerball": null,
-            "sum": 133,
+            "sum": 134,
+            "span": 31,
+            "odd_count": 2,
+            "crowd_relative_popularity": 0.874,
+            "unshared_ev_index": 1.024
+          },
+          {
+            "main_numbers": [
+              2,
+              17,
+              22,
+              24,
+              26,
+              43
+            ],
+            "powerball": null,
+            "sum": 134,
+            "span": 41,
+            "odd_count": 2,
+            "crowd_relative_popularity": 0.874,
+            "unshared_ev_index": 1.024
+          },
+          {
+            "main_numbers": [
+              2,
+              15,
+              24,
+              26,
+              31,
+              36
+            ],
+            "powerball": null,
+            "sum": 134,
+            "span": 34,
+            "odd_count": 2,
+            "crowd_relative_popularity": 0.874,
+            "unshared_ev_index": 1.024
+          },
+          {
+            "main_numbers": [
+              11,
+              17,
+              20,
+              24,
+              26,
+              36
+            ],
+            "powerball": null,
+            "sum": 134,
             "span": 25,
-            "odd_count": 3,
+            "odd_count": 2,
             "crowd_relative_popularity": 0.952,
             "unshared_ev_index": 1.01
           }
@@ -13244,22 +13244,6 @@
           },
           {
             "main_numbers": [
-              11,
-              15,
-              22,
-              24,
-              26,
-              36
-            ],
-            "powerball": null,
-            "sum": 134,
-            "span": 25,
-            "odd_count": 2,
-            "crowd_relative_popularity": 0.952,
-            "unshared_ev_index": 1.01
-          },
-          {
-            "main_numbers": [
               2,
               11,
               24,
@@ -13277,24 +13261,8 @@
           {
             "main_numbers": [
               11,
-              20,
+              15,
               22,
-              26,
-              35,
-              36
-            ],
-            "powerball": null,
-            "sum": 150,
-            "span": 25,
-            "odd_count": 2,
-            "crowd_relative_popularity": 0.614,
-            "unshared_ev_index": 1.061
-          },
-          {
-            "main_numbers": [
-              11,
-              17,
-              20,
               24,
               26,
               36
@@ -13324,22 +13292,6 @@
           },
           {
             "main_numbers": [
-              11,
-              17,
-              22,
-              26,
-              36,
-              37
-            ],
-            "powerball": null,
-            "sum": 149,
-            "span": 26,
-            "odd_count": 3,
-            "crowd_relative_popularity": 0.614,
-            "unshared_ev_index": 1.061
-          },
-          {
-            "main_numbers": [
               7,
               11,
               22,
@@ -13353,6 +13305,54 @@
             "odd_count": 3,
             "crowd_relative_popularity": 0.765,
             "unshared_ev_index": 1.041
+          },
+          {
+            "main_numbers": [
+              11,
+              17,
+              24,
+              26,
+              36,
+              37
+            ],
+            "powerball": null,
+            "sum": 151,
+            "span": 26,
+            "odd_count": 3,
+            "crowd_relative_popularity": 0.614,
+            "unshared_ev_index": 1.061
+          },
+          {
+            "main_numbers": [
+              2,
+              11,
+              17,
+              22,
+              24,
+              26
+            ],
+            "powerball": null,
+            "sum": 102,
+            "span": 24,
+            "odd_count": 2,
+            "crowd_relative_popularity": 1.89,
+            "unshared_ev_index": 0.779
+          },
+          {
+            "main_numbers": [
+              11,
+              14,
+              22,
+              24,
+              26,
+              35
+            ],
+            "powerball": null,
+            "sum": 132,
+            "span": 24,
+            "odd_count": 2,
+            "crowd_relative_popularity": 0.952,
+            "unshared_ev_index": 1.01
           },
           {
             "main_numbers": [
@@ -13375,23 +13375,55 @@
               11,
               20,
               22,
-              24,
-              36,
-              37
+              26,
+              35,
+              36
             ],
             "powerball": null,
             "sum": 150,
-            "span": 26,
+            "span": 25,
             "odd_count": 2,
             "crowd_relative_popularity": 0.614,
             "unshared_ev_index": 1.061
           },
           {
             "main_numbers": [
+              2,
               11,
-              14,
+              17,
+              26,
+              36,
+              42
+            ],
+            "powerball": null,
+            "sum": 134,
+            "span": 40,
+            "odd_count": 2,
+            "crowd_relative_popularity": 0.627,
+            "unshared_ev_index": 1.06
+          },
+          {
+            "main_numbers": [
+              7,
+              11,
+              17,
               20,
               26,
+              36
+            ],
+            "powerball": null,
+            "sum": 117,
+            "span": 29,
+            "odd_count": 3,
+            "crowd_relative_popularity": 1.186,
+            "unshared_ev_index": 0.959
+          },
+          {
+            "main_numbers": [
+              11,
+              14,
+              22,
+              24,
               36,
               43
             ],
@@ -13404,58 +13436,10 @@
           },
           {
             "main_numbers": [
-              7,
-              11,
-              17,
-              26,
-              35,
-              36
-            ],
-            "powerball": null,
-            "sum": 132,
-            "span": 29,
-            "odd_count": 4,
-            "crowd_relative_popularity": 0.765,
-            "unshared_ev_index": 1.041
-          },
-          {
-            "main_numbers": [
-              11,
-              14,
-              22,
-              24,
-              26,
-              35
-            ],
-            "powerball": null,
-            "sum": 132,
-            "span": 24,
-            "odd_count": 2,
-            "crowd_relative_popularity": 0.952,
-            "unshared_ev_index": 1.01
-          },
-          {
-            "main_numbers": [
-              11,
-              16,
-              24,
-              26,
-              36,
-              37
-            ],
-            "powerball": null,
-            "sum": 150,
-            "span": 26,
-            "odd_count": 2,
-            "crowd_relative_popularity": 0.614,
-            "unshared_ev_index": 1.061
-          },
-          {
-            "main_numbers": [
               2,
               11,
-              20,
-              26,
+              22,
+              24,
               36,
               37
             ],
@@ -13465,6 +13449,22 @@
             "odd_count": 2,
             "crowd_relative_popularity": 0.703,
             "unshared_ev_index": 1.05
+          },
+          {
+            "main_numbers": [
+              11,
+              14,
+              26,
+              36,
+              37,
+              42
+            ],
+            "powerball": null,
+            "sum": 166,
+            "span": 31,
+            "odd_count": 2,
+            "crowd_relative_popularity": 0.354,
+            "unshared_ev_index": 1.087
           },
           {
             "main_numbers": [
@@ -13484,35 +13484,115 @@
           },
           {
             "main_numbers": [
+              5,
               11,
-              14,
+              17,
+              22,
               26,
-              35,
+              36
+            ],
+            "powerball": null,
+            "sum": 117,
+            "span": 31,
+            "odd_count": 3,
+            "crowd_relative_popularity": 1.089,
+            "unshared_ev_index": 0.981
+          },
+          {
+            "main_numbers": [
+              11,
+              13,
+              22,
+              26,
               36,
               42
             ],
             "powerball": null,
-            "sum": 164,
+            "sum": 150,
             "span": 31,
             "odd_count": 2,
-            "crowd_relative_popularity": 0.354,
-            "unshared_ev_index": 1.087
+            "crowd_relative_popularity": 0.548,
+            "unshared_ev_index": 1.069
+          },
+          {
+            "main_numbers": [
+              7,
+              17,
+              22,
+              24,
+              26,
+              36
+            ],
+            "powerball": null,
+            "sum": 132,
+            "span": 29,
+            "odd_count": 2,
+            "crowd_relative_popularity": 0.952,
+            "unshared_ev_index": 1.01
+          },
+          {
+            "main_numbers": [
+              7,
+              11,
+              14,
+              22,
+              26,
+              37
+            ],
+            "powerball": null,
+            "sum": 117,
+            "span": 30,
+            "odd_count": 3,
+            "crowd_relative_popularity": 1.186,
+            "unshared_ev_index": 0.959
+          },
+          {
+            "main_numbers": [
+              7,
+              11,
+              15,
+              24,
+              26,
+              35
+            ],
+            "powerball": null,
+            "sum": 118,
+            "span": 28,
+            "odd_count": 4,
+            "crowd_relative_popularity": 1.186,
+            "unshared_ev_index": 0.959
+          },
+          {
+            "main_numbers": [
+              7,
+              11,
+              17,
+              22,
+              26,
+              35
+            ],
+            "powerball": null,
+            "sum": 118,
+            "span": 28,
+            "odd_count": 4,
+            "crowd_relative_popularity": 1.186,
+            "unshared_ev_index": 0.959
           },
           {
             "main_numbers": [
               11,
               14,
-              22,
+              17,
               24,
-              36,
-              43
+              26,
+              42
             ],
             "powerball": null,
-            "sum": 150,
-            "span": 32,
+            "sum": 134,
+            "span": 31,
             "odd_count": 2,
-            "crowd_relative_popularity": 0.548,
-            "unshared_ev_index": 1.069
+            "crowd_relative_popularity": 0.952,
+            "unshared_ev_index": 1.01
           },
           {
             "main_numbers": [
@@ -13526,6 +13606,102 @@
             "powerball": null,
             "sum": 100,
             "span": 34,
+            "odd_count": 2,
+            "crowd_relative_popularity": 1.356,
+            "unshared_ev_index": 0.917
+          },
+          {
+            "main_numbers": [
+              11,
+              17,
+              22,
+              24,
+              36,
+              42
+            ],
+            "powerball": null,
+            "sum": 152,
+            "span": 31,
+            "odd_count": 2,
+            "crowd_relative_popularity": 0.548,
+            "unshared_ev_index": 1.069
+          },
+          {
+            "main_numbers": [
+              7,
+              11,
+              15,
+              24,
+              36,
+              42
+            ],
+            "powerball": null,
+            "sum": 135,
+            "span": 35,
+            "odd_count": 3,
+            "crowd_relative_popularity": 0.683,
+            "unshared_ev_index": 1.053
+          },
+          {
+            "main_numbers": [
+              11,
+              14,
+              26,
+              35,
+              36,
+              43
+            ],
+            "powerball": null,
+            "sum": 165,
+            "span": 32,
+            "odd_count": 3,
+            "crowd_relative_popularity": 0.354,
+            "unshared_ev_index": 1.087
+          },
+          {
+            "main_numbers": [
+              11,
+              13,
+              22,
+              24,
+              26,
+              37
+            ],
+            "powerball": null,
+            "sum": 133,
+            "span": 26,
+            "odd_count": 3,
+            "crowd_relative_popularity": 0.952,
+            "unshared_ev_index": 1.01
+          },
+          {
+            "main_numbers": [
+              11,
+              17,
+              25,
+              26,
+              35,
+              36
+            ],
+            "powerball": null,
+            "sum": 150,
+            "span": 25,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.68,
+            "unshared_ev_index": 1.053
+          },
+          {
+            "main_numbers": [
+              2,
+              7,
+              11,
+              14,
+              26,
+              42
+            ],
+            "powerball": null,
+            "sum": 102,
+            "span": 40,
             "odd_count": 2,
             "crowd_relative_popularity": 1.356,
             "unshared_ev_index": 0.917
@@ -13548,115 +13724,35 @@
           },
           {
             "main_numbers": [
-              2,
+              7,
               11,
-              17,
-              26,
+              14,
+              22,
               36,
               42
-            ],
-            "powerball": null,
-            "sum": 134,
-            "span": 40,
-            "odd_count": 2,
-            "crowd_relative_popularity": 0.627,
-            "unshared_ev_index": 1.06
-          },
-          {
-            "main_numbers": [
-              7,
-              17,
-              22,
-              24,
-              26,
-              36
             ],
             "powerball": null,
             "sum": 132,
-            "span": 29,
+            "span": 35,
             "odd_count": 2,
-            "crowd_relative_popularity": 0.952,
-            "unshared_ev_index": 1.01
+            "crowd_relative_popularity": 0.683,
+            "unshared_ev_index": 1.053
           },
           {
             "main_numbers": [
-              7,
+              5,
               11,
               16,
-              20,
+              24,
               26,
               36
             ],
             "powerball": null,
-            "sum": 116,
-            "span": 29,
-            "odd_count": 2,
-            "crowd_relative_popularity": 1.186,
-            "unshared_ev_index": 0.959
-          },
-          {
-            "main_numbers": [
-              11,
-              13,
-              22,
-              26,
-              36,
-              42
-            ],
-            "powerball": null,
-            "sum": 150,
+            "sum": 118,
             "span": 31,
             "odd_count": 2,
-            "crowd_relative_popularity": 0.548,
-            "unshared_ev_index": 1.069
-          },
-          {
-            "main_numbers": [
-              2,
-              11,
-              17,
-              22,
-              24,
-              26
-            ],
-            "powerball": null,
-            "sum": 102,
-            "span": 24,
-            "odd_count": 2,
-            "crowd_relative_popularity": 1.89,
-            "unshared_ev_index": 0.779
-          },
-          {
-            "main_numbers": [
-              11,
-              15,
-              26,
-              35,
-              36,
-              43
-            ],
-            "powerball": null,
-            "sum": 166,
-            "span": 32,
-            "odd_count": 4,
-            "crowd_relative_popularity": 0.354,
-            "unshared_ev_index": 1.087
-          },
-          {
-            "main_numbers": [
-              7,
-              20,
-              24,
-              26,
-              35,
-              36
-            ],
-            "powerball": null,
-            "sum": 148,
-            "span": 29,
-            "odd_count": 2,
-            "crowd_relative_popularity": 0.614,
-            "unshared_ev_index": 1.061
+            "crowd_relative_popularity": 1.089,
+            "unshared_ev_index": 0.981
           },
           {
             "main_numbers": [
@@ -13676,355 +13772,99 @@
           },
           {
             "main_numbers": [
-              11,
-              14,
-              20,
-              24,
-              26,
-              37
-            ],
-            "powerball": null,
-            "sum": 132,
-            "span": 26,
-            "odd_count": 2,
-            "crowd_relative_popularity": 0.952,
-            "unshared_ev_index": 1.01
-          },
-          {
-            "main_numbers": [
-              11,
-              14,
-              17,
-              26,
-              31,
-              36
-            ],
-            "powerball": null,
-            "sum": 135,
-            "span": 25,
-            "odd_count": 3,
-            "crowd_relative_popularity": 0.952,
-            "unshared_ev_index": 1.01
-          },
-          {
-            "main_numbers": [
-              11,
-              14,
-              20,
-              24,
-              29,
-              36
-            ],
-            "powerball": null,
-            "sum": 134,
-            "span": 25,
-            "odd_count": 2,
-            "crowd_relative_popularity": 0.952,
-            "unshared_ev_index": 1.01
-          },
-          {
-            "main_numbers": [
-              11,
-              14,
-              26,
-              36,
-              37,
-              41
-            ],
-            "powerball": null,
-            "sum": 165,
-            "span": 30,
-            "odd_count": 3,
-            "crowd_relative_popularity": 0.354,
-            "unshared_ev_index": 1.087
-          },
-          {
-            "main_numbers": [
               7,
               11,
-              15,
-              24,
+              13,
+              25,
               26,
-              35
+              36
             ],
             "powerball": null,
             "sum": 118,
-            "span": 28,
+            "span": 29,
             "odd_count": 4,
-            "crowd_relative_popularity": 1.186,
-            "unshared_ev_index": 0.959
+            "crowd_relative_popularity": 1.328,
+            "unshared_ev_index": 0.924
           },
           {
             "main_numbers": [
               11,
-              20,
-              24,
+              15,
+              26,
               35,
               36,
               42
             ],
             "powerball": null,
-            "sum": 168,
+            "sum": 165,
             "span": 31,
-            "odd_count": 2,
+            "odd_count": 3,
             "crowd_relative_popularity": 0.354,
             "unshared_ev_index": 1.087
           },
           {
             "main_numbers": [
+              2,
               11,
-              17,
-              22,
-              24,
+              20,
+              26,
               36,
-              42
+              37
             ],
             "powerball": null,
-            "sum": 152,
-            "span": 31,
+            "sum": 132,
+            "span": 35,
             "odd_count": 2,
-            "crowd_relative_popularity": 0.548,
-            "unshared_ev_index": 1.069
+            "crowd_relative_popularity": 0.703,
+            "unshared_ev_index": 1.05
           },
           {
             "main_numbers": [
               11,
-              15,
-              17,
-              26,
+              14,
+              24,
               29,
+              35,
               36
             ],
             "powerball": null,
-            "sum": 134,
+            "sum": 149,
             "span": 25,
-            "odd_count": 4,
-            "crowd_relative_popularity": 0.952,
-            "unshared_ev_index": 1.01
+            "odd_count": 3,
+            "crowd_relative_popularity": 0.614,
+            "unshared_ev_index": 1.061
           },
           {
             "main_numbers": [
               2,
               11,
               22,
-              24,
-              36,
-              41
+              26,
+              35,
+              37
             ],
             "powerball": null,
-            "sum": 136,
-            "span": 39,
-            "odd_count": 2,
+            "sum": 133,
+            "span": 35,
+            "odd_count": 3,
             "crowd_relative_popularity": 0.627,
             "unshared_ev_index": 1.06
           },
           {
             "main_numbers": [
-              2,
               11,
-              15,
-              26,
-              27,
-              36
-            ],
-            "powerball": null,
-            "sum": 117,
-            "span": 34,
-            "odd_count": 3,
-            "crowd_relative_popularity": 1.22,
-            "unshared_ev_index": 0.951
-          },
-          {
-            "main_numbers": [
-              7,
-              11,
-              14,
+              16,
               22,
               26,
+              36,
               37
             ],
             "powerball": null,
-            "sum": 117,
-            "span": 30,
-            "odd_count": 3,
-            "crowd_relative_popularity": 1.186,
-            "unshared_ev_index": 0.959
-          },
-          {
-            "main_numbers": [
-              7,
-              11,
-              15,
-              24,
-              36,
-              42
-            ],
-            "powerball": null,
-            "sum": 135,
-            "span": 35,
-            "odd_count": 3,
-            "crowd_relative_popularity": 0.683,
-            "unshared_ev_index": 1.053
-          },
-          {
-            "main_numbers": [
-              2,
-              11,
-              14,
-              24,
-              31,
-              36
-            ],
-            "powerball": null,
-            "sum": 118,
-            "span": 34,
+            "sum": 148,
+            "span": 26,
             "odd_count": 2,
-            "crowd_relative_popularity": 1.089,
-            "unshared_ev_index": 0.981
-          },
-          {
-            "main_numbers": [
-              11,
-              17,
-              24,
-              35,
-              36,
-              43
-            ],
-            "powerball": null,
-            "sum": 166,
-            "span": 32,
-            "odd_count": 4,
-            "crowd_relative_popularity": 0.354,
-            "unshared_ev_index": 1.087
-          },
-          {
-            "main_numbers": [
-              11,
-              14,
-              24,
-              36,
-              37,
-              42
-            ],
-            "powerball": null,
-            "sum": 164,
-            "span": 31,
-            "odd_count": 2,
-            "crowd_relative_popularity": 0.354,
-            "unshared_ev_index": 1.087
-          },
-          {
-            "main_numbers": [
-              2,
-              11,
-              15,
-              20,
-              24,
-              26
-            ],
-            "powerball": null,
-            "sum": 98,
-            "span": 24,
-            "odd_count": 2,
-            "crowd_relative_popularity": 1.89,
-            "unshared_ev_index": 0.779
-          },
-          {
-            "main_numbers": [
-              11,
-              16,
-              26,
-              35,
-              36,
-              41
-            ],
-            "powerball": null,
-            "sum": 165,
-            "span": 30,
-            "odd_count": 3,
-            "crowd_relative_popularity": 0.354,
-            "unshared_ev_index": 1.087
-          },
-          {
-            "main_numbers": [
-              7,
-              22,
-              26,
-              35,
-              36,
-              42
-            ],
-            "powerball": null,
-            "sum": 168,
-            "span": 35,
-            "odd_count": 2,
-            "crowd_relative_popularity": 0.354,
-            "unshared_ev_index": 1.087
-          },
-          {
-            "main_numbers": [
-              11,
-              13,
-              26,
-              36,
-              37,
-              43
-            ],
-            "powerball": null,
-            "sum": 166,
-            "span": 32,
-            "odd_count": 4,
-            "crowd_relative_popularity": 0.354,
-            "unshared_ev_index": 1.087
-          },
-          {
-            "main_numbers": [
-              11,
-              15,
-              24,
-              36,
-              37,
-              43
-            ],
-            "powerball": null,
-            "sum": 166,
-            "span": 32,
-            "odd_count": 4,
-            "crowd_relative_popularity": 0.354,
-            "unshared_ev_index": 1.087
-          },
-          {
-            "main_numbers": [
-              11,
-              17,
-              24,
-              36,
-              37,
-              41
-            ],
-            "powerball": null,
-            "sum": 166,
-            "span": 30,
-            "odd_count": 4,
-            "crowd_relative_popularity": 0.354,
-            "unshared_ev_index": 1.087
-          },
-          {
-            "main_numbers": [
-              11,
-              14,
-              22,
-              36,
-              41,
-              42
-            ],
-            "powerball": null,
-            "sum": 166,
-            "span": 31,
-            "odd_count": 2,
-            "crowd_relative_popularity": 0.354,
-            "unshared_ev_index": 1.087
+            "crowd_relative_popularity": 0.614,
+            "unshared_ev_index": 1.061
           },
           {
             "main_numbers": [
@@ -14044,51 +13884,67 @@
           },
           {
             "main_numbers": [
-              2,
               11,
-              14,
-              23,
+              17,
               24,
-              26
-            ],
-            "powerball": null,
-            "sum": 100,
-            "span": 24,
-            "odd_count": 2,
-            "crowd_relative_popularity": 2.116,
-            "unshared_ev_index": 0.724
-          },
-          {
-            "main_numbers": [
-              2,
-              24,
-              26,
-              36,
-              37,
-              41
-            ],
-            "powerball": null,
-            "sum": 166,
-            "span": 39,
-            "odd_count": 2,
-            "crowd_relative_popularity": 0.325,
-            "unshared_ev_index": 1.089
-          },
-          {
-            "main_numbers": [
-              2,
-              22,
-              26,
               35,
               36,
               43
             ],
             "powerball": null,
-            "sum": 164,
-            "span": 41,
+            "sum": 166,
+            "span": 32,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.354,
+            "unshared_ev_index": 1.087
+          },
+          {
+            "main_numbers": [
+              11,
+              20,
+              24,
+              35,
+              36,
+              42
+            ],
+            "powerball": null,
+            "sum": 168,
+            "span": 31,
             "odd_count": 2,
-            "crowd_relative_popularity": 0.325,
-            "unshared_ev_index": 1.089
+            "crowd_relative_popularity": 0.354,
+            "unshared_ev_index": 1.087
+          },
+          {
+            "main_numbers": [
+              2,
+              11,
+              14,
+              22,
+              24,
+              29
+            ],
+            "powerball": null,
+            "sum": 102,
+            "span": 27,
+            "odd_count": 2,
+            "crowd_relative_popularity": 1.89,
+            "unshared_ev_index": 0.779
+          },
+          {
+            "main_numbers": [
+              5,
+              11,
+              14,
+              20,
+              24,
+              26
+            ],
+            "powerball": null,
+            "sum": 100,
+            "span": 21,
+            "odd_count": 2,
+            "crowd_relative_popularity": 1.89,
+            "unshared_ev_index": 0.779
           },
           {
             "main_numbers": [
@@ -14108,49 +13964,17 @@
           },
           {
             "main_numbers": [
-              5,
-              11,
-              17,
-              20,
-              22,
-              26
-            ],
-            "powerball": null,
-            "sum": 101,
-            "span": 21,
-            "odd_count": 3,
-            "crowd_relative_popularity": 1.89,
-            "unshared_ev_index": 0.779
-          },
-          {
-            "main_numbers": [
-              5,
               11,
               13,
-              22,
-              24,
-              26
-            ],
-            "powerball": null,
-            "sum": 101,
-            "span": 21,
-            "odd_count": 3,
-            "crowd_relative_popularity": 1.89,
-            "unshared_ev_index": 0.779
-          },
-          {
-            "main_numbers": [
-              11,
-              14,
-              24,
-              35,
+              26,
               36,
-              44
+              37,
+              43
             ],
             "powerball": null,
-            "sum": 164,
-            "span": 33,
-            "odd_count": 2,
+            "sum": 166,
+            "span": 32,
+            "odd_count": 4,
             "crowd_relative_popularity": 0.354,
             "unshared_ev_index": 1.087
           },
@@ -14158,17 +13982,113 @@
             "main_numbers": [
               11,
               14,
-              15,
-              22,
-              26,
-              31
+              24,
+              36,
+              41,
+              42
             ],
             "powerball": null,
-            "sum": 119,
+            "sum": 168,
+            "span": 31,
+            "odd_count": 2,
+            "crowd_relative_popularity": 0.354,
+            "unshared_ev_index": 1.087
+          },
+          {
+            "main_numbers": [
+              11,
+              15,
+              24,
+              36,
+              37,
+              43
+            ],
+            "powerball": null,
+            "sum": 166,
+            "span": 32,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.354,
+            "unshared_ev_index": 1.087
+          },
+          {
+            "main_numbers": [
+              7,
+              22,
+              26,
+              35,
+              36,
+              42
+            ],
+            "powerball": null,
+            "sum": 168,
+            "span": 35,
+            "odd_count": 2,
+            "crowd_relative_popularity": 0.354,
+            "unshared_ev_index": 1.087
+          },
+          {
+            "main_numbers": [
+              11,
+              17,
+              22,
+              36,
+              37,
+              43
+            ],
+            "powerball": null,
+            "sum": 166,
+            "span": 32,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.354,
+            "unshared_ev_index": 1.087
+          },
+          {
+            "main_numbers": [
+              7,
+              11,
+              14,
+              17,
+              26,
+              27
+            ],
+            "powerball": null,
+            "sum": 102,
             "span": 20,
-            "odd_count": 3,
-            "crowd_relative_popularity": 1.85,
-            "unshared_ev_index": 0.789
+            "odd_count": 4,
+            "crowd_relative_popularity": 2.304,
+            "unshared_ev_index": 0.682
+          },
+          {
+            "main_numbers": [
+              11,
+              16,
+              24,
+              36,
+              37,
+              42
+            ],
+            "powerball": null,
+            "sum": 166,
+            "span": 31,
+            "odd_count": 2,
+            "crowd_relative_popularity": 0.354,
+            "unshared_ev_index": 1.087
+          },
+          {
+            "main_numbers": [
+              11,
+              20,
+              22,
+              36,
+              37,
+              42
+            ],
+            "powerball": null,
+            "sum": 168,
+            "span": 31,
+            "odd_count": 2,
+            "crowd_relative_popularity": 0.354,
+            "unshared_ev_index": 1.087
           },
           {
             "main_numbers": [
@@ -14185,938 +14105,1018 @@
             "odd_count": 4,
             "crowd_relative_popularity": 2.304,
             "unshared_ev_index": 0.682
+          },
+          {
+            "main_numbers": [
+              7,
+              11,
+              14,
+              17,
+              24,
+              29
+            ],
+            "powerball": null,
+            "sum": 102,
+            "span": 22,
+            "odd_count": 4,
+            "crowd_relative_popularity": 2.058,
+            "unshared_ev_index": 0.738
+          },
+          {
+            "main_numbers": [
+              2,
+              11,
+              13,
+              24,
+              26,
+              27
+            ],
+            "powerball": null,
+            "sum": 103,
+            "span": 25,
+            "odd_count": 3,
+            "crowd_relative_popularity": 2.116,
+            "unshared_ev_index": 0.724
+          },
+          {
+            "main_numbers": [
+              2,
+              11,
+              15,
+              20,
+              24,
+              26
+            ],
+            "powerball": null,
+            "sum": 98,
+            "span": 24,
+            "odd_count": 2,
+            "crowd_relative_popularity": 1.89,
+            "unshared_ev_index": 0.779
+          },
+          {
+            "main_numbers": [
+              2,
+              11,
+              15,
+              22,
+              24,
+              27
+            ],
+            "powerball": null,
+            "sum": 101,
+            "span": 25,
+            "odd_count": 3,
+            "crowd_relative_popularity": 1.89,
+            "unshared_ev_index": 0.779
+          },
+          {
+            "main_numbers": [
+              2,
+              24,
+              26,
+              36,
+              37,
+              41
+            ],
+            "powerball": null,
+            "sum": 166,
+            "span": 39,
+            "odd_count": 2,
+            "crowd_relative_popularity": 0.325,
+            "unshared_ev_index": 1.089
           }
         ],
         "powerhit_top5": [],
         "system_pool_a": [
           2,
-          13,
-          15,
+          14,
+          17,
           26,
-          32,
+          33,
           35,
-          37
+          42
         ],
         "system_pool_b": [
-          6,
-          14,
+          1,
           16,
-          21,
-          33,
+          19,
+          22,
+          32,
+          34,
           36,
-          39,
-          43
+          41
         ],
         "system_pools": {
           "7": [
             2,
-            13,
-            15,
+            14,
+            17,
             26,
-            32,
+            33,
             35,
-            37
+            42
           ],
           "8": [
-            6,
-            14,
+            1,
             16,
-            21,
-            33,
+            19,
+            22,
+            32,
+            34,
             36,
-            39,
-            43
+            41
           ],
           "9": [
-            1,
-            5,
-            17,
+            4,
+            7,
+            13,
             18,
-            27,
-            34,
+            31,
             38,
             40,
-            44
+            43,
+            45
           ],
           "10": [
             3,
-            7,
-            8,
-            20,
-            22,
-            29,
-            31,
-            36,
-            41,
-            45
-          ],
-          "11": [
-            5,
-            9,
             11,
-            16,
-            19,
-            23,
-            28,
-            34,
-            37,
-            39,
-            42
-          ],
-          "12": [
-            4,
-            12,
-            17,
+            15,
+            20,
             24,
-            25,
-            27,
             30,
             33,
-            35,
-            38,
-            40,
+            37,
+            42,
             44
+          ],
+          "11": [
+            6,
+            9,
+            12,
+            18,
+            23,
+            25,
+            27,
+            36,
+            39,
+            41,
+            44
+          ],
+          "12": [
+            5,
+            8,
+            10,
+            15,
+            19,
+            21,
+            24,
+            28,
+            32,
+            34,
+            35,
+            38
           ]
         },
         "system_pool_candidates": {
           "7": [
             [
               2,
-              13,
-              15,
-              26,
-              32,
-              35,
-              37
-            ],
-            [
-              2,
               14,
-              16,
-              24,
-              33,
-              35,
-              39
-            ],
-            [
-              2,
-              13,
               17,
-              20,
-              34,
-              36,
-              43
-            ],
-            [
-              2,
-              13,
-              15,
               26,
-              32,
-              34,
-              43
-            ],
-            [
-              6,
-              13,
-              15,
-              22,
               33,
               35,
-              37
-            ],
-            [
-              1,
-              15,
-              20,
-              24,
-              32,
-              36,
               42
             ],
             [
               2,
+              15,
+              17,
+              22,
+              32,
+              36,
+              39
+            ],
+            [
+              6,
+              13,
+              16,
+              22,
+              33,
+              35,
+              42
+            ],
+            [
+              1,
               13,
               15,
-              26,
-              36,
-              38,
+              24,
+              33,
+              35,
               40
             ],
             [
-              2,
-              14,
-              17,
-              29,
-              34,
-              36,
-              38
-            ],
-            [
-              7,
-              14,
+              3,
+              13,
               16,
-              20,
+              22,
               33,
-              36,
-              39
+              35,
+              44
             ],
             [
               5,
               15,
               17,
+              24,
+              32,
+              36,
+              41
+            ],
+            [
+              3,
+              14,
+              16,
+              20,
+              35,
+              37,
+              43
+            ],
+            [
+              1,
+              14,
+              16,
+              23,
+              33,
+              35,
+              43
+            ],
+            [
+              5,
+              14,
+              20,
               22,
+              33,
+              35,
+              41
+            ],
+            [
+              1,
+              13,
+              17,
+              26,
+              34,
+              36,
+              39
+            ],
+            [
+              8,
+              13,
+              15,
+              17,
               32,
               37,
               39
             ],
             [
               2,
-              14,
-              24,
-              26,
-              33,
-              36,
-              41
-            ],
-            [
-              2,
-              6,
               13,
-              24,
+              17,
+              28,
+              32,
               36,
-              41,
-              43
+              39
             ]
           ],
           "8": [
             [
-              6,
-              14,
-              16,
-              21,
-              33,
-              36,
-              39,
-              43
-            ],
-            [
               1,
-              14,
-              17,
-              20,
-              33,
-              40,
-              42,
-              44
-            ],
-            [
-              6,
-              14,
               16,
-              25,
-              33,
+              19,
+              22,
+              32,
+              34,
               36,
-              41,
-              43
-            ],
-            [
-              4,
-              16,
-              20,
-              25,
-              33,
-              36,
-              39,
               41
             ],
             [
-              3,
-              14,
-              16,
-              20,
+              5,
+              13,
+              18,
               24,
-              33,
+              32,
+              34,
               36,
               45
             ],
             [
               1,
-              14,
-              22,
-              24,
-              33,
+              13,
+              15,
+              18,
+              36,
               38,
-              40,
-              42
-            ],
-            [
-              1,
-              14,
-              16,
-              19,
-              33,
-              40,
-              42,
-              44
-            ],
-            [
-              5,
-              10,
-              14,
-              17,
-              22,
-              33,
-              36,
-              42
-            ],
-            [
-              6,
-              11,
-              14,
-              17,
-              22,
-              36,
               41,
               44
             ],
             [
-              5,
-              11,
-              14,
-              17,
+              1,
+              16,
+              18,
               24,
-              33,
+              32,
+              36,
+              39,
+              41
+            ],
+            [
+              1,
+              16,
+              20,
+              22,
+              32,
+              36,
+              41,
+              43
+            ],
+            [
+              4,
+              15,
+              18,
+              23,
+              32,
+              34,
+              39,
+              43
+            ],
+            [
+              6,
+              15,
+              20,
+              22,
+              32,
+              36,
+              38,
+              43
+            ],
+            [
+              5,
+              15,
+              18,
+              20,
+              34,
+              36,
+              39,
+              45
+            ],
+            [
+              7,
+              15,
+              20,
+              24,
+              32,
+              34,
+              38,
+              40
+            ],
+            [
+              4,
+              13,
+              16,
+              24,
+              28,
+              32,
               36,
               39
             ],
             [
-              4,
-              14,
-              17,
-              20,
-              27,
-              36,
-              40,
-              42
+              3,
+              16,
+              19,
+              28,
+              32,
+              34,
+              37,
+              40
             ],
             [
-              1,
-              5,
-              14,
-              20,
-              28,
-              36,
-              41,
+              3,
+              13,
+              22,
+              27,
+              32,
+              34,
+              38,
               44
             ]
           ],
           "9": [
             [
-              1,
-              5,
-              17,
-              18,
-              27,
-              34,
-              38,
-              40,
-              44
-            ],
-            [
-              1,
-              7,
-              17,
-              22,
-              25,
-              30,
-              34,
-              42,
-              45
-            ],
-            [
-              1,
               4,
-              9,
-              23,
-              25,
-              29,
-              34,
-              42,
-              44
-            ],
-            [
-              9,
-              11,
-              17,
-              22,
-              24,
-              38,
-              40,
-              42,
-              44
-            ],
-            [
-              1,
               7,
-              17,
-              22,
-              24,
-              32,
-              34,
-              42,
-              44
-            ],
-            [
-              1,
-              3,
-              9,
-              20,
-              28,
+              13,
+              18,
               31,
               38,
-              42,
-              44
-            ],
-            [
-              1,
-              7,
-              19,
-              22,
-              25,
-              28,
-              34,
               40,
-              42
+              43,
+              45
             ],
             [
-              1,
-              3,
-              19,
-              25,
-              27,
-              29,
-              34,
-              38,
-              42
-            ],
-            [
-              1,
               5,
-              20,
-              22,
-              27,
-              30,
+              8,
+              10,
+              15,
+              24,
+              28,
+              37,
               40,
-              42,
-              44
+              43
             ],
             [
-              1,
+              3,
+              10,
+              15,
+              23,
+              25,
+              37,
+              38,
+              40,
+              43
+            ],
+            [
+              5,
+              9,
+              13,
+              20,
+              25,
+              33,
+              38,
+              40,
+              45
+            ],
+            [
+              3,
+              6,
+              18,
+              20,
+              29,
+              35,
+              37,
+              39,
+              43
+            ],
+            [
+              4,
+              10,
+              13,
+              23,
+              28,
+              37,
+              39,
+              40,
+              43
+            ],
+            [
+              4,
+              10,
+              12,
+              21,
+              25,
+              31,
+              37,
+              40,
+              43
+            ],
+            [
+              4,
+              7,
+              12,
+              21,
+              25,
+              29,
+              37,
+              40,
+              43
+            ],
+            [
+              4,
               9,
               12,
-              18,
-              20,
-              25,
-              40,
-              42,
-              45
-            ],
-            [
-              5,
-              8,
-              11,
-              20,
-              25,
-              29,
-              34,
+              23,
+              27,
+              31,
+              38,
               40,
               45
             ],
             [
-              1,
-              5,
-              8,
+              3,
+              13,
               18,
               24,
+              27,
               29,
-              34,
               40,
+              43,
+              45
+            ],
+            [
+              4,
+              13,
+              18,
+              20,
+              25,
+              29,
+              37,
+              38,
+              40
+            ],
+            [
+              4,
+              6,
+              20,
+              24,
+              29,
+              32,
+              37,
+              39,
               45
             ]
           ],
           "10": [
             [
               3,
-              7,
-              8,
+              11,
+              15,
               20,
-              22,
-              29,
-              31,
-              36,
-              41,
-              45
+              24,
+              30,
+              33,
+              37,
+              42,
+              44
             ],
             [
-              3,
-              8,
+              6,
+              10,
+              20,
+              23,
+              25,
+              30,
+              32,
+              34,
+              39,
+              44
+            ],
+            [
+              10,
+              11,
+              15,
+              23,
+              25,
+              27,
+              29,
+              32,
+              37,
+              44
+            ],
+            [
+              5,
               11,
               13,
-              20,
-              22,
-              29,
+              15,
+              21,
+              24,
+              28,
               34,
-              42,
-              45
+              37,
+              39
             ],
             [
-              4,
-              9,
-              12,
-              14,
-              22,
-              25,
-              28,
+              5,
+              10,
+              13,
+              15,
+              23,
+              27,
+              32,
+              35,
               39,
-              42,
-              45
-            ],
-            [
-              1,
-              3,
-              7,
-              22,
-              24,
-              28,
-              31,
-              38,
-              42,
-              45
-            ],
-            [
-              4,
-              7,
-              11,
-              19,
-              22,
-              24,
-              28,
-              34,
-              41,
               44
             ],
             [
               3,
-              7,
-              11,
-              22,
-              26,
-              28,
-              31,
-              34,
-              41,
-              45
-            ],
-            [
-              3,
-              11,
-              20,
-              23,
-              28,
-              30,
-              34,
-              38,
-              42,
-              45
-            ],
-            [
-              4,
-              8,
-              10,
+              6,
               13,
+              15,
               19,
-              23,
-              25,
-              38,
+              24,
+              37,
+              39,
               42,
-              45
+              44
             ],
             [
               3,
-              4,
+              6,
+              9,
+              15,
               17,
               20,
-              22,
-              29,
-              31,
+              23,
+              39,
               41,
-              42,
+              44
+            ],
+            [
+              6,
+              10,
+              15,
+              20,
+              24,
+              29,
+              32,
+              35,
+              37,
               45
             ],
             [
               3,
               10,
-              12,
+              15,
               19,
-              23,
               25,
               28,
-              33,
-              35,
-              45
-            ],
-            [
-              7,
-              10,
-              12,
-              19,
-              22,
-              25,
               30,
-              32,
-              38,
-              42
+              37,
+              39,
+              43
             ],
             [
+              3,
+              6,
               8,
-              10,
-              12,
-              20,
-              25,
-              29,
-              31,
+              15,
+              21,
+              24,
+              27,
               34,
-              38,
-              45
+              37,
+              43
+            ],
+            [
+              5,
+              12,
+              14,
+              20,
+              22,
+              28,
+              34,
+              37,
+              39,
+              44
+            ],
+            [
+              6,
+              8,
+              14,
+              21,
+              26,
+              28,
+              30,
+              37,
+              39,
+              44
             ]
           ],
           "11": [
             [
-              5,
+              6,
               9,
-              11,
+              12,
+              18,
+              23,
+              25,
+              27,
+              36,
+              39,
+              41,
+              44
+            ],
+            [
+              6,
+              9,
+              12,
+              18,
+              20,
+              23,
+              25,
+              27,
+              34,
+              37,
+              39
+            ],
+            [
+              5,
+              8,
+              12,
               16,
-              19,
+              23,
+              25,
+              27,
+              33,
+              35,
+              39,
+              44
+            ],
+            [
+              5,
+              10,
+              12,
+              14,
+              16,
+              21,
               23,
               28,
               34,
               37,
-              39,
-              42
+              39
             ],
             [
-              4,
+              6,
               10,
-              13,
-              19,
+              12,
+              14,
+              21,
               25,
-              30,
-              33,
-              38,
-              40,
-              42,
-              45
+              27,
+              32,
+              36,
+              41,
+              44
             ],
             [
-              4,
-              9,
-              12,
-              13,
-              19,
-              25,
-              28,
-              30,
+              1,
+              8,
+              11,
+              21,
+              23,
+              27,
+              29,
               34,
-              42,
+              37,
+              39,
+              44
+            ],
+            [
+              8,
+              10,
+              12,
+              15,
+              23,
+              27,
+              30,
+              37,
+              39,
+              41,
+              44
+            ],
+            [
+              6,
+              9,
+              13,
+              14,
+              25,
+              27,
+              29,
+              34,
+              37,
+              39,
               43
             ],
             [
-              2,
-              4,
-              10,
-              14,
-              23,
-              25,
-              30,
-              33,
-              34,
-              39,
-              42
-            ],
-            [
-              4,
               5,
-              12,
-              15,
-              24,
-              28,
-              30,
-              32,
-              37,
-              39,
-              42
-            ],
-            [
-              1,
-              10,
-              12,
-              19,
-              25,
-              27,
-              30,
-              33,
-              38,
-              42,
-              44
-            ],
-            [
-              5,
-              10,
-              14,
-              19,
-              23,
-              25,
-              33,
-              35,
-              40,
-              42,
-              45
-            ],
-            [
-              1,
-              9,
-              12,
-              17,
-              23,
-              24,
-              30,
-              35,
-              37,
-              42,
-              44
-            ],
-            [
-              4,
-              11,
+              8,
               13,
               17,
-              19,
               23,
               25,
+              28,
               30,
               32,
-              40,
-              44
+              35,
+              39
             ],
             [
-              2,
-              4,
+              3,
+              9,
+              10,
               12,
-              19,
-              22,
+              21,
+              23,
+              27,
+              28,
+              36,
+              39,
+              41
+            ],
+            [
+              8,
+              9,
+              12,
+              13,
+              21,
               25,
+              29,
+              32,
+              34,
+              39,
+              45
+            ],
+            [
+              6,
+              8,
+              9,
+              18,
+              20,
+              23,
               28,
               34,
               37,
-              38,
-              42
-            ],
-            [
-              2,
-              4,
-              9,
-              14,
-              17,
-              28,
-              30,
-              33,
-              35,
-              40,
-              42
-            ],
-            [
-              9,
-              10,
-              14,
-              17,
-              19,
-              23,
-              30,
-              32,
-              34,
-              42,
-              45
+              39,
+              43
             ]
           ],
           "12": [
             [
-              4,
-              12,
-              17,
-              24,
-              25,
-              27,
-              30,
-              33,
-              35,
-              38,
-              40,
-              44
-            ],
-            [
-              4,
+              5,
+              8,
               10,
               15,
-              17,
-              21,
-              24,
-              26,
-              30,
-              32,
-              35,
-              38,
-              40
-            ],
-            [
-              4,
-              10,
-              12,
-              14,
               19,
               21,
               24,
-              25,
-              35,
-              38,
-              40,
-              43
-            ],
-            [
-              4,
-              8,
-              10,
-              12,
-              15,
-              20,
-              22,
-              25,
-              33,
-              35,
-              38,
-              43
-            ],
-            [
-              4,
-              11,
-              12,
-              15,
-              23,
-              25,
-              30,
-              33,
-              35,
-              38,
-              41,
-              44
-            ],
-            [
-              3,
-              4,
-              10,
-              13,
-              22,
-              24,
-              30,
+              28,
               32,
-              33,
+              34,
               35,
-              41,
-              45
+              38
             ],
             [
               1,
-              3,
+              5,
+              8,
+              15,
+              21,
+              25,
+              29,
+              32,
+              37,
+              38,
+              40,
+              45
+            ],
+            [
+              5,
+              7,
+              8,
+              10,
+              19,
+              21,
+              26,
+              29,
+              32,
+              37,
+              40,
+              43
+            ],
+            [
+              5,
+              10,
+              12,
+              16,
+              21,
+              26,
+              29,
+              32,
+              35,
+              37,
+              41,
+              43
+            ],
+            [
+              4,
+              5,
               10,
               14,
-              18,
-              24,
-              25,
-              30,
-              35,
-              38,
-              41,
-              44
-            ],
-            [
-              4,
-              8,
-              12,
-              17,
-              22,
-              24,
-              29,
-              30,
-              33,
-              35,
-              40,
-              42
-            ],
-            [
-              2,
-              4,
-              10,
-              11,
-              15,
-              25,
-              28,
-              30,
-              33,
-              35,
-              40,
-              42
-            ],
-            [
-              4,
-              9,
-              10,
-              12,
               17,
               21,
               24,
-              26,
-              30,
-              35,
-              42,
+              28,
+              37,
+              39,
+              43,
               45
             ],
             [
-              2,
-              4,
-              12,
-              17,
-              22,
+              6,
+              8,
+              10,
+              15,
+              16,
+              21,
+              28,
+              32,
+              35,
+              39,
+              40,
+              43
+            ],
+            [
+              1,
+              5,
+              8,
+              10,
+              14,
+              23,
               24,
               29,
-              33,
+              32,
+              34,
+              38,
+              43
+            ],
+            [
+              5,
+              8,
+              13,
+              20,
+              22,
+              24,
+              28,
+              34,
               35,
               38,
-              43,
-              44
+              40,
+              45
+            ],
+            [
+              1,
+              5,
+              10,
+              13,
+              16,
+              21,
+              27,
+              29,
+              32,
+              36,
+              39,
+              45
+            ],
+            [
+              5,
+              8,
+              10,
+              13,
+              15,
+              20,
+              22,
+              32,
+              37,
+              39,
+              41,
+              45
             ],
             [
               1,
               4,
-              10,
-              18,
-              25,
-              28,
-              30,
-              32,
-              33,
+              5,
+              8,
+              13,
+              21,
+              24,
+              29,
+              34,
               38,
-              40,
-              41
+              43,
+              45
+            ],
+            [
+              5,
+              7,
+              10,
+              13,
+              20,
+              24,
+              28,
+              32,
+              35,
+              37,
+              39,
+              42
             ]
           ]
         }
