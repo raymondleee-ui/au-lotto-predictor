@@ -1,9 +1,9 @@
 {
   "schema_version": 2,
-  "generated_at_utc": "2026-12-28T11:55:19+00:00",
-  "generated_at_sydney": "2026-12-28T22:55:19+11:00",
+  "generated_at_utc": "2026-12-28T13:03:44+00:00",
+  "generated_at_sydney": "2026-12-29T00:03:44+11:00",
   "engine_label": "Cloud Nightly 100% Exhaustive + 5-Model AI",
-  "total_runtime_seconds": 126.46,
+  "total_runtime_seconds": 143.98,
   "games": {
     "powerball": {
       "game_key": "powerball",
@@ -15125,45 +15125,27 @@
     "set_for_life": {
       "game_key": "set_for_life",
       "game_name": "Set for Life",
-      "target_draw": 4162,
-      "target_date": "2026-12-28",
+      "target_draw": 4163,
+      "target_date": "2026-12-29",
       "latest_draw": {
-        "draw_number": 4161,
-        "draw_date": "2026-12-27",
+        "draw_number": 4162,
+        "draw_date": "2026-12-28",
         "main_numbers": [
-          6,
-          17,
+          9,
+          10,
+          15,
+          16,
+          20,
           25,
-          28,
-          35,
-          43,
-          44
+          40
         ],
         "supp_numbers": [
-          2,
-          19
+          18,
+          22
         ],
         "powerball": null
       },
       "recent_draws": [
-        {
-          "draw_number": 4132,
-          "draw_date": "2026-11-28",
-          "main_numbers": [
-            5,
-            6,
-            14,
-            16,
-            25,
-            38,
-            42
-          ],
-          "supp_numbers": [
-            11,
-            29
-          ],
-          "powerball": null
-        },
         {
           "draw_number": 4133,
           "draw_date": "2026-11-29",
@@ -15685,61 +15667,79 @@
             19
           ],
           "powerball": null
+        },
+        {
+          "draw_number": 4162,
+          "draw_date": "2026-12-28",
+          "main_numbers": [
+            9,
+            10,
+            15,
+            16,
+            20,
+            25,
+            40
+          ],
+          "supp_numbers": [
+            18,
+            22
+          ],
+          "powerball": null
         }
       ],
       "total_combinations_evaluated": 38320568,
       "full_tickets_evaluated": 38320568,
-      "structurally_valid_combinations": 21743778,
-      "sweep_seconds": 2.78,
+      "structurally_valid_combinations": 21696294,
+      "sweep_seconds": 3.01,
       "sum_gate_q15_q85": [
         113,
         202
       ],
       "main_posteriors": [
-        0.15859,
-        0.159464,
-        0.159229,
-        0.159315,
-        0.159394,
-        0.159277,
-        0.158846,
-        0.158448,
-        0.158694,
-        0.158591,
-        0.159028,
-        0.158925,
-        0.159442,
-        0.158531,
-        0.159927,
-        0.158968,
-        0.158678,
-        0.159405,
-        0.158416,
-        0.159424,
-        0.158638,
-        0.159543,
-        0.158799,
-        0.15925,
-        0.159264,
-        0.158749,
-        0.15988,
-        0.158492,
-        0.158715,
-        0.159303,
-        0.158543,
-        0.158986,
-        0.158784,
-        0.159003,
-        0.159809,
-        0.159256,
-        0.15905,
-        0.159411,
-        0.159101,
-        0.159365,
-        0.159688,
-        0.158992,
-        0.159137,
-        0.159649
+        0.158698,
+        0.159495,
+        0.159192,
+        0.159145,
+        0.159398,
+        0.15916,
+        0.158754,
+        0.158295,
+        0.158842,
+        0.158768,
+        0.159092,
+        0.158737,
+        0.159266,
+        0.158559,
+        0.1602,
+        0.159195,
+        0.158687,
+        0.159427,
+        0.158438,
+        0.159673,
+        0.158625,
+        0.159498,
+        0.15885,
+        0.159257,
+        0.159371,
+        0.158786,
+        0.159762,
+        0.158499,
+        0.158746,
+        0.159241,
+        0.158545,
+        0.158947,
+        0.158653,
+        0.159001,
+        0.159759,
+        0.159191,
+        0.158871,
+        0.159199,
+        0.159182,
+        0.159635,
+        0.159684,
+        0.159011,
+        0.15914,
+        0.159526
       ],
       "pb_posteriors": [],
       "portfolios": {
@@ -15764,33 +15764,33 @@
           {
             "main_numbers": [
               5,
-              13,
+              15,
               22,
               27,
               35,
               40,
-              44
+              43
             ],
             "powerball": null,
-            "sum": 186,
-            "span": 39,
-            "odd_count": 4,
+            "sum": 187,
+            "span": 38,
+            "odd_count": 5,
             "crowd_relative_popularity": 0.29,
             "unshared_ev_index": 1.105
           },
           {
             "main_numbers": [
-              4,
+              5,
               15,
               20,
-              27,
-              30,
-              35,
-              40
+              22,
+              24,
+              41,
+              44
             ],
             "powerball": null,
             "sum": 171,
-            "span": 36,
+            "span": 39,
             "odd_count": 3,
             "crowd_relative_popularity": 0.504,
             "unshared_ev_index": 1.082
@@ -15798,16 +15798,16 @@
           {
             "main_numbers": [
               5,
-              15,
               18,
-              22,
+              20,
+              25,
               27,
-              41,
-              43
+              35,
+              41
             ],
             "powerball": null,
             "sum": 171,
-            "span": 38,
+            "span": 36,
             "odd_count": 5,
             "crowd_relative_popularity": 0.504,
             "unshared_ev_index": 1.082
@@ -15817,15 +15817,15 @@
               3,
               15,
               20,
-              22,
               24,
               27,
-              44
+              30,
+              35
             ],
             "powerball": null,
-            "sum": 155,
-            "span": 41,
-            "odd_count": 3,
+            "sum": 154,
+            "span": 32,
+            "odd_count": 4,
             "crowd_relative_popularity": 0.874,
             "unshared_ev_index": 1.025
           }
@@ -15833,35 +15833,35 @@
         "balanced_posterior_top5": [
           {
             "main_numbers": [
-              2,
+              5,
               15,
-              22,
+              20,
               27,
               35,
               41,
               44
             ],
             "powerball": null,
-            "sum": 186,
-            "span": 42,
-            "odd_count": 4,
+            "sum": 187,
+            "span": 39,
+            "odd_count": 5,
             "crowd_relative_popularity": 0.29,
             "unshared_ev_index": 1.105
           },
           {
             "main_numbers": [
-              5,
+              2,
               15,
-              20,
+              22,
               27,
               30,
               35,
-              38
+              40
             ],
             "powerball": null,
-            "sum": 170,
-            "span": 33,
-            "odd_count": 4,
+            "sum": 171,
+            "span": 38,
+            "odd_count": 3,
             "crowd_relative_popularity": 0.504,
             "unshared_ev_index": 1.082
           },
@@ -15870,51 +15870,51 @@
               6,
               15,
               18,
-              20,
+              24,
               27,
               40,
-              44
-            ],
-            "powerball": null,
-            "sum": 170,
-            "span": 38,
-            "odd_count": 2,
-            "crowd_relative_popularity": 0.504,
-            "unshared_ev_index": 1.082
-          },
-          {
-            "main_numbers": [
-              4,
-              13,
-              15,
-              25,
-              27,
-              30,
               41
             ],
             "powerball": null,
-            "sum": 155,
-            "span": 37,
-            "odd_count": 5,
+            "sum": 171,
+            "span": 35,
+            "odd_count": 3,
+            "crowd_relative_popularity": 0.564,
+            "unshared_ev_index": 1.075
+          },
+          {
+            "main_numbers": [
+              3,
+              15,
+              18,
+              22,
+              25,
+              27,
+              44
+            ],
+            "powerball": null,
+            "sum": 154,
+            "span": 41,
+            "odd_count": 4,
             "crowd_relative_popularity": 0.874,
             "unshared_ev_index": 1.025
           },
           {
             "main_numbers": [
-              5,
-              18,
-              27,
-              35,
+              4,
+              15,
+              22,
               36,
               40,
-              41
+              41,
+              44
             ],
             "powerball": null,
             "sum": 202,
-            "span": 36,
-            "odd_count": 4,
-            "crowd_relative_popularity": 0.207,
-            "unshared_ev_index": 1.112
+            "span": 40,
+            "odd_count": 2,
+            "crowd_relative_popularity": 0.187,
+            "unshared_ev_index": 1.114
           }
         ],
         "wide_wheel_8": [
@@ -15939,33 +15939,33 @@
             "main_numbers": [
               5,
               15,
-              20,
+              18,
               22,
-              25,
-              27,
+              24,
+              30,
               40
             ],
             "powerball": null,
             "sum": 154,
             "span": 35,
-            "odd_count": 4,
+            "odd_count": 2,
             "crowd_relative_popularity": 0.874,
             "unshared_ev_index": 1.025
           },
           {
             "main_numbers": [
-              4,
+              5,
               13,
-              18,
-              22,
+              20,
+              25,
               27,
               30,
-              41
+              35
             ],
             "powerball": null,
             "sum": 155,
-            "span": 37,
-            "odd_count": 3,
+            "span": 30,
+            "odd_count": 5,
             "crowd_relative_popularity": 0.874,
             "unshared_ev_index": 1.025
           },
@@ -15973,16 +15973,33 @@
             "main_numbers": [
               6,
               15,
-              24,
-              27,
-              35,
+              20,
+              22,
               39,
-              41
+              41,
+              44
             ],
             "powerball": null,
             "sum": 187,
-            "span": 35,
-            "odd_count": 5,
+            "span": 38,
+            "odd_count": 3,
+            "crowd_relative_popularity": 0.29,
+            "unshared_ev_index": 1.105
+          },
+          {
+            "main_numbers": [
+              4,
+              15,
+              22,
+              27,
+              35,
+              40,
+              43
+            ],
+            "powerball": null,
+            "sum": 186,
+            "span": 39,
+            "odd_count": 4,
             "crowd_relative_popularity": 0.29,
             "unshared_ev_index": 1.105
           },
@@ -15991,66 +16008,49 @@
               5,
               15,
               18,
-              30,
-              35,
-              40,
-              44
-            ],
-            "powerball": null,
-            "sum": 187,
-            "span": 39,
-            "odd_count": 3,
-            "crowd_relative_popularity": 0.29,
-            "unshared_ev_index": 1.105
-          },
-          {
-            "main_numbers": [
-              3,
-              15,
-              20,
-              22,
-              27,
-              41,
-              43
-            ],
-            "powerball": null,
-            "sum": 171,
-            "span": 40,
-            "odd_count": 5,
-            "crowd_relative_popularity": 0.504,
-            "unshared_ev_index": 1.082
-          },
-          {
-            "main_numbers": [
-              2,
-              15,
-              22,
-              24,
+              25,
               27,
               36,
               44
             ],
             "powerball": null,
             "sum": 170,
-            "span": 42,
-            "odd_count": 2,
+            "span": 39,
+            "odd_count": 4,
             "crowd_relative_popularity": 0.504,
             "unshared_ev_index": 1.082
           },
           {
             "main_numbers": [
-              2,
+              10,
               15,
-              20,
+              18,
+              24,
               27,
-              30,
               35,
-              42
+              41
+            ],
+            "powerball": null,
+            "sum": 170,
+            "span": 31,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.504,
+            "unshared_ev_index": 1.082
+          },
+          {
+            "main_numbers": [
+              3,
+              15,
+              22,
+              25,
+              27,
+              38,
+              41
             ],
             "powerball": null,
             "sum": 171,
-            "span": 40,
-            "odd_count": 3,
+            "span": 38,
+            "odd_count": 5,
             "crowd_relative_popularity": 0.504,
             "unshared_ev_index": 1.082
           }
@@ -16075,6 +16075,40 @@
           },
           {
             "main_numbers": [
+              5,
+              15,
+              22,
+              35,
+              40,
+              41,
+              44
+            ],
+            "powerball": null,
+            "sum": 202,
+            "span": 39,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.187,
+            "unshared_ev_index": 1.114
+          },
+          {
+            "main_numbers": [
+              2,
+              15,
+              27,
+              35,
+              39,
+              40,
+              44
+            ],
+            "powerball": null,
+            "sum": 202,
+            "span": 42,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.187,
+            "unshared_ev_index": 1.114
+          },
+          {
+            "main_numbers": [
               3,
               15,
               27,
@@ -16092,63 +16126,12 @@
           },
           {
             "main_numbers": [
-              4,
+              5,
               15,
               27,
               35,
               36,
-              41,
-              44
-            ],
-            "powerball": null,
-            "sum": 202,
-            "span": 40,
-            "odd_count": 4,
-            "crowd_relative_popularity": 0.187,
-            "unshared_ev_index": 1.114
-          },
-          {
-            "main_numbers": [
-              4,
-              13,
-              27,
-              35,
-              38,
-              41,
-              44
-            ],
-            "powerball": null,
-            "sum": 202,
-            "span": 40,
-            "odd_count": 4,
-            "crowd_relative_popularity": 0.167,
-            "unshared_ev_index": 1.116
-          },
-          {
-            "main_numbers": [
-              5,
-              15,
-              24,
-              35,
-              38,
-              41,
-              44
-            ],
-            "powerball": null,
-            "sum": 202,
-            "span": 39,
-            "odd_count": 4,
-            "crowd_relative_popularity": 0.167,
-            "unshared_ev_index": 1.116
-          },
-          {
-            "main_numbers": [
-              5,
-              15,
-              22,
-              35,
               40,
-              41,
               44
             ],
             "powerball": null,
@@ -16178,11 +16161,11 @@
           {
             "main_numbers": [
               2,
-              13,
-              27,
+              15,
+              22,
               35,
-              40,
               41,
+              43,
               44
             ],
             "powerball": null,
@@ -16196,10 +16179,95 @@
             "main_numbers": [
               5,
               15,
+              24,
+              35,
+              38,
+              41,
+              44
+            ],
+            "powerball": null,
+            "sum": 202,
+            "span": 39,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.167,
+            "unshared_ev_index": 1.116
+          },
+          {
+            "main_numbers": [
+              2,
+              15,
+              24,
+              35,
+              40,
+              41,
+              44
+            ],
+            "powerball": null,
+            "sum": 201,
+            "span": 42,
+            "odd_count": 3,
+            "crowd_relative_popularity": 0.187,
+            "unshared_ev_index": 1.114
+          },
+          {
+            "main_numbers": [
+              6,
+              15,
+              22,
+              35,
+              39,
+              41,
+              44
+            ],
+            "powerball": null,
+            "sum": 202,
+            "span": 38,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.167,
+            "unshared_ev_index": 1.116
+          },
+          {
+            "main_numbers": [
+              2,
+              15,
+              27,
+              36,
+              38,
+              40,
+              44
+            ],
+            "powerball": null,
+            "sum": 202,
+            "span": 42,
+            "odd_count": 2,
+            "crowd_relative_popularity": 0.167,
+            "unshared_ev_index": 1.116
+          },
+          {
+            "main_numbers": [
+              4,
+              15,
               27,
               35,
               36,
-              40,
+              41,
+              44
+            ],
+            "powerball": null,
+            "sum": 202,
+            "span": 40,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.187,
+            "unshared_ev_index": 1.114
+          },
+          {
+            "main_numbers": [
+              5,
+              15,
+              20,
+              35,
+              41,
+              42,
               44
             ],
             "powerball": null,
@@ -16208,6 +16276,57 @@
             "odd_count": 4,
             "crowd_relative_popularity": 0.187,
             "unshared_ev_index": 1.114
+          },
+          {
+            "main_numbers": [
+              5,
+              15,
+              27,
+              35,
+              38,
+              40,
+              42
+            ],
+            "powerball": null,
+            "sum": 202,
+            "span": 37,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.167,
+            "unshared_ev_index": 1.116
+          },
+          {
+            "main_numbers": [
+              2,
+              15,
+              22,
+              38,
+              40,
+              41,
+              44
+            ],
+            "powerball": null,
+            "sum": 202,
+            "span": 42,
+            "odd_count": 2,
+            "crowd_relative_popularity": 0.187,
+            "unshared_ev_index": 1.114
+          },
+          {
+            "main_numbers": [
+              2,
+              15,
+              25,
+              35,
+              39,
+              41,
+              44
+            ],
+            "powerball": null,
+            "sum": 201,
+            "span": 42,
+            "odd_count": 5,
+            "crowd_relative_popularity": 0.167,
+            "unshared_ev_index": 1.116
           },
           {
             "main_numbers": [
@@ -16228,111 +16347,9 @@
           },
           {
             "main_numbers": [
-              2,
-              20,
-              22,
-              35,
-              38,
-              41,
-              44
-            ],
-            "powerball": null,
-            "sum": 202,
-            "span": 42,
-            "odd_count": 2,
-            "crowd_relative_popularity": 0.167,
-            "unshared_ev_index": 1.116
-          },
-          {
-            "main_numbers": [
-              2,
-              15,
-              27,
-              36,
-              38,
-              40,
-              44
-            ],
-            "powerball": null,
-            "sum": 202,
-            "span": 42,
-            "odd_count": 2,
-            "crowd_relative_popularity": 0.167,
-            "unshared_ev_index": 1.116
-          },
-          {
-            "main_numbers": [
-              5,
-              13,
-              27,
-              35,
-              38,
-              40,
-              44
-            ],
-            "powerball": null,
-            "sum": 202,
-            "span": 39,
-            "odd_count": 4,
-            "crowd_relative_popularity": 0.167,
-            "unshared_ev_index": 1.116
-          },
-          {
-            "main_numbers": [
-              5,
-              15,
-              27,
-              32,
-              38,
-              41,
-              44
-            ],
-            "powerball": null,
-            "sum": 202,
-            "span": 39,
-            "odd_count": 4,
-            "crowd_relative_popularity": 0.167,
-            "unshared_ev_index": 1.116
-          },
-          {
-            "main_numbers": [
-              2,
-              15,
-              27,
-              35,
-              39,
-              40,
-              44
-            ],
-            "powerball": null,
-            "sum": 202,
-            "span": 42,
-            "odd_count": 4,
-            "crowd_relative_popularity": 0.187,
-            "unshared_ev_index": 1.114
-          },
-          {
-            "main_numbers": [
               4,
               15,
-              27,
-              35,
-              38,
-              40,
-              43
-            ],
-            "powerball": null,
-            "sum": 202,
-            "span": 39,
-            "odd_count": 4,
-            "crowd_relative_popularity": 0.167,
-            "unshared_ev_index": 1.116
-          },
-          {
-            "main_numbers": [
-              4,
-              18,
-              22,
+              25,
               35,
               38,
               41,
@@ -16341,43 +16358,9 @@
             "powerball": null,
             "sum": 202,
             "span": 40,
-            "odd_count": 2,
+            "odd_count": 4,
             "crowd_relative_popularity": 0.167,
             "unshared_ev_index": 1.116
-          },
-          {
-            "main_numbers": [
-              4,
-              15,
-              27,
-              35,
-              38,
-              39,
-              44
-            ],
-            "powerball": null,
-            "sum": 202,
-            "span": 40,
-            "odd_count": 4,
-            "crowd_relative_popularity": 0.187,
-            "unshared_ev_index": 1.114
-          },
-          {
-            "main_numbers": [
-              5,
-              15,
-              20,
-              27,
-              35,
-              41,
-              44
-            ],
-            "powerball": null,
-            "sum": 187,
-            "span": 39,
-            "odd_count": 5,
-            "crowd_relative_popularity": 0.29,
-            "unshared_ev_index": 1.105
           },
           {
             "main_numbers": [
@@ -16393,6 +16376,91 @@
             "sum": 187,
             "span": 41,
             "odd_count": 5,
+            "crowd_relative_popularity": 0.29,
+            "unshared_ev_index": 1.105
+          },
+          {
+            "main_numbers": [
+              2,
+              15,
+              20,
+              30,
+              35,
+              41,
+              44
+            ],
+            "powerball": null,
+            "sum": 187,
+            "span": 42,
+            "odd_count": 3,
+            "crowd_relative_popularity": 0.29,
+            "unshared_ev_index": 1.105
+          },
+          {
+            "main_numbers": [
+              6,
+              15,
+              18,
+              27,
+              35,
+              41,
+              44
+            ],
+            "powerball": null,
+            "sum": 186,
+            "span": 38,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.29,
+            "unshared_ev_index": 1.105
+          },
+          {
+            "main_numbers": [
+              5,
+              15,
+              22,
+              27,
+              35,
+              40,
+              43
+            ],
+            "powerball": null,
+            "sum": 187,
+            "span": 38,
+            "odd_count": 5,
+            "crowd_relative_popularity": 0.29,
+            "unshared_ev_index": 1.105
+          },
+          {
+            "main_numbers": [
+              6,
+              15,
+              20,
+              27,
+              35,
+              41,
+              43
+            ],
+            "powerball": null,
+            "sum": 187,
+            "span": 37,
+            "odd_count": 5,
+            "crowd_relative_popularity": 0.29,
+            "unshared_ev_index": 1.105
+          },
+          {
+            "main_numbers": [
+              2,
+              15,
+              22,
+              27,
+              36,
+              41,
+              44
+            ],
+            "powerball": null,
+            "sum": 187,
+            "span": 42,
+            "odd_count": 3,
             "crowd_relative_popularity": 0.29,
             "unshared_ev_index": 1.105
           },
@@ -16416,40 +16484,6 @@
           {
             "main_numbers": [
               2,
-              15,
-              22,
-              27,
-              36,
-              41,
-              44
-            ],
-            "powerball": null,
-            "sum": 187,
-            "span": 42,
-            "odd_count": 3,
-            "crowd_relative_popularity": 0.29,
-            "unshared_ev_index": 1.105
-          },
-          {
-            "main_numbers": [
-              5,
-              13,
-              22,
-              27,
-              35,
-              41,
-              44
-            ],
-            "powerball": null,
-            "sum": 187,
-            "span": 39,
-            "odd_count": 5,
-            "crowd_relative_popularity": 0.29,
-            "unshared_ev_index": 1.105
-          },
-          {
-            "main_numbers": [
-              2,
               18,
               20,
               27,
@@ -16466,9 +16500,9 @@
           },
           {
             "main_numbers": [
-              4,
+              2,
               15,
-              22,
+              24,
               27,
               35,
               41,
@@ -16476,24 +16510,24 @@
             ],
             "powerball": null,
             "sum": 187,
-            "span": 39,
+            "span": 41,
             "odd_count": 5,
             "crowd_relative_popularity": 0.29,
             "unshared_ev_index": 1.105
           },
           {
             "main_numbers": [
-              4,
+              2,
               15,
-              18,
               27,
+              30,
+              35,
               38,
-              41,
-              44
+              40
             ],
             "powerball": null,
             "sum": 187,
-            "span": 40,
+            "span": 38,
             "odd_count": 3,
             "crowd_relative_popularity": 0.29,
             "unshared_ev_index": 1.105
@@ -16502,16 +16536,33 @@
             "main_numbers": [
               2,
               15,
-              20,
-              30,
-              35,
+              18,
+              27,
+              39,
               41,
               44
             ],
             "powerball": null,
-            "sum": 187,
+            "sum": 186,
             "span": 42,
-            "odd_count": 3,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.29,
+            "unshared_ev_index": 1.105
+          },
+          {
+            "main_numbers": [
+              6,
+              15,
+              20,
+              27,
+              35,
+              39,
+              44
+            ],
+            "powerball": null,
+            "sum": 186,
+            "span": 38,
+            "odd_count": 4,
             "crowd_relative_popularity": 0.29,
             "unshared_ev_index": 1.105
           },
@@ -16536,6 +16587,57 @@
             "main_numbers": [
               5,
               15,
+              20,
+              27,
+              34,
+              41,
+              44
+            ],
+            "powerball": null,
+            "sum": 186,
+            "span": 39,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.29,
+            "unshared_ev_index": 1.105
+          },
+          {
+            "main_numbers": [
+              3,
+              15,
+              20,
+              27,
+              36,
+              41,
+              44
+            ],
+            "powerball": null,
+            "sum": 186,
+            "span": 41,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.29,
+            "unshared_ev_index": 1.105
+          },
+          {
+            "main_numbers": [
+              2,
+              15,
+              20,
+              27,
+              37,
+              41,
+              44
+            ],
+            "powerball": null,
+            "sum": 186,
+            "span": 42,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.29,
+            "unshared_ev_index": 1.105
+          },
+          {
+            "main_numbers": [
+              5,
+              15,
               18,
               27,
               36,
@@ -16551,81 +16653,13 @@
           },
           {
             "main_numbers": [
-              2,
-              18,
+              4,
+              15,
               22,
-              27,
-              35,
-              38,
-              44
-            ],
-            "powerball": null,
-            "sum": 186,
-            "span": 42,
-            "odd_count": 2,
-            "crowd_relative_popularity": 0.29,
-            "unshared_ev_index": 1.105
-          },
-          {
-            "main_numbers": [
-              2,
-              15,
-              27,
-              30,
-              35,
-              38,
-              40
-            ],
-            "powerball": null,
-            "sum": 187,
-            "span": 38,
-            "odd_count": 3,
-            "crowd_relative_popularity": 0.29,
-            "unshared_ev_index": 1.105
-          },
-          {
-            "main_numbers": [
-              2,
-              15,
-              24,
               27,
               35,
               41,
               43
-            ],
-            "powerball": null,
-            "sum": 187,
-            "span": 41,
-            "odd_count": 5,
-            "crowd_relative_popularity": 0.29,
-            "unshared_ev_index": 1.105
-          },
-          {
-            "main_numbers": [
-              5,
-              18,
-              22,
-              27,
-              35,
-              38,
-              41
-            ],
-            "powerball": null,
-            "sum": 186,
-            "span": 36,
-            "odd_count": 4,
-            "crowd_relative_popularity": 0.29,
-            "unshared_ev_index": 1.105
-          },
-          {
-            "main_numbers": [
-              2,
-              15,
-              27,
-              30,
-              35,
-              37,
-              41
             ],
             "powerball": null,
             "sum": 187,
@@ -16636,103 +16670,18 @@
           },
           {
             "main_numbers": [
-              2,
-              15,
-              18,
-              27,
-              39,
-              41,
-              44
-            ],
-            "powerball": null,
-            "sum": 186,
-            "span": 42,
-            "odd_count": 4,
-            "crowd_relative_popularity": 0.29,
-            "unshared_ev_index": 1.105
-          },
-          {
-            "main_numbers": [
-              2,
-              15,
-              22,
-              30,
-              35,
-              38,
-              44
-            ],
-            "powerball": null,
-            "sum": 186,
-            "span": 42,
-            "odd_count": 2,
-            "crowd_relative_popularity": 0.29,
-            "unshared_ev_index": 1.105
-          },
-          {
-            "main_numbers": [
-              2,
-              15,
-              18,
-              27,
-              30,
-              35,
-              44
-            ],
-            "powerball": null,
-            "sum": 171,
-            "span": 42,
-            "odd_count": 3,
-            "crowd_relative_popularity": 0.504,
-            "unshared_ev_index": 1.082
-          },
-          {
-            "main_numbers": [
               5,
               15,
-              18,
-              27,
-              30,
-              35,
-              41
-            ],
-            "powerball": null,
-            "sum": 171,
-            "span": 36,
-            "odd_count": 5,
-            "crowd_relative_popularity": 0.504,
-            "unshared_ev_index": 1.082
-          },
-          {
-            "main_numbers": [
-              6,
-              15,
-              22,
+              20,
               24,
               27,
               35,
-              41
+              44
             ],
             "powerball": null,
             "sum": 170,
-            "span": 35,
+            "span": 39,
             "odd_count": 4,
-            "crowd_relative_popularity": 0.504,
-            "unshared_ev_index": 1.082
-          },
-          {
-            "main_numbers": [
-              4,
-              15,
-              22,
-              24,
-              27,
-              35,
-              44
-            ],
-            "powerball": null,
-            "sum": 171,
-            "span": 40,
-            "odd_count": 3,
             "crowd_relative_popularity": 0.504,
             "unshared_ev_index": 1.082
           },
@@ -16755,10 +16704,112 @@
           },
           {
             "main_numbers": [
+              5,
+              15,
+              18,
+              27,
+              30,
+              35,
+              41
+            ],
+            "powerball": null,
+            "sum": 171,
+            "span": 36,
+            "odd_count": 5,
+            "crowd_relative_popularity": 0.504,
+            "unshared_ev_index": 1.082
+          },
+          {
+            "main_numbers": [
               2,
               15,
               20,
               22,
+              27,
+              41,
+              43
+            ],
+            "powerball": null,
+            "sum": 170,
+            "span": 41,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.504,
+            "unshared_ev_index": 1.082
+          },
+          {
+            "main_numbers": [
+              5,
+              15,
+              18,
+              22,
+              27,
+              40,
+              44
+            ],
+            "powerball": null,
+            "sum": 171,
+            "span": 39,
+            "odd_count": 3,
+            "crowd_relative_popularity": 0.504,
+            "unshared_ev_index": 1.082
+          },
+          {
+            "main_numbers": [
+              6,
+              15,
+              22,
+              25,
+              27,
+              35,
+              41
+            ],
+            "powerball": null,
+            "sum": 171,
+            "span": 35,
+            "odd_count": 5,
+            "crowd_relative_popularity": 0.504,
+            "unshared_ev_index": 1.082
+          },
+          {
+            "main_numbers": [
+              2,
+              15,
+              18,
+              27,
+              30,
+              35,
+              44
+            ],
+            "powerball": null,
+            "sum": 171,
+            "span": 42,
+            "odd_count": 3,
+            "crowd_relative_popularity": 0.504,
+            "unshared_ev_index": 1.082
+          },
+          {
+            "main_numbers": [
+              2,
+              15,
+              22,
+              27,
+              30,
+              35,
+              41
+            ],
+            "powerball": null,
+            "sum": 172,
+            "span": 39,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.504,
+            "unshared_ev_index": 1.082
+          },
+          {
+            "main_numbers": [
+              2,
+              15,
+              18,
+              24,
               27,
               40,
               44
@@ -16772,17 +16823,51 @@
           },
           {
             "main_numbers": [
-              6,
+              5,
               15,
-              18,
-              20,
+              22,
+              24,
               27,
-              41,
+              35,
+              41
+            ],
+            "powerball": null,
+            "sum": 169,
+            "span": 36,
+            "odd_count": 5,
+            "crowd_relative_popularity": 0.504,
+            "unshared_ev_index": 1.082
+          },
+          {
+            "main_numbers": [
+              5,
+              15,
+              20,
+              22,
+              30,
+              35,
               44
             ],
             "powerball": null,
             "sum": 171,
-            "span": 38,
+            "span": 39,
+            "odd_count": 3,
+            "crowd_relative_popularity": 0.504,
+            "unshared_ev_index": 1.082
+          },
+          {
+            "main_numbers": [
+              2,
+              15,
+              20,
+              27,
+              30,
+              36,
+              41
+            ],
+            "powerball": null,
+            "sum": 171,
+            "span": 39,
             "odd_count": 3,
             "crowd_relative_popularity": 0.504,
             "unshared_ev_index": 1.082
@@ -16791,11 +16876,96 @@
             "main_numbers": [
               4,
               15,
+              18,
               22,
+              27,
+              41,
+              44
+            ],
+            "powerball": null,
+            "sum": 171,
+            "span": 40,
+            "odd_count": 3,
+            "crowd_relative_popularity": 0.504,
+            "unshared_ev_index": 1.082
+          },
+          {
+            "main_numbers": [
+              5,
+              15,
+              20,
+              22,
+              24,
+              41,
+              44
+            ],
+            "powerball": null,
+            "sum": 171,
+            "span": 39,
+            "odd_count": 3,
+            "crowd_relative_popularity": 0.504,
+            "unshared_ev_index": 1.082
+          },
+          {
+            "main_numbers": [
+              5,
+              15,
+              20,
               27,
               30,
               35,
               38
+            ],
+            "powerball": null,
+            "sum": 170,
+            "span": 33,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.504,
+            "unshared_ev_index": 1.082
+          },
+          {
+            "main_numbers": [
+              5,
+              15,
+              20,
+              24,
+              30,
+              35,
+              41
+            ],
+            "powerball": null,
+            "sum": 170,
+            "span": 36,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.504,
+            "unshared_ev_index": 1.082
+          },
+          {
+            "main_numbers": [
+              2,
+              15,
+              22,
+              25,
+              27,
+              38,
+              41
+            ],
+            "powerball": null,
+            "sum": 170,
+            "span": 39,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.504,
+            "unshared_ev_index": 1.082
+          },
+          {
+            "main_numbers": [
+              6,
+              15,
+              18,
+              27,
+              30,
+              35,
+              40
             ],
             "powerball": null,
             "sum": 171,
@@ -16808,185 +16978,83 @@
             "main_numbers": [
               2,
               15,
+              20,
               22,
-              25,
+              24,
               27,
-              38,
-              41
-            ],
-            "powerball": null,
-            "sum": 170,
-            "span": 39,
-            "odd_count": 4,
-            "crowd_relative_popularity": 0.504,
-            "unshared_ev_index": 1.082
-          },
-          {
-            "main_numbers": [
-              12,
-              15,
-              18,
-              22,
-              27,
-              35,
-              41
-            ],
-            "powerball": null,
-            "sum": 170,
-            "span": 29,
-            "odd_count": 4,
-            "crowd_relative_popularity": 0.504,
-            "unshared_ev_index": 1.082
-          },
-          {
-            "main_numbers": [
-              5,
-              15,
-              18,
-              22,
-              27,
-              40,
               44
             ],
             "powerball": null,
-            "sum": 171,
-            "span": 39,
+            "sum": 154,
+            "span": 42,
+            "odd_count": 2,
+            "crowd_relative_popularity": 0.874,
+            "unshared_ev_index": 1.025
+          },
+          {
+            "main_numbers": [
+              6,
+              15,
+              20,
+              22,
+              27,
+              30,
+              35
+            ],
+            "powerball": null,
+            "sum": 155,
+            "span": 29,
             "odd_count": 3,
-            "crowd_relative_popularity": 0.504,
-            "unshared_ev_index": 1.082
+            "crowd_relative_popularity": 0.874,
+            "unshared_ev_index": 1.025
+          },
+          {
+            "main_numbers": [
+              2,
+              15,
+              18,
+              22,
+              27,
+              30,
+              40
+            ],
+            "powerball": null,
+            "sum": 154,
+            "span": 38,
+            "odd_count": 2,
+            "crowd_relative_popularity": 0.874,
+            "unshared_ev_index": 1.025
+          },
+          {
+            "main_numbers": [
+              6,
+              15,
+              20,
+              22,
+              24,
+              27,
+              41
+            ],
+            "powerball": null,
+            "sum": 155,
+            "span": 35,
+            "odd_count": 3,
+            "crowd_relative_popularity": 0.874,
+            "unshared_ev_index": 1.025
           },
           {
             "main_numbers": [
               4,
               15,
-              20,
-              22,
-              27,
-              38,
-              44
-            ],
-            "powerball": null,
-            "sum": 170,
-            "span": 40,
-            "odd_count": 2,
-            "crowd_relative_popularity": 0.504,
-            "unshared_ev_index": 1.082
-          },
-          {
-            "main_numbers": [
-              5,
-              15,
-              20,
-              27,
-              30,
-              35,
-              38
-            ],
-            "powerball": null,
-            "sum": 170,
-            "span": 33,
-            "odd_count": 4,
-            "crowd_relative_popularity": 0.504,
-            "unshared_ev_index": 1.082
-          },
-          {
-            "main_numbers": [
-              5,
-              13,
-              15,
-              27,
-              30,
-              35,
-              44
-            ],
-            "powerball": null,
-            "sum": 169,
-            "span": 39,
-            "odd_count": 5,
-            "crowd_relative_popularity": 0.504,
-            "unshared_ev_index": 1.082
-          },
-          {
-            "main_numbers": [
-              2,
-              13,
-              22,
-              27,
-              30,
-              35,
-              41
-            ],
-            "powerball": null,
-            "sum": 170,
-            "span": 39,
-            "odd_count": 4,
-            "crowd_relative_popularity": 0.504,
-            "unshared_ev_index": 1.082
-          },
-          {
-            "main_numbers": [
-              6,
-              13,
-              15,
-              24,
-              27,
-              41,
-              44
-            ],
-            "powerball": null,
-            "sum": 170,
-            "span": 38,
-            "odd_count": 4,
-            "crowd_relative_popularity": 0.504,
-            "unshared_ev_index": 1.082
-          },
-          {
-            "main_numbers": [
-              5,
               18,
               20,
-              22,
-              27,
-              35,
-              44
-            ],
-            "powerball": null,
-            "sum": 171,
-            "span": 39,
-            "odd_count": 3,
-            "crowd_relative_popularity": 0.504,
-            "unshared_ev_index": 1.082
-          },
-          {
-            "main_numbers": [
-              6,
-              15,
-              18,
-              22,
-              27,
-              38,
-              44
-            ],
-            "powerball": null,
-            "sum": 170,
-            "span": 38,
-            "odd_count": 2,
-            "crowd_relative_popularity": 0.504,
-            "unshared_ev_index": 1.082
-          },
-          {
-            "main_numbers": [
-              2,
-              15,
-              18,
-              22,
               27,
               30,
               41
             ],
             "powerball": null,
             "sum": 155,
-            "span": 39,
+            "span": 37,
             "odd_count": 3,
             "crowd_relative_popularity": 0.874,
             "unshared_ev_index": 1.025
@@ -16995,84 +17063,16 @@
             "main_numbers": [
               2,
               15,
-              22,
+              20,
               24,
               27,
               30,
               35
             ],
             "powerball": null,
-            "sum": 155,
+            "sum": 153,
             "span": 33,
             "odd_count": 3,
-            "crowd_relative_popularity": 0.874,
-            "unshared_ev_index": 1.025
-          },
-          {
-            "main_numbers": [
-              6,
-              15,
-              20,
-              22,
-              27,
-              30,
-              35
-            ],
-            "powerball": null,
-            "sum": 155,
-            "span": 29,
-            "odd_count": 3,
-            "crowd_relative_popularity": 0.874,
-            "unshared_ev_index": 1.025
-          },
-          {
-            "main_numbers": [
-              5,
-              15,
-              20,
-              22,
-              25,
-              27,
-              41
-            ],
-            "powerball": null,
-            "sum": 155,
-            "span": 36,
-            "odd_count": 5,
-            "crowd_relative_popularity": 0.874,
-            "unshared_ev_index": 1.025
-          },
-          {
-            "main_numbers": [
-              2,
-              15,
-              20,
-              25,
-              27,
-              30,
-              35
-            ],
-            "powerball": null,
-            "sum": 154,
-            "span": 33,
-            "odd_count": 4,
-            "crowd_relative_popularity": 0.874,
-            "unshared_ev_index": 1.025
-          },
-          {
-            "main_numbers": [
-              6,
-              13,
-              15,
-              22,
-              27,
-              30,
-              41
-            ],
-            "powerball": null,
-            "sum": 154,
-            "span": 35,
-            "odd_count": 4,
             "crowd_relative_popularity": 0.874,
             "unshared_ev_index": 1.025
           }
@@ -17080,23 +17080,6 @@
         "classic_pool_60": [
           {
             "main_numbers": [
-              2,
-              15,
-              22,
-              27,
-              35,
-              41,
-              44
-            ],
-            "powerball": null,
-            "sum": 186,
-            "span": 42,
-            "odd_count": 4,
-            "crowd_relative_popularity": 0.29,
-            "unshared_ev_index": 1.105
-          },
-          {
-            "main_numbers": [
               5,
               15,
               20,
@@ -17114,37 +17097,20 @@
           },
           {
             "main_numbers": [
-              5,
+              2,
               15,
               22,
               27,
               35,
-              38,
-              44
-            ],
-            "powerball": null,
-            "sum": 186,
-            "span": 39,
-            "odd_count": 4,
-            "crowd_relative_popularity": 0.29,
-            "unshared_ev_index": 1.105
-          },
-          {
-            "main_numbers": [
-              4,
-              15,
-              27,
-              35,
-              36,
               41,
               44
             ],
             "powerball": null,
-            "sum": 202,
-            "span": 40,
+            "sum": 186,
+            "span": 42,
             "odd_count": 4,
-            "crowd_relative_popularity": 0.187,
-            "unshared_ev_index": 1.114
+            "crowd_relative_popularity": 0.29,
+            "unshared_ev_index": 1.105
           },
           {
             "main_numbers": [
@@ -17165,122 +17131,20 @@
           },
           {
             "main_numbers": [
-              6,
-              15,
-              22,
-              27,
-              35,
-              40,
-              41
-            ],
-            "powerball": null,
-            "sum": 186,
-            "span": 35,
-            "odd_count": 4,
-            "crowd_relative_popularity": 0.325,
-            "unshared_ev_index": 1.102
-          },
-          {
-            "main_numbers": [
-              4,
-              15,
-              22,
-              27,
-              35,
-              40,
-              44
-            ],
-            "powerball": null,
-            "sum": 187,
-            "span": 40,
-            "odd_count": 3,
-            "crowd_relative_popularity": 0.29,
-            "unshared_ev_index": 1.105
-          },
-          {
-            "main_numbers": [
-              2,
-              15,
-              20,
-              27,
-              38,
-              41,
-              44
-            ],
-            "powerball": null,
-            "sum": 187,
-            "span": 42,
-            "odd_count": 3,
-            "crowd_relative_popularity": 0.29,
-            "unshared_ev_index": 1.105
-          },
-          {
-            "main_numbers": [
-              2,
-              15,
-              18,
-              27,
-              30,
-              35,
-              44
-            ],
-            "powerball": null,
-            "sum": 171,
-            "span": 42,
-            "odd_count": 3,
-            "crowd_relative_popularity": 0.504,
-            "unshared_ev_index": 1.082
-          },
-          {
-            "main_numbers": [
-              4,
-              15,
-              18,
-              22,
-              27,
-              41,
-              44
-            ],
-            "powerball": null,
-            "sum": 171,
-            "span": 40,
-            "odd_count": 3,
-            "crowd_relative_popularity": 0.504,
-            "unshared_ev_index": 1.082
-          },
-          {
-            "main_numbers": [
               5,
               15,
-              18,
+              22,
               27,
-              30,
               35,
+              40,
               41
             ],
             "powerball": null,
-            "sum": 171,
+            "sum": 185,
             "span": 36,
             "odd_count": 5,
-            "crowd_relative_popularity": 0.504,
-            "unshared_ev_index": 1.082
-          },
-          {
-            "main_numbers": [
-              5,
-              13,
-              22,
-              27,
-              35,
-              41,
-              44
-            ],
-            "powerball": null,
-            "sum": 187,
-            "span": 39,
-            "odd_count": 5,
-            "crowd_relative_popularity": 0.29,
-            "unshared_ev_index": 1.105
+            "crowd_relative_popularity": 0.325,
+            "unshared_ev_index": 1.102
           },
           {
             "main_numbers": [
@@ -17298,142 +17162,6 @@
             "odd_count": 3,
             "crowd_relative_popularity": 0.325,
             "unshared_ev_index": 1.102
-          },
-          {
-            "main_numbers": [
-              5,
-              15,
-              22,
-              35,
-              40,
-              41,
-              44
-            ],
-            "powerball": null,
-            "sum": 202,
-            "span": 39,
-            "odd_count": 4,
-            "crowd_relative_popularity": 0.187,
-            "unshared_ev_index": 1.114
-          },
-          {
-            "main_numbers": [
-              2,
-              15,
-              27,
-              35,
-              38,
-              40,
-              44
-            ],
-            "powerball": null,
-            "sum": 201,
-            "span": 42,
-            "odd_count": 3,
-            "crowd_relative_popularity": 0.167,
-            "unshared_ev_index": 1.116
-          },
-          {
-            "main_numbers": [
-              5,
-              15,
-              22,
-              24,
-              27,
-              35,
-              41
-            ],
-            "powerball": null,
-            "sum": 169,
-            "span": 36,
-            "odd_count": 5,
-            "crowd_relative_popularity": 0.504,
-            "unshared_ev_index": 1.082
-          },
-          {
-            "main_numbers": [
-              5,
-              15,
-              27,
-              35,
-              38,
-              40,
-              41
-            ],
-            "powerball": null,
-            "sum": 201,
-            "span": 36,
-            "odd_count": 5,
-            "crowd_relative_popularity": 0.187,
-            "unshared_ev_index": 1.114
-          },
-          {
-            "main_numbers": [
-              2,
-              18,
-              20,
-              27,
-              35,
-              41,
-              44
-            ],
-            "powerball": null,
-            "sum": 187,
-            "span": 42,
-            "odd_count": 3,
-            "crowd_relative_popularity": 0.29,
-            "unshared_ev_index": 1.105
-          },
-          {
-            "main_numbers": [
-              12,
-              13,
-              15,
-              27,
-              35,
-              41,
-              44
-            ],
-            "powerball": null,
-            "sum": 187,
-            "span": 32,
-            "odd_count": 5,
-            "crowd_relative_popularity": 0.325,
-            "unshared_ev_index": 1.102
-          },
-          {
-            "main_numbers": [
-              4,
-              15,
-              22,
-              27,
-              35,
-              41,
-              43
-            ],
-            "powerball": null,
-            "sum": 187,
-            "span": 39,
-            "odd_count": 5,
-            "crowd_relative_popularity": 0.29,
-            "unshared_ev_index": 1.105
-          },
-          {
-            "main_numbers": [
-              2,
-              13,
-              27,
-              35,
-              40,
-              41,
-              44
-            ],
-            "powerball": null,
-            "sum": 202,
-            "span": 42,
-            "odd_count": 4,
-            "crowd_relative_popularity": 0.187,
-            "unshared_ev_index": 1.114
           },
           {
             "main_numbers": [
@@ -17455,6 +17183,40 @@
           {
             "main_numbers": [
               2,
+              11,
+              15,
+              27,
+              35,
+              40,
+              41
+            ],
+            "powerball": null,
+            "sum": 171,
+            "span": 39,
+            "odd_count": 5,
+            "crowd_relative_popularity": 0.405,
+            "unshared_ev_index": 1.094
+          },
+          {
+            "main_numbers": [
+              2,
+              15,
+              24,
+              27,
+              35,
+              40,
+              44
+            ],
+            "powerball": null,
+            "sum": 187,
+            "span": 42,
+            "odd_count": 3,
+            "crowd_relative_popularity": 0.29,
+            "unshared_ev_index": 1.105
+          },
+          {
+            "main_numbers": [
+              2,
               15,
               22,
               27,
@@ -17474,17 +17236,85 @@
               3,
               15,
               22,
-              24,
               27,
               35,
+              40,
               44
             ],
             "powerball": null,
-            "sum": 170,
+            "sum": 186,
             "span": 41,
             "odd_count": 4,
-            "crowd_relative_popularity": 0.504,
-            "unshared_ev_index": 1.082
+            "crowd_relative_popularity": 0.29,
+            "unshared_ev_index": 1.105
+          },
+          {
+            "main_numbers": [
+              2,
+              15,
+              20,
+              27,
+              35,
+              43,
+              44
+            ],
+            "powerball": null,
+            "sum": 186,
+            "span": 42,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.325,
+            "unshared_ev_index": 1.102
+          },
+          {
+            "main_numbers": [
+              2,
+              15,
+              20,
+              27,
+              38,
+              41,
+              44
+            ],
+            "powerball": null,
+            "sum": 187,
+            "span": 42,
+            "odd_count": 3,
+            "crowd_relative_popularity": 0.29,
+            "unshared_ev_index": 1.105
+          },
+          {
+            "main_numbers": [
+              2,
+              5,
+              15,
+              22,
+              27,
+              40,
+              44
+            ],
+            "powerball": null,
+            "sum": 155,
+            "span": 42,
+            "odd_count": 3,
+            "crowd_relative_popularity": 0.576,
+            "unshared_ev_index": 1.073
+          },
+          {
+            "main_numbers": [
+              2,
+              15,
+              22,
+              24,
+              27,
+              40,
+              41
+            ],
+            "powerball": null,
+            "sum": 171,
+            "span": 39,
+            "odd_count": 3,
+            "crowd_relative_popularity": 0.564,
+            "unshared_ev_index": 1.075
           },
           {
             "main_numbers": [
@@ -17505,20 +17335,54 @@
           },
           {
             "main_numbers": [
-              2,
-              5,
               6,
               15,
+              18,
               27,
+              35,
               41,
               44
             ],
             "powerball": null,
-            "sum": 140,
-            "span": 42,
+            "sum": 186,
+            "span": 38,
             "odd_count": 4,
-            "crowd_relative_popularity": 0.738,
-            "unshared_ev_index": 1.049
+            "crowd_relative_popularity": 0.29,
+            "unshared_ev_index": 1.105
+          },
+          {
+            "main_numbers": [
+              2,
+              20,
+              22,
+              27,
+              35,
+              40,
+              41
+            ],
+            "powerball": null,
+            "sum": 187,
+            "span": 39,
+            "odd_count": 3,
+            "crowd_relative_popularity": 0.325,
+            "unshared_ev_index": 1.102
+          },
+          {
+            "main_numbers": [
+              5,
+              15,
+              20,
+              22,
+              24,
+              27,
+              41
+            ],
+            "powerball": null,
+            "sum": 154,
+            "span": 36,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.874,
+            "unshared_ev_index": 1.025
           },
           {
             "main_numbers": [
@@ -17540,17 +17404,119 @@
           {
             "main_numbers": [
               5,
-              13,
               15,
+              18,
               27,
               30,
+              35,
+              41
+            ],
+            "powerball": null,
+            "sum": 171,
+            "span": 36,
+            "odd_count": 5,
+            "crowd_relative_popularity": 0.504,
+            "unshared_ev_index": 1.082
+          },
+          {
+            "main_numbers": [
+              2,
+              15,
+              20,
+              22,
+              27,
+              41,
+              43
+            ],
+            "powerball": null,
+            "sum": 170,
+            "span": 41,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.504,
+            "unshared_ev_index": 1.082
+          },
+          {
+            "main_numbers": [
+              4,
+              15,
+              24,
+              27,
+              35,
+              40,
+              41
+            ],
+            "powerball": null,
+            "sum": 186,
+            "span": 37,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.325,
+            "unshared_ev_index": 1.102
+          },
+          {
+            "main_numbers": [
+              11,
+              15,
+              18,
+              20,
+              27,
+              35,
+              44
+            ],
+            "powerball": null,
+            "sum": 170,
+            "span": 33,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.548,
+            "unshared_ev_index": 1.077
+          },
+          {
+            "main_numbers": [
+              5,
+              15,
+              22,
+              25,
+              35,
+              41,
+              44
+            ],
+            "powerball": null,
+            "sum": 187,
+            "span": 39,
+            "odd_count": 5,
+            "crowd_relative_popularity": 0.29,
+            "unshared_ev_index": 1.105
+          },
+          {
+            "main_numbers": [
+              6,
+              15,
+              22,
+              25,
+              27,
+              35,
+              41
+            ],
+            "powerball": null,
+            "sum": 171,
+            "span": 35,
+            "odd_count": 5,
+            "crowd_relative_popularity": 0.504,
+            "unshared_ev_index": 1.082
+          },
+          {
+            "main_numbers": [
+              6,
+              15,
+              20,
+              22,
+              27,
               35,
               44
             ],
             "powerball": null,
             "sum": 169,
-            "span": 39,
-            "odd_count": 5,
+            "span": 38,
+            "odd_count": 3,
             "crowd_relative_popularity": 0.504,
             "unshared_ev_index": 1.082
           },
@@ -17560,220 +17526,50 @@
               15,
               20,
               22,
+              24,
               27,
-              40,
               44
             ],
             "powerball": null,
-            "sum": 170,
+            "sum": 154,
             "span": 42,
             "odd_count": 2,
-            "crowd_relative_popularity": 0.504,
-            "unshared_ev_index": 1.082
-          },
-          {
-            "main_numbers": [
-              2,
-              15,
-              25,
-              27,
-              35,
-              40,
-              41
-            ],
-            "powerball": null,
-            "sum": 185,
-            "span": 39,
-            "odd_count": 5,
-            "crowd_relative_popularity": 0.325,
-            "unshared_ev_index": 1.102
-          },
-          {
-            "main_numbers": [
-              6,
-              15,
-              18,
-              20,
-              27,
-              41,
-              44
-            ],
-            "powerball": null,
-            "sum": 171,
-            "span": 38,
-            "odd_count": 3,
-            "crowd_relative_popularity": 0.504,
-            "unshared_ev_index": 1.082
-          },
-          {
-            "main_numbers": [
-              6,
-              15,
-              24,
-              27,
-              35,
-              38,
-              41
-            ],
-            "powerball": null,
-            "sum": 186,
-            "span": 35,
-            "odd_count": 4,
-            "crowd_relative_popularity": 0.29,
-            "unshared_ev_index": 1.105
-          },
-          {
-            "main_numbers": [
-              4,
-              15,
-              24,
-              27,
-              35,
-              38,
-              44
-            ],
-            "powerball": null,
-            "sum": 187,
-            "span": 40,
-            "odd_count": 3,
-            "crowd_relative_popularity": 0.29,
-            "unshared_ev_index": 1.105
-          },
-          {
-            "main_numbers": [
-              4,
-              15,
-              24,
-              27,
-              35,
-              40,
-              41
-            ],
-            "powerball": null,
-            "sum": 186,
-            "span": 37,
-            "odd_count": 4,
-            "crowd_relative_popularity": 0.325,
-            "unshared_ev_index": 1.102
-          },
-          {
-            "main_numbers": [
-              6,
-              13,
-              15,
-              27,
-              40,
-              41,
-              44
-            ],
-            "powerball": null,
-            "sum": 186,
-            "span": 38,
-            "odd_count": 4,
-            "crowd_relative_popularity": 0.325,
-            "unshared_ev_index": 1.102
-          },
-          {
-            "main_numbers": [
-              5,
-              15,
-              20,
-              22,
-              27,
-              40,
-              41
-            ],
-            "powerball": null,
-            "sum": 170,
-            "span": 36,
-            "odd_count": 4,
-            "crowd_relative_popularity": 0.564,
-            "unshared_ev_index": 1.075
-          },
-          {
-            "main_numbers": [
-              2,
-              15,
-              18,
-              22,
-              27,
-              30,
-              41
-            ],
-            "powerball": null,
-            "sum": 155,
-            "span": 39,
-            "odd_count": 3,
             "crowd_relative_popularity": 0.874,
             "unshared_ev_index": 1.025
           },
           {
             "main_numbers": [
-              5,
+              2,
               15,
               18,
               27,
-              38,
-              41,
-              44
-            ],
-            "powerball": null,
-            "sum": 188,
-            "span": 39,
-            "odd_count": 4,
-            "crowd_relative_popularity": 0.29,
-            "unshared_ev_index": 1.105
-          },
-          {
-            "main_numbers": [
-              2,
-              13,
-              15,
-              27,
               30,
-              41,
+              35,
               44
             ],
             "powerball": null,
-            "sum": 172,
+            "sum": 171,
             "span": 42,
-            "odd_count": 4,
+            "odd_count": 3,
             "crowd_relative_popularity": 0.504,
             "unshared_ev_index": 1.082
           },
           {
             "main_numbers": [
-              7,
+              6,
               15,
-              18,
-              27,
-              35,
-              41,
-              44
-            ],
-            "powerball": null,
-            "sum": 187,
-            "span": 37,
-            "odd_count": 5,
-            "crowd_relative_popularity": 0.316,
-            "unshared_ev_index": 1.103
-          },
-          {
-            "main_numbers": [
-              4,
-              13,
               27,
               35,
               38,
-              41,
-              44
+              40,
+              41
             ],
             "powerball": null,
             "sum": 202,
-            "span": 40,
+            "span": 35,
             "odd_count": 4,
-            "crowd_relative_popularity": 0.167,
-            "unshared_ev_index": 1.116
+            "crowd_relative_popularity": 0.187,
+            "unshared_ev_index": 1.114
           },
           {
             "main_numbers": [
@@ -17794,37 +17590,258 @@
           },
           {
             "main_numbers": [
-              4,
+              2,
+              15,
+              24,
+              25,
+              27,
+              35,
+              41
+            ],
+            "powerball": null,
+            "sum": 169,
+            "span": 39,
+            "odd_count": 5,
+            "crowd_relative_popularity": 0.564,
+            "unshared_ev_index": 1.075
+          },
+          {
+            "main_numbers": [
+              6,
+              15,
+              20,
+              27,
+              35,
+              41,
+              43
+            ],
+            "powerball": null,
+            "sum": 187,
+            "span": 37,
+            "odd_count": 5,
+            "crowd_relative_popularity": 0.29,
+            "unshared_ev_index": 1.105
+          },
+          {
+            "main_numbers": [
+              5,
+              15,
+              18,
+              24,
+              27,
+              40,
+              41
+            ],
+            "powerball": null,
+            "sum": 170,
+            "span": 36,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.564,
+            "unshared_ev_index": 1.075
+          },
+          {
+            "main_numbers": [
+              5,
+              15,
+              18,
+              22,
+              27,
+              41,
+              44
+            ],
+            "powerball": null,
+            "sum": 172,
+            "span": 39,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.504,
+            "unshared_ev_index": 1.082
+          },
+          {
+            "main_numbers": [
+              5,
               15,
               22,
               27,
-              30,
               35,
-              38
+              38,
+              44
             ],
             "powerball": null,
-            "sum": 171,
-            "span": 34,
+            "sum": 186,
+            "span": 39,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.29,
+            "unshared_ev_index": 1.105
+          },
+          {
+            "main_numbers": [
+              5,
+              18,
+              20,
+              27,
+              35,
+              40,
+              41
+            ],
+            "powerball": null,
+            "sum": 186,
+            "span": 36,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.325,
+            "unshared_ev_index": 1.102
+          },
+          {
+            "main_numbers": [
+              2,
+              18,
+              20,
+              27,
+              35,
+              41,
+              44
+            ],
+            "powerball": null,
+            "sum": 187,
+            "span": 42,
+            "odd_count": 3,
+            "crowd_relative_popularity": 0.29,
+            "unshared_ev_index": 1.105
+          },
+          {
+            "main_numbers": [
+              5,
+              13,
+              15,
+              27,
+              40,
+              41,
+              44
+            ],
+            "powerball": null,
+            "sum": 185,
+            "span": 39,
+            "odd_count": 5,
+            "crowd_relative_popularity": 0.325,
+            "unshared_ev_index": 1.102
+          },
+          {
+            "main_numbers": [
+              5,
+              6,
+              15,
+              35,
+              40,
+              41,
+              44
+            ],
+            "powerball": null,
+            "sum": 186,
+            "span": 39,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.237,
+            "unshared_ev_index": 1.11
+          },
+          {
+            "main_numbers": [
+              2,
+              15,
+              18,
+              22,
+              27,
+              30,
+              41
+            ],
+            "powerball": null,
+            "sum": 155,
+            "span": 39,
+            "odd_count": 3,
+            "crowd_relative_popularity": 0.874,
+            "unshared_ev_index": 1.025
+          },
+          {
+            "main_numbers": [
+              4,
+              15,
+              22,
+              35,
+              40,
+              41,
+              44
+            ],
+            "powerball": null,
+            "sum": 201,
+            "span": 40,
+            "odd_count": 3,
+            "crowd_relative_popularity": 0.187,
+            "unshared_ev_index": 1.114
+          },
+          {
+            "main_numbers": [
+              5,
+              15,
+              18,
+              25,
+              27,
+              35,
+              44
+            ],
+            "powerball": null,
+            "sum": 169,
+            "span": 39,
+            "odd_count": 5,
+            "crowd_relative_popularity": 0.504,
+            "unshared_ev_index": 1.082
+          },
+          {
+            "main_numbers": [
+              4,
+              15,
+              18,
+              20,
+              27,
+              41,
+              44
+            ],
+            "powerball": null,
+            "sum": 169,
+            "span": 40,
             "odd_count": 3,
             "crowd_relative_popularity": 0.504,
             "unshared_ev_index": 1.082
           },
           {
             "main_numbers": [
-              2,
-              5,
-              20,
-              22,
+              4,
+              15,
               27,
               35,
+              36,
+              41,
               44
             ],
             "powerball": null,
-            "sum": 155,
-            "span": 42,
-            "odd_count": 3,
-            "crowd_relative_popularity": 0.576,
-            "unshared_ev_index": 1.073
+            "sum": 202,
+            "span": 40,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.187,
+            "unshared_ev_index": 1.114
+          },
+          {
+            "main_numbers": [
+              3,
+              15,
+              24,
+              35,
+              40,
+              41,
+              44
+            ],
+            "powerball": null,
+            "sum": 202,
+            "span": 41,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.187,
+            "unshared_ev_index": 1.114
           },
           {
             "main_numbers": [
@@ -17832,8 +17849,8 @@
               15,
               22,
               25,
-              27,
-              38,
+              30,
+              35,
               41
             ],
             "powerball": null,
@@ -17842,108 +17859,6 @@
             "odd_count": 4,
             "crowd_relative_popularity": 0.504,
             "unshared_ev_index": 1.082
-          },
-          {
-            "main_numbers": [
-              2,
-              15,
-              27,
-              35,
-              38,
-              41,
-              43
-            ],
-            "powerball": null,
-            "sum": 201,
-            "span": 41,
-            "odd_count": 5,
-            "crowd_relative_popularity": 0.167,
-            "unshared_ev_index": 1.116
-          },
-          {
-            "main_numbers": [
-              5,
-              15,
-              24,
-              35,
-              38,
-              41,
-              44
-            ],
-            "powerball": null,
-            "sum": 202,
-            "span": 39,
-            "odd_count": 4,
-            "crowd_relative_popularity": 0.167,
-            "unshared_ev_index": 1.116
-          },
-          {
-            "main_numbers": [
-              2,
-              5,
-              15,
-              22,
-              24,
-              27,
-              44
-            ],
-            "powerball": null,
-            "sum": 139,
-            "span": 42,
-            "odd_count": 3,
-            "crowd_relative_popularity": 1.0,
-            "unshared_ev_index": 1.0
-          },
-          {
-            "main_numbers": [
-              5,
-              6,
-              15,
-              20,
-              22,
-              27,
-              44
-            ],
-            "powerball": null,
-            "sum": 139,
-            "span": 39,
-            "odd_count": 3,
-            "crowd_relative_popularity": 1.12,
-            "unshared_ev_index": 0.975
-          },
-          {
-            "main_numbers": [
-              2,
-              4,
-              15,
-              22,
-              25,
-              27,
-              44
-            ],
-            "powerball": null,
-            "sum": 139,
-            "span": 42,
-            "odd_count": 3,
-            "crowd_relative_popularity": 1.0,
-            "unshared_ev_index": 1.0
-          },
-          {
-            "main_numbers": [
-              6,
-              13,
-              15,
-              22,
-              27,
-              30,
-              41
-            ],
-            "powerball": null,
-            "sum": 154,
-            "span": 35,
-            "odd_count": 4,
-            "crowd_relative_popularity": 0.874,
-            "unshared_ev_index": 1.025
           },
           {
             "main_numbers": [
@@ -17964,23 +17879,6 @@
           },
           {
             "main_numbers": [
-              4,
-              13,
-              15,
-              22,
-              27,
-              30,
-              44
-            ],
-            "powerball": null,
-            "sum": 155,
-            "span": 40,
-            "odd_count": 3,
-            "crowd_relative_popularity": 0.874,
-            "unshared_ev_index": 1.025
-          },
-          {
-            "main_numbers": [
               2,
               15,
               22,
@@ -17998,46 +17896,182 @@
           },
           {
             "main_numbers": [
-              4,
-              15,
+              2,
+              5,
               20,
-              22,
-              25,
+              35,
+              40,
+              41,
+              44
+            ],
+            "powerball": null,
+            "sum": 187,
+            "span": 42,
+            "odd_count": 3,
+            "crowd_relative_popularity": 0.214,
+            "unshared_ev_index": 1.112
+          },
+          {
+            "main_numbers": [
+              3,
+              15,
+              18,
+              20,
               27,
+              30,
               41
             ],
             "powerball": null,
             "sum": 154,
-            "span": 37,
+            "span": 38,
             "odd_count": 4,
             "crowd_relative_popularity": 0.874,
             "unshared_ev_index": 1.025
           },
           {
             "main_numbers": [
-              4,
+              2,
+              5,
+              11,
               15,
+              20,
+              27,
+              44
+            ],
+            "powerball": null,
+            "sum": 124,
+            "span": 42,
+            "odd_count": 4,
+            "crowd_relative_popularity": 1.246,
+            "unshared_ev_index": 0.946
+          },
+          {
+            "main_numbers": [
+              2,
+              5,
+              15,
+              22,
+              25,
+              27,
+              41
+            ],
+            "powerball": null,
+            "sum": 137,
+            "span": 39,
+            "odd_count": 5,
+            "crowd_relative_popularity": 1.0,
+            "unshared_ev_index": 1.0
+          },
+          {
+            "main_numbers": [
+              2,
+              15,
+              18,
+              22,
+              25,
+              27,
+              44
+            ],
+            "powerball": null,
+            "sum": 153,
+            "span": 42,
+            "odd_count": 3,
+            "crowd_relative_popularity": 0.874,
+            "unshared_ev_index": 1.025
+          },
+          {
+            "main_numbers": [
+              2,
+              13,
               27,
               35,
-              38,
+              40,
               41,
-              42
+              44
             ],
             "powerball": null,
             "sum": 202,
-            "span": 38,
+            "span": 42,
             "odd_count": 4,
             "crowd_relative_popularity": 0.187,
             "unshared_ev_index": 1.114
           },
           {
             "main_numbers": [
+              4,
+              15,
+              20,
+              35,
+              41,
+              43,
+              44
+            ],
+            "powerball": null,
+            "sum": 202,
+            "span": 40,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.187,
+            "unshared_ev_index": 1.114
+          },
+          {
+            "main_numbers": [
+              11,
+              15,
+              20,
+              35,
+              36,
+              41,
+              44
+            ],
+            "powerball": null,
+            "sum": 202,
+            "span": 33,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.204,
+            "unshared_ev_index": 1.113
+          },
+          {
+            "main_numbers": [
+              2,
+              11,
+              15,
+              20,
+              24,
+              27,
+              41
+            ],
+            "powerball": null,
+            "sum": 140,
+            "span": 39,
+            "odd_count": 4,
+            "crowd_relative_popularity": 1.089,
+            "unshared_ev_index": 0.981
+          },
+          {
+            "main_numbers": [
+              5,
+              15,
+              30,
+              35,
+              36,
+              40,
+              41
+            ],
+            "powerball": null,
+            "sum": 202,
+            "span": 36,
+            "odd_count": 4,
+            "crowd_relative_popularity": 0.207,
+            "unshared_ev_index": 1.112
+          },
+          {
+            "main_numbers": [
               2,
               15,
-              24,
+              22,
               35,
               40,
-              41,
+              43,
               44
             ],
             "powerball": null,
@@ -18049,54 +18083,20 @@
           },
           {
             "main_numbers": [
-              6,
+              5,
               15,
-              18,
               22,
+              24,
+              25,
               27,
-              30,
               35
             ],
             "powerball": null,
             "sum": 153,
-            "span": 29,
-            "odd_count": 3,
-            "crowd_relative_popularity": 0.874,
-            "unshared_ev_index": 1.025
-          },
-          {
-            "main_numbers": [
-              6,
-              15,
-              20,
-              22,
-              24,
-              27,
-              41
-            ],
-            "powerball": null,
-            "sum": 155,
-            "span": 35,
-            "odd_count": 3,
-            "crowd_relative_popularity": 0.874,
-            "unshared_ev_index": 1.025
-          },
-          {
-            "main_numbers": [
-              2,
-              20,
-              22,
-              35,
-              38,
-              41,
-              44
-            ],
-            "powerball": null,
-            "sum": 202,
-            "span": 42,
-            "odd_count": 2,
-            "crowd_relative_popularity": 0.167,
-            "unshared_ev_index": 1.116
+            "span": 30,
+            "odd_count": 5,
+            "crowd_relative_popularity": 0.979,
+            "unshared_ev_index": 1.004
           }
         ],
         "powerhit_top5": [],
